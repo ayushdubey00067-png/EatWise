@@ -1,0 +1,55 @@
+import { useEffect } from 'react';
+import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
+import { AnimatePresence, MotionConfig } from 'framer-motion';
+import Navbar from './components/Navbar';
+import Footer from './components/Footer';
+import Home from './pages/Home';
+import ExploreProducts from './pages/ExploreProducts';
+import ProductDetails from './pages/ProductDetails';
+import Alternatives from './pages/Alternatives';
+import CompareAndRecipe from './pages/CompareAndRecipe';
+import About from './pages/About';
+
+function ScrollToTop() {
+  const { pathname } = useLocation();
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  }, [pathname]);
+  return null;
+}
+
+function AnimatedRoutes() {
+  const location = useLocation();
+
+  return (
+    <AnimatePresence mode="wait">
+      <Routes location={location} key={location.pathname}>
+        <Route path="/" element={<Home />} />
+        <Route path="/explore" element={<ExploreProducts />} />
+        <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/alternatives" element={<Alternatives />} />
+        <Route path="/alternatives/:productId" element={<Alternatives />} />
+        <Route path="/compare/:productId/:alternativeId" element={<CompareAndRecipe />} />
+        <Route path="/about" element={<About />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+    </AnimatePresence>
+  );
+}
+
+export default function App() {
+  return (
+    <MotionConfig reducedMotion="user">
+      <BrowserRouter>
+        <ScrollToTop />
+        <div className="flex min-h-screen flex-col bg-[#FAFBF8] text-[#142018]">
+          <Navbar />
+          <main className="flex-1">
+            <AnimatedRoutes />
+          </main>
+          <Footer />
+        </div>
+      </BrowserRouter>
+    </MotionConfig>
+  );
+}

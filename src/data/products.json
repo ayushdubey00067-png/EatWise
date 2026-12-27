@@ -1,0 +1,2762 @@
+[
+  {
+    "id": "maggi-masala",
+    "name": "Maggi 2-Minute Masala Noodles",
+    "brand": "Nestlé",
+    "category": "Instant Noodles",
+    "shortDescription": "Refined flour instant noodles paired with a spiced masala tastemaker sachet.",
+    "image": "/src/assets/images/product_maggi_noodles_1798388143731.jpg",
+    "artworkKey": "maggi-masala",
+    "servingSize": "1 pack (70 g dry)",
+    "servingGrams": 70,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values based on typical single-pack instant noodle nutrition panels. Check your physical packet for exact batch figures.",
+    "primaryLabels": [
+      "High in Sodium",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 300,
+      "totalFat": 11.2,
+      "saturatedFat": 5.2,
+      "carbohydrates": 44.5,
+      "sugar": 1.6,
+      "protein": 5.6,
+      "sodium": 860
+    },
+    "ingredients": [
+      {
+        "name": "Refined Wheat Flour (Maida)",
+        "purpose": "Forms the base structure and quick-cooking texture of the noodle cake.",
+        "note": "Lower in dietary fiber compared with whole-wheat flour.",
+        "level": "moderate"
+      },
+      {
+        "name": "Palm Oil",
+        "purpose": "Used to flash-fry the noodles so they rehydrate rapidly in boiling water.",
+        "note": "Higher in saturated fatty acids than unsaturated plant oils.",
+        "level": "limit"
+      },
+      {
+        "name": "Iodised Salt & Flavor Enhancers (635)",
+        "purpose": "Delivers savory depth and preserves the dry tastemaker spice blend.",
+        "note": "Contributes the majority of the pack's high sodium total.",
+        "level": "limit"
+      },
+      {
+        "name": "Mixed Spices (Turmeric, Coriander, Cumin, Chilli)",
+        "purpose": "Creates the signature aromatic masala flavor profile.",
+        "note": "Naturally provides flavor without added sugar.",
+        "level": "neutral"
+      },
+      {
+        "name": "Guar Gum & Thickeners (508, 412)",
+        "purpose": "Helps the noodles stay firm and springy after cooking.",
+        "note": "Used in small food-grade quantities for texture stability.",
+        "level": "neutral"
+      },
+      {
+        "name": "Sugar & Caramel Colour",
+        "purpose": "Balances spice sharpness and gives a uniform golden-brown shade.",
+        "note": "Present in small amounts relative to total carbohydrates.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A single 70 g pack delivers quick energy and savory comfort, yet provides nearly 43% of a typical adult daily sodium reference (2,000 mg) alongside refined carbohydrates and palm oil.",
+      "points": [
+        {
+          "label": "High in Sodium",
+          "level": "high",
+          "explanation": "860 mg of sodium per serving adds up rapidly if eaten alongside salted soups, sauces, or other packaged meals throughout the day."
+        },
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "Flash-frying in palm oil contributes 5.2 g of saturated fat per pack, roughly a quarter of a 20 g daily benchmark."
+        },
+        {
+          "label": "Moderate in Calories",
+          "level": "moderate",
+          "explanation": "300 kcal is moderate as a standalone meal, though low fiber and protein mean fullness may fade quickly unless vegetables or protein are added."
+        }
+      ],
+      "disclaimer": "Health impact depends heavily on serving size, preparation method (e.g., adding fresh vegetables or using less tastemaker), and how frequently the product is consumed within an overall balanced diet."
+    },
+    "alternatives": [
+      {
+        "id": "homemade-veg-noodles",
+        "name": "Homemade Vegetable Noodles",
+        "category": "Hot Meal",
+        "servingSize": "1 bowl (220 g cooked)",
+        "shortDescription": "Stir-fried noodles tossed with fresh carrots, cabbage, bell peppers, and light soy-garlic seasoning.",
+        "whyBetter": [
+          "Adds dietary fiber, potassium, and vitamins from crisp fresh vegetables",
+          "Lets you control oil type, salt quantity, and spice intensity directly",
+          "Provides roughly 45% less sodium than a standard masala instant pack"
+        ],
+        "artworkType": "veg-noodles",
+        "nutrition": {
+          "calories": 245,
+          "totalFat": 6.2,
+          "saturatedFat": 1,
+          "carbohydrates": 38,
+          "sugar": 3.4,
+          "protein": 8.2,
+          "sodium": 420
+        },
+        "image": "/src/assets/images/alt_veg_noodles_1798388631413.jpg",
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "8 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "70 g wheat or buckwheat noodles",
+            "1/2 cup julienned carrots & bell peppers",
+            "1/2 cup finely shredded cabbage",
+            "2 cloves garlic, finely minced",
+            "1 tsp sesame or olive oil",
+            "1 tsp low-sodium soy sauce & pinch of black pepper"
+          ],
+          "steps": [
+            "Boil noodles until just tender (al dente), drain, and toss with a drop of oil so they stay separate.",
+            "Heat 1 tsp oil in a pan over high heat and sauté minced garlic for 20 seconds.",
+            "Add carrots, bell peppers, and cabbage; stir-fry 3 minutes until crisp-tender.",
+            "Toss in the cooked noodles, low-sodium soy sauce, and black pepper; stir 2 minutes and top with spring onions."
+          ],
+          "tip": "Keep veggies slightly crunchy to maximize volume, fiber, and fresh taste without heavy sauces."
+        }
+      },
+      {
+        "id": "whole-wheat-noodles",
+        "name": "Whole-Wheat Noodles",
+        "category": "Grain Base",
+        "servingSize": "1 bowl (70 g dry base)",
+        "shortDescription": "Air-dried whole-grain atta noodles with a nutty bite and steady energy release.",
+        "whyBetter": [
+          "Air-dried instead of flash-fried in palm oil, drastically lowering saturated fat",
+          "Higher fiber and protein from whole wheat keep you satisfied longer",
+          "Pairs easily with homemade tomato-herb or vegetable broths"
+        ],
+        "artworkType": "whole-wheat-noodles",
+        "nutrition": {
+          "calories": 250,
+          "totalFat": 2.1,
+          "saturatedFat": 0.4,
+          "carbohydrates": 47,
+          "sugar": 1.8,
+          "protein": 9.4,
+          "sodium": 190
+        },
+        "image": "/src/assets/images/alt_veg_noodles_1798388631413.jpg",
+        "recipe": {
+          "prepTime": "8 min",
+          "cookTime": "7 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "70 g air-dried whole-wheat (atta) noodles",
+            "1 cup chopped spinach, peas, or broccoli",
+            "1/2 tsp grated fresh ginger & garlic",
+            "1/4 tsp turmeric & roasted cumin powder",
+            "1 tsp cold-pressed oil",
+            "Light pinch of salt & lemon juice"
+          ],
+          "steps": [
+            "Simmer whole-wheat noodles in boiling water for 5 minutes until firm-tender, then drain.",
+            "Sauté ginger, garlic, turmeric, and cumin in 1 tsp oil until fragrant.",
+            "Add greens and peas with 2 tbsp water; cook covered for 2 minutes.",
+            "Fold in noodles, season lightly with salt, and finish with fresh lemon juice before serving."
+          ],
+          "tip": "Air-dried atta noodles contain far less saturated fat than flash-fried instant cakes."
+        }
+      },
+      {
+        "id": "vegetable-poha",
+        "name": "Vegetable Poha",
+        "category": "Breakfast & Snack",
+        "servingSize": "1 bowl (180 g cooked)",
+        "shortDescription": "Flattened rice lightly tempered with mustard seeds, turmeric, peas, onions, and fresh lemon juice.",
+        "whyBetter": [
+          "Quick 10-minute preparation without deep-frying or flavor enhancers",
+          "Naturally rich in iron when finished with vitamin C from fresh lemon",
+          "Substantially lower in both saturated fat and sodium per filling bowl"
+        ],
+        "artworkType": "veg-poha",
+        "nutrition": {
+          "calories": 215,
+          "totalFat": 4.8,
+          "saturatedFat": 0.7,
+          "carbohydrates": 37.5,
+          "sugar": 2.2,
+          "protein": 5.2,
+          "sodium": 310
+        },
+        "image": "/src/assets/images/alt_veg_poha_1798388631691.jpg",
+        "recipe": {
+          "prepTime": "5 min",
+          "cookTime": "8 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1 cup thick flattened rice (poha)",
+            "1 small onion & 1/4 cup green peas",
+            "1 tbsp roasted peanuts",
+            "1/2 tsp mustard seeds & curry leaves",
+            "1/4 tsp turmeric powder",
+            "Fresh coriander & 1/2 lemon"
+          ],
+          "steps": [
+            "Rinse poha gently in a strainer under running water and let it soften for 4 minutes.",
+            "Heat 1 tsp oil, pop mustard seeds with curry leaves, and lightly sauté onions and peas for 3 minutes.",
+            "Add turmeric and drained poha; gently fold on low heat for 2 minutes.",
+            "Top with roasted peanuts, chopped coriander, and a fresh squeeze of lemon juice."
+          ],
+          "tip": "Adding fresh lemon juice boosts iron absorption naturally from flattened rice."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 4,
+      "summary": "Generally safe to eat occasionally when prepared cleanly, but low in fiber and protein while delivering high sodium and palm-oil saturated fat. Frequent reliance as a meal crowds out essential nutrients.",
+      "recommendedFrequency": "Once every 1–2 weeks",
+      "whoShouldLimit": [
+        "People managing high blood pressure",
+        "Individuals watching daily sodium",
+        "Young children if eaten frequently without vegetables"
+      ],
+      "saferWayToEat": "Use half the masala tastemaker sachet and stir in fresh peas, carrots, spinach, or a protein source like egg or tofu."
+    },
+    "countryRestrictions": {
+      "status": "past-ban",
+      "headline": "Past Temporary Ban (Lifted)",
+      "summary": "Maggi is currently legal in major global markets, though Indian-made batches faced temporary bans in 2015 over lab reports alleging elevated lead and undeclared MSG before returning after retesting.",
+      "countries": [
+        {
+          "country": "India",
+          "status": "Temporary ban lifted",
+          "year": "2015",
+          "reason": "Banned in June 2015 by FSSAI over lead/MSG lab disputes; Bombay High Court set aside the ban in August 2015 and cleared batches returned later that year."
+        },
+        {
+          "country": "Nepal",
+          "status": "Temporary import ban",
+          "year": "2015",
+          "reason": "Temporarily halted imports and sales of Indian-made Maggi noodles pending independent lab testing and compliance checks."
+        }
+      ]
+    }
+  },
+  {
+    "id": "coca-cola",
+    "name": "Coca-Cola Original Taste",
+    "brand": "The Coca-Cola Company",
+    "category": "Beverages",
+    "shortDescription": "Carbonated cola soft drink sweetened with sugar and flavored with natural caramel extracts.",
+    "image": "/src/assets/images/product_cocacola_can_1798388144095.jpg",
+    "artworkKey": "coca-cola",
+    "servingSize": "1 can (355 ml)",
+    "servingGrams": 355,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values representing a standard 355 ml carbonated cola can. Regional formulations may vary slightly.",
+    "primaryLabels": [
+      "High in Sugar",
+      "Low Fiber & Protein"
+    ],
+    "nutrition": {
+      "calories": 140,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 39,
+      "sugar": 39,
+      "protein": 0,
+      "sodium": 45
+    },
+    "ingredients": [
+      {
+        "name": "Carbonated Water",
+        "purpose": "Provides hydration base and crisp effervescent fizz.",
+        "note": "No calories or sodium impact on its own.",
+        "level": "neutral"
+      },
+      {
+        "name": "Sugar (Sucrose / Syrup)",
+        "purpose": "Primary sweetener and body enhancer balancing acidity.",
+        "note": "Delivers roughly 9–10 teaspoons of free sugar in one can.",
+        "level": "limit"
+      },
+      {
+        "name": "Caramel Colour (150d)",
+        "purpose": "Produces the signature deep amber-brown cola hue.",
+        "note": "Used strictly for visual consistency.",
+        "level": "neutral"
+      },
+      {
+        "name": "Phosphoric Acid",
+        "purpose": "Adds crisp tanginess and helps inhibit microbial growth.",
+        "note": "Frequent exposure to acidic drinks can gradually wear tooth enamel.",
+        "level": "moderate"
+      },
+      {
+        "name": "Caffeine & Natural Flavours",
+        "purpose": "Supplies mild stimulation and the classic botanical cola aroma.",
+        "note": "Contains ~34 mg caffeine per 355 ml can.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "While fat-free and low in sodium, a single 355 ml can delivers 39 g of added sugar—nearly 80% of a typical 50 g daily free-sugar limit—in liquid form without fiber to slow absorption.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "Liquid sugars raise energy intake quickly without promoting fullness, which matters when consumed regularly alongside meals."
+        },
+        {
+          "label": "Acidity & Enamel",
+          "level": "moderate",
+          "explanation": "Carbonation combined with phosphoric acid lowers pH; sipping water afterward helps protect dental enamel."
+        },
+        {
+          "label": "Low in Fat & Sodium",
+          "level": "balanced",
+          "explanation": "Contains 0 g total fat and only 45 mg sodium per can."
+        }
+      ],
+      "disclaimer": "Occasional enjoyment as part of an active lifestyle differs greatly from daily consumption. Serving size matters—smaller cans or shared pours substantially reduce sugar intake."
+    },
+    "alternatives": [
+      {
+        "id": "lemon-water",
+        "name": "Fresh Lemon Water (Nimbu Pani)",
+        "category": "Hydration",
+        "servingSize": "1 tall glass (300 ml)",
+        "shortDescription": "Chilled filtered water infused with fresh lemon juice, mint leaves, and a light pinch of black salt.",
+        "whyBetter": [
+          "Delivers natural vitamin C and bright citrus refreshment with minimal sugar",
+          "Zero artificial colours, phosphoric acid, or caffeine",
+          "Easy to adjust sweetness—or enjoy completely unsweetened"
+        ],
+        "artworkType": "lemon-water",
+        "nutrition": {
+          "calories": 15,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 4,
+          "sugar": 1.2,
+          "protein": 0.2,
+          "sodium": 35
+        },
+        "image": "/src/assets/images/alt_lemon_water_1798388631721.jpg",
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "300 ml chilled filtered water",
+            "Juice of 1 fresh lemon (plus 2 thin slices)",
+            "5–6 fresh mint leaves, lightly bruised",
+            "Small pinch of black salt (kala namak) or roasted cumin",
+            "3–4 ice cubes"
+          ],
+          "steps": [
+            "Lightly crush fresh mint leaves at the bottom of a tall glass to release their aroma.",
+            "Add fresh lemon juice, lemon slices, and a tiny pinch of black salt or roasted cumin.",
+            "Pour in chilled water and add ice cubes.",
+            "Stir gently and enjoy cold—no refined sugar needed."
+          ],
+          "tip": "For a sparkling twist, swap half the still water with chilled plain soda water."
+        }
+      },
+      {
+        "id": "coconut-water",
+        "name": "Unsweetened Coconut Water",
+        "category": "Natural Beverage",
+        "servingSize": "1 glass (300 ml)",
+        "shortDescription": "Pure tender coconut water rich in natural potassium and light electrolytes.",
+        "whyBetter": [
+          "Contains zero added sugar and roughly one-third the natural sugar of cola",
+          "Provides natural potassium for hydration after warm weather or exercise",
+          "Clean single-ingredient refreshment with no synthetic preservatives"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 58,
+          "totalFat": 0.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 12,
+          "sugar": 9.5,
+          "protein": 1.8,
+          "sodium": 75
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 fresh young green coconut (approx. 300 ml water)",
+            "2–3 mint leaves (optional)",
+            "1 thin slice of lime (optional)"
+          ],
+          "steps": [
+            "Open a fresh tender green coconut cleanly or pour 100% unsweetened tender coconut water into a chilled glass.",
+            "Drop in 2 mint leaves or a lime slice if you like an extra citrus lift.",
+            "Serve immediately chilled without adding sugar syrups."
+          ],
+          "tip": "Always check packaged coconut water labels for 0 g added sugar and no preservatives."
+        }
+      },
+      {
+        "id": "sparkling-water",
+        "name": "Plain Sparkling Water with Lime",
+        "category": "Fizz Swap",
+        "servingSize": "1 glass (355 ml)",
+        "shortDescription": "Crisp carbonated mineral water finished with a wedge of fresh lime or crushed berries.",
+        "whyBetter": [
+          "Matches the satisfying fizz and cold refreshment of soda with zero sugar",
+          "Zero calories, zero caramel colour, and zero caffeine",
+          "Ideal daily swap for cutting liquid sugar without giving up bubbles"
+        ],
+        "artworkType": "sparkling-water",
+        "nutrition": {
+          "calories": 2,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 0.5,
+          "sugar": 0,
+          "protein": 0,
+          "sodium": 10
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "355 ml chilled plain sparkling mineral water",
+            "1 fresh lime wedge",
+            "3–4 crushed mint leaves or cucumber ribbons",
+            "Ice cubes"
+          ],
+          "steps": [
+            "Fill a tall glass halfway with ice cubes and drop in mint leaves or a cucumber ribbon.",
+            "Pour cold sparkling water gently down the side of the glass to keep the fizz lively.",
+            "Squeeze in fresh lime juice and garnish with the wedge."
+          ],
+          "tip": "Delivers the exact cold fizzy satisfaction of cola with zero sugar and zero caffeine."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 2.5,
+      "summary": "Safe as a rare cold refreshment, but provides roughly 9–10 teaspoons of free liquid sugar with zero fiber, protein, or vitamins. Frequent drinking contributes to dental wear and excess calorie intake.",
+      "recommendedFrequency": "Occasional treat (rarely weekly)",
+      "whoShouldLimit": [
+        "People managing diabetes or blood sugar",
+        "Individuals with tooth enamel sensitivity",
+        "Children and teens"
+      ],
+      "saferWayToEat": "Choose a smaller serving size, enjoy with a meal rather than on an empty stomach, and rinse your mouth with plain water afterward."
+    },
+    "countryRestrictions": {
+      "status": "restricted",
+      "headline": "Not Sold in 2 Countries (Trade Embargo)",
+      "summary": "Coca-Cola faces no blanket food-safety ban globally. Its official absence from two nations is due to long-standing US economic trade embargoes rather than nutrition rules.",
+      "countries": [
+        {
+          "country": "Cuba",
+          "status": "No official sales",
+          "year": "Since 1962",
+          "reason": "US trade embargo prevents official bottling and distribution by American companies (local alternatives like tuKola are sold instead)."
+        },
+        {
+          "country": "North Korea",
+          "status": "No official sales",
+          "year": "Since 1950s",
+          "reason": "Sweeping international and US trade sanctions prohibit official operations and imports."
+        },
+        {
+          "country": "Russia",
+          "status": "Direct brand suspended",
+          "year": "2022",
+          "reason": "The Coca-Cola Company suspended direct business and flagship brand sales following geopolitical sanctions."
+        }
+      ]
+    }
+  },
+  {
+    "id": "lays-classic-salted",
+    "name": "Lay's Classic Salted Chips",
+    "brand": "PepsiCo",
+    "category": "Packaged Snacks",
+    "shortDescription": "Thinly sliced potatoes fried in edible vegetable oil and dusted with simple table salt.",
+    "image": "/src/assets/images/product_lays_chips_1798388143495.jpg",
+    "artworkKey": "lays-classic-salted",
+    "servingSize": "1 small bag (50 g)",
+    "servingGrams": 50,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values scaled to a 50 g snack pouch. Check your local pack for exact oil blend and weight.",
+    "primaryLabels": [
+      "High in Sodium",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 270,
+      "totalFat": 17.5,
+      "saturatedFat": 7.6,
+      "carbohydrates": 25.5,
+      "sugar": 0.6,
+      "protein": 3.4,
+      "sodium": 310
+    },
+    "ingredients": [
+      {
+        "name": "Potatoes (85–90%)",
+        "purpose": "Forms the crisp chip body and natural potato flavor.",
+        "note": "Whole sliced vegetable base, though thin frying alters nutrient density.",
+        "level": "neutral"
+      },
+      {
+        "name": "Edible Vegetable Oil (Palmolein / Sunflower)",
+        "purpose": "Used for high-temperature frying to achieve golden crispness.",
+        "note": "Main source of calories and saturated fat in many regional packs.",
+        "level": "limit"
+      },
+      {
+        "name": "Iodised Salt",
+        "purpose": "Enhances savory taste and preserves crisp shelf stability.",
+        "note": "Easy to exceed portion targets when eating directly from larger bags.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Lay's Classic Salted uses a short, recognizable ingredient list, yet deep-frying concentrates calories and fat—17.5 g of fat in a single 50 g bag—with relatively low protein and fiber.",
+      "points": [
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "Depending on whether palmolein or sunflower oil is used regionally, saturated fat can reach 7.6 g per 50 g serving."
+        },
+        {
+          "label": "Moderate-High Sodium",
+          "level": "high",
+          "explanation": "310 mg sodium per 50 g feels manageable alone, but quickly climbs if paired with dips, sauces, or a larger sharing pack."
+        },
+        {
+          "label": "Low in Sugar",
+          "level": "balanced",
+          "explanation": "Only 0.6 g of naturally occurring potato sugar per serving."
+        }
+      ],
+      "disclaimer": "Nutritional density varies with serving size and frying oil blend. Pouring a measured bowl rather than snacking straight from a family pack helps keep portions balanced."
+    },
+    "alternatives": [
+      {
+        "id": "roasted-makhana",
+        "name": "Roasted Makhana (Fox Nuts)",
+        "category": "Crunchy Snack",
+        "servingSize": "1 large bowl (30 g)",
+        "shortDescription": "Air-puffed lotus seeds lightly roasted in a teaspoon of ghee or olive oil with black pepper and turmeric.",
+        "whyBetter": [
+          "Delivers the same airy crunch with roughly half the calories per satisfying bowl",
+          "Drastically lower in total fat and saturated fat than fried potato chips",
+          "Naturally gluten-free and easy to season at home"
+        ],
+        "artworkType": "roasted-makhana",
+        "nutrition": {
+          "calories": 125,
+          "totalFat": 2.8,
+          "saturatedFat": 0.6,
+          "carbohydrates": 22,
+          "sugar": 0.4,
+          "protein": 3.2,
+          "sodium": 135
+        },
+        "image": "/src/assets/images/alt_roasted_makhana_1798388632721.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "7 min",
+          "servings": "1 large bowl",
+          "ingredients": [
+            "1.5 cups raw makhana (fox nuts / lotus seeds)",
+            "1 tsp ghee or olive oil",
+            "1/4 tsp turmeric powder",
+            "1/4 tsp freshly cracked black pepper",
+            "Light pinch of rock salt or chaat masala"
+          ],
+          "steps": [
+            "Dry-roast makhana in a wide pan on low heat for 5–6 minutes, stirring often, until crisp enough to crush easily.",
+            "Lower the heat to minimum and drizzle in 1 tsp ghee or olive oil.",
+            "Sprinkle turmeric, black pepper, and a pinch of salt; toss evenly for 1 minute.",
+            "Cool for 2 minutes before eating so the crunch locks in completely."
+          ],
+          "tip": "Store leftovers in an airtight jar to keep them crunchy for up to a week."
+        }
+      },
+      {
+        "id": "roasted-chana",
+        "name": "Roasted Chana (Split Chickpeas)",
+        "category": "Protein Snack",
+        "servingSize": "1 handful (40 g)",
+        "shortDescription": "Dry-roasted whole chickpeas tossed with mild roasted cumin and light salt.",
+        "whyBetter": [
+          "Nearly triple the protein of potato chips, keeping evening cravings in check",
+          "Dry-roasted without heavy frying oils for minimal saturated fat",
+          "High in natural dietary fiber to support steady energy"
+        ],
+        "artworkType": "roasted-chana",
+        "nutrition": {
+          "calories": 152,
+          "totalFat": 2.4,
+          "saturatedFat": 0.3,
+          "carbohydrates": 23,
+          "sugar": 1.2,
+          "protein": 8.4,
+          "sodium": 110
+        },
+        "image": "/src/assets/images/alt_roasted_chana_1798388633420.jpg",
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "5 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1/2 cup dry-roasted whole chickpeas (bhuna chana)",
+            "1/4 tsp roasted cumin powder (jeera)",
+            "1/4 tsp chaat masala or dried mint powder",
+            "Optional: 2 tbsp finely chopped onion, tomato & lemon juice"
+          ],
+          "steps": [
+            "Warm bhuna chana in a dry pan for 2 minutes if you want extra crunch.",
+            "Transfer to a bowl and sprinkle with roasted cumin powder and mild chaat masala.",
+            "For a tangy evening bowl, toss in diced onion, tomato, coriander, and fresh lemon juice."
+          ],
+          "tip": "Nearly triple the protein of potato chips, keeping afternoon hunger away longer."
+        }
+      },
+      {
+        "id": "baked-potato-crisps",
+        "name": "Homemade Baked Potato Crisps",
+        "category": "Homemade Swap",
+        "servingSize": "1 serving (50 g)",
+        "shortDescription": "Thin potato rounds brushed lightly with olive oil, paprika, and herbs, then oven-baked crisp.",
+        "whyBetter": [
+          "Cuts total fat by over 65% compared with deep-fried retail chips",
+          "Full control over oil quality and salt quantity",
+          "Retains the classic potato crisp satisfaction at home"
+        ],
+        "artworkType": "baked-chips",
+        "nutrition": {
+          "calories": 165,
+          "totalFat": 5.5,
+          "saturatedFat": 0.8,
+          "carbohydrates": 26,
+          "sugar": 0.8,
+          "protein": 3.6,
+          "sodium": 140
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "8 min",
+          "cookTime": "18 min",
+          "servings": "1 generous plate",
+          "ingredients": [
+            "1 medium potato, scrubbed clean and thinly sliced",
+            "1 tsp olive oil",
+            "1/4 tsp paprika & dried oregano",
+            "Pinch of salt & cracked black pepper"
+          ],
+          "steps": [
+            "Slice potatoes paper-thin and soak in cold water for 5 minutes; pat completely dry.",
+            "Preheat oven to 200°C (400°F) and line a tray with parchment paper.",
+            "Lightly brush slices with olive oil and sprinkle paprika, oregano, and a pinch of salt.",
+            "Bake in a single layer for 15–18 minutes, flipping once halfway, until golden and crisp."
+          ],
+          "tip": "Uses under 1 tsp oil compared to deep-frying, cutting total fat by over 65%."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 4.5,
+      "summary": "Simple three-ingredient recipe (potatoes, oil, salt), making it safe occasionally. However, deep-frying concentrates calories and saturated fat while offering modest fullness per handful.",
+      "recommendedFrequency": "1 small pouch occasionally",
+      "whoShouldLimit": [
+        "People managing cholesterol or saturated fat",
+        "Individuals monitoring blood pressure",
+        "Those aiming for calorie control"
+      ],
+      "saferWayToEat": "Pour a single measured handful into a small bowl instead of eating directly from a sharing pack, and pair with plain yogurt dip or cucumber sticks."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Food-Safety Ban — Regional Rules Apply",
+      "summary": "Classic Salted Lay's is legally sold worldwide. Certain flavored varieties outside the classic salted pack must meet strict EU/UK rules on synthetic dyes, trans fats, and acrylamide levels.",
+      "countries": [
+        {
+          "country": "European Union & UK",
+          "status": "Additive & oil standards",
+          "year": "Ongoing",
+          "reason": "Classic salted is permitted; regional variants replace restricted dyes/oils to meet EFSA limits."
+        },
+        {
+          "country": "Various School Zones",
+          "status": "Canteen restrictions",
+          "year": "Ongoing",
+          "reason": "Several schools globally restrict deep-fried packaged chips from daily student cafeterias."
+        }
+      ]
+    }
+  },
+  {
+    "id": "kurkure-masala-munch",
+    "name": "Kurkure Masala Munch",
+    "brand": "PepsiCo",
+    "category": "Packaged Snacks",
+    "shortDescription": "Crunchy extruded rice, corn, and gram puff snacks coated in bold Indian masala spices.",
+    "image": "/src/assets/images/product_kurkure_snacks_1798388145926.jpg",
+    "artworkKey": "kurkure-masala-munch",
+    "servingSize": "1 pouch (50 g)",
+    "servingGrams": 50,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values scaled to a 50 g serving. Exact spice seasoning and sodium vary by pack size and region.",
+    "primaryLabels": [
+      "High in Sodium",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 282,
+      "totalFat": 17.8,
+      "saturatedFat": 8.1,
+      "carbohydrates": 27.6,
+      "sugar": 1.4,
+      "protein": 3.2,
+      "sodium": 470
+    },
+    "ingredients": [
+      {
+        "name": "Rice Meal, Corn Meal & Gram Meal",
+        "purpose": "Forms the puffed, twisted crunchy base after high-pressure extrusion.",
+        "note": "Grain blend provides carbohydrates and light crunch.",
+        "level": "neutral"
+      },
+      {
+        "name": "Edible Vegetable Oil (Palmolein)",
+        "purpose": "Fries the extruded puffs for long-lasting crispness and seasoning adhesion.",
+        "note": "Major contributor to total calories and saturated fat.",
+        "level": "limit"
+      },
+      {
+        "name": "Seasoning (Salt, Onion, Garlic, Chilli, Citric Acid)",
+        "purpose": "Builds the tangy, spicy masala coating.",
+        "note": "High sodium concentration encourages quick repeat snacking.",
+        "level": "limit"
+      },
+      {
+        "name": "Spices & Paprika Extract (160c)",
+        "purpose": "Delivers vibrant orange-red hue and aromatic heat.",
+        "note": "Derived primarily from chili/paprika spice extracts.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A 50 g pouch combines crisp texture with intense seasoning—providing 470 mg sodium and 8.1 g saturated fat—making portion awareness especially helpful.",
+      "points": [
+        {
+          "label": "High in Sodium",
+          "level": "high",
+          "explanation": "Nearly a quarter of daily sodium in one small crunchy snack bag, before accounting for main meals."
+        },
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "8.1 g saturated fat per 50 g serving stems from palmolein frying oil."
+        },
+        {
+          "label": "Low in Sugar",
+          "level": "balanced",
+          "explanation": "Only 1.4 g sugar per 50 g serving, as flavor relies on spices and tang rather than sweetness."
+        }
+      ],
+      "disclaimer": "Individual snacks are best viewed within the context of the whole day's meals. Enjoying smaller portions occasionally keeps sodium and saturated fat balanced."
+    },
+    "alternatives": [
+      {
+        "id": "roasted-chickpeas-masala",
+        "name": "Spiced Roasted Chickpeas",
+        "category": "Crunchy Snack",
+        "servingSize": "1 bowl (40 g)",
+        "shortDescription": "Oven-roasted chickpeas tumbled with chaat masala, roasted cumin, and smoked paprika.",
+        "whyBetter": [
+          "Delivers bold tangy crunch with far less oil and sodium",
+          "Higher plant protein and dietary fiber promote real satiety",
+          "Zero ultra-processed flavor coatings"
+        ],
+        "artworkType": "chickpea-snacks",
+        "nutrition": {
+          "calories": 158,
+          "totalFat": 3.4,
+          "saturatedFat": 0.4,
+          "carbohydrates": 22.8,
+          "sugar": 1.6,
+          "protein": 8,
+          "sodium": 180
+        },
+        "image": "/src/assets/images/alt_roasted_chana_1798388633420.jpg",
+        "recipe": {
+          "prepTime": "5 min",
+          "cookTime": "20 min",
+          "servings": "2 snack bowls",
+          "ingredients": [
+            "1 cup cooked chickpeas, thoroughly patted dry",
+            "1.5 tsp olive oil",
+            "1/2 tsp smoked paprika or red chilli powder",
+            "1/4 tsp garlic powder & roasted cumin",
+            "Light pinch of salt"
+          ],
+          "steps": [
+            "Preheat oven or air fryer to 200°C (400°F). Pat chickpeas completely dry with a clean towel.",
+            "Toss chickpeas evenly with olive oil and spices in a bowl.",
+            "Roast in a single layer for 18–20 minutes (shaking halfway) until golden and crunchy.",
+            "Let cool for 5 minutes—they crisp up further as they cool."
+          ],
+          "tip": "Removing surface moisture before roasting is the secret to ultra-crunchy masala chickpeas."
+        }
+      },
+      {
+        "id": "homemade-veg-sticks",
+        "name": "Masala Baked Vegetable Strips",
+        "category": "Homemade Snack",
+        "servingSize": "1 plate (120 g)",
+        "shortDescription": "Oven-roasted carrot, zucchini, and sweet potato strips dusted with homemade spice mix.",
+        "whyBetter": [
+          "Fraction of the calories per generous, colorful serving",
+          "Provides natural antioxidants and hydration",
+          "Cuts saturated fat by over 85% compared with fried corn puffs"
+        ],
+        "artworkType": "veg-sticks",
+        "nutrition": {
+          "calories": 115,
+          "totalFat": 3.2,
+          "saturatedFat": 0.5,
+          "carbohydrates": 19.5,
+          "sugar": 5.2,
+          "protein": 2.4,
+          "sodium": 160
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "8 min",
+          "cookTime": "15 min",
+          "servings": "1 large plate",
+          "ingredients": [
+            "1 carrot, 1 small zucchini, and 1/2 sweet potato cut into strips",
+            "1 tsp olive oil",
+            "1/4 tsp cumin powder & mild chilli powder",
+            "Light pinch of salt"
+          ],
+          "steps": [
+            "Cut vegetables into even finger-sized strips so they roast evenly.",
+            "Toss in a bowl with olive oil, cumin, chilli powder, and salt.",
+            "Spread on a lined tray and roast at 200°C (400°F) for 15 minutes until edges caramelize."
+          ],
+          "tip": "Serve alongside chilled plain Greek yogurt mixed with garlic and fresh mint."
+        }
+      },
+      {
+        "id": "masala-makhana",
+        "name": "Peri-Peri Roasted Makhana",
+        "category": "Light Crunch",
+        "servingSize": "1 bowl (30 g)",
+        "shortDescription": "Puffed lotus seeds dry-toasted with chilli, garlic powder, and a squeeze of lime zest.",
+        "whyBetter": [
+          "Gives a similar spicy finger-snack experience at less than half the calories",
+          "Contains under 1 g saturated fat per serving",
+          "No palm oil or refined extrusion starches"
+        ],
+        "artworkType": "roasted-makhana",
+        "nutrition": {
+          "calories": 130,
+          "totalFat": 3,
+          "saturatedFat": 0.5,
+          "carbohydrates": 22.2,
+          "sugar": 0.6,
+          "protein": 3.3,
+          "sodium": 165
+        },
+        "image": "/src/assets/images/alt_roasted_makhana_1798388632721.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "7 min",
+          "servings": "1 large bowl",
+          "ingredients": [
+            "1.5 cups raw makhana (fox nuts / lotus seeds)",
+            "1 tsp ghee or olive oil",
+            "1/4 tsp turmeric powder",
+            "1/4 tsp freshly cracked black pepper",
+            "Light pinch of rock salt or chaat masala"
+          ],
+          "steps": [
+            "Dry-roast makhana in a wide pan on low heat for 5–6 minutes, stirring often, until crisp enough to crush easily.",
+            "Lower the heat to minimum and drizzle in 1 tsp ghee or olive oil.",
+            "Sprinkle turmeric, black pepper, and a pinch of salt; toss evenly for 1 minute.",
+            "Cool for 2 minutes before eating so the crunch locks in completely."
+          ],
+          "tip": "Store leftovers in an airtight jar to keep them crunchy for up to a week."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 3.5,
+      "summary": "Safe as an occasional crunchy snack, though combining refined extruded grains, palmolein frying oil, and heavy masala seasoning makes it high in both sodium and saturated fat.",
+      "recommendedFrequency": "Occasionally, small 30–50 g portion",
+      "whoShouldLimit": [
+        "People managing high blood pressure",
+        "Individuals watching cholesterol or saturated fat",
+        "Young children as a daily after-school snack"
+      ],
+      "saferWayToEat": "Mix a small spoonful into roasted makhana, puffed rice (bhel), diced onion, tomato, and fresh lemon juice to boost volume and fiber."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Nationwide Ban — Formulation Adjusted Abroad",
+      "summary": "Despite widespread social media rumors, Kurkure is not banned as unsafe across major countries. Export packs simply adjust spices, preservatives, and labeling to satisfy each importing country's standards.",
+      "countries": [
+        {
+          "country": "European Union & UK",
+          "status": "Export compliance",
+          "year": "Ongoing",
+          "reason": "Imported packs must adhere to EU maximum limits on synthetic colors, sodium labeling, and pesticide residues in spice blends."
+        },
+        {
+          "country": "Global Markets",
+          "status": "Sold legally",
+          "year": "Ongoing",
+          "reason": "Available across India, the Middle East, North America, and other diaspora markets in compliant packs."
+        }
+      ]
+    }
+  },
+  {
+    "id": "oreo-original",
+    "name": "Oreo Original Chocolate Sandwich",
+    "brand": "Mondelez",
+    "category": "Biscuits",
+    "shortDescription": "Dark cocoa-flavored biscuit wafers layered around a sweet vanilla cream filling.",
+    "image": "/src/assets/images/product_oreo_biscuits_1798388144508.jpg",
+    "artworkKey": "oreo-original",
+    "servingSize": "4 biscuits (~40 g)",
+    "servingGrams": 40,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values for 4 sandwich biscuits (approx. 40 g). Nutrition varies slightly between regional factories.",
+    "primaryLabels": [
+      "High in Sugar",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 194,
+      "totalFat": 7.8,
+      "saturatedFat": 3.7,
+      "carbohydrates": 29,
+      "sugar": 14.8,
+      "protein": 2,
+      "sodium": 185
+    },
+    "ingredients": [
+      {
+        "name": "Refined Wheat Flour (Maida)",
+        "purpose": "Forms the crisp snap of the outer dark biscuit wafers.",
+        "note": "Refined flour contains modest fiber compared to whole oats.",
+        "level": "moderate"
+      },
+      {
+        "name": "Sugar",
+        "purpose": "Sweetens both the cocoa wafers and the smooth center cream.",
+        "note": "Makes up roughly 37% of the biscuit weight by portion.",
+        "level": "limit"
+      },
+      {
+        "name": "Edible Vegetable Oil (Palm / Palm Kernel)",
+        "purpose": "Gives the center cream its stable, smooth spreadable texture.",
+        "note": "Higher saturated fat proportion than liquid plant oils.",
+        "level": "limit"
+      },
+      {
+        "name": "Cocoa Solids (4–5%)",
+        "purpose": "Delivers rich dark color and classic bittersweet chocolate note.",
+        "note": "Naturally provides mild cocoa antioxidants.",
+        "level": "neutral"
+      },
+      {
+        "name": "Raising Agents & Soy Lecithin",
+        "purpose": "Creates light aeration during baking and emulsifies the cream.",
+        "note": "Standard baking additives in small quantities.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Four sandwich biscuits deliver nearly 15 g of sugar (about 3.5 teaspoons) alongside refined flour and palm oil. Eating half a sleeve can quickly double those values.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "14.8 g of sugar in just four cookies leaves less room for sweet fruits or desserts across the rest of the day."
+        },
+        {
+          "label": "Moderate-High Saturated Fat",
+          "level": "high",
+          "explanation": "Cream fillings rely on solid fats such as palm oil, contributing 3.7 g saturated fat per 40 g."
+        },
+        {
+          "label": "Moderate Sodium",
+          "level": "moderate",
+          "explanation": "185 mg sodium per serving balances the sweetness of the cocoa wafer."
+        }
+      ],
+      "disclaimer": "Treat-sized portions paired with protein (such as plain milk or Greek yogurt) help soften energy spikes. Impact depends on overall eating habits."
+    },
+    "alternatives": [
+      {
+        "id": "oats-cookies",
+        "name": "Homemade Oats & Banana Cookies",
+        "category": "Better Biscuit",
+        "servingSize": "2 soft cookies (~45 g)",
+        "shortDescription": "Chewy rolled-oat cookies naturally sweetened with mashed ripe banana and dark cocoa nibs.",
+        "whyBetter": [
+          "Uses whole rolled oats for soluble fiber and steadier digestion",
+          "Substantially less added sugar and saturated fat than cream biscuits",
+          "Simple kitchen ingredients with zero hydrogenated fats"
+        ],
+        "artworkType": "oats-cookies",
+        "nutrition": {
+          "calories": 148,
+          "totalFat": 4.2,
+          "saturatedFat": 0.9,
+          "carbohydrates": 23.5,
+          "sugar": 6.4,
+          "protein": 4.1,
+          "sodium": 65
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "14 min",
+          "servings": "6 soft cookies",
+          "ingredients": [
+            "1 ripe mashed banana",
+            "1 cup rolled oats",
+            "1 tbsp unsweetened cocoa powder (or 1/2 tsp cinnamon)",
+            "1 tbsp chopped almonds or dark chocolate nibs",
+            "Pinch of salt"
+          ],
+          "steps": [
+            "Preheat oven to 180°C (350°F). Mash the ripe banana smoothly in a bowl.",
+            "Stir in rolled oats, cocoa powder (or cinnamon), pinch of salt, and chopped nuts.",
+            "Scoop 6 spoonfuls onto a lined baking tray and flatten gently into cookie shapes.",
+            "Bake for 12–14 minutes until set around the edges, then cool for 5 minutes."
+          ],
+          "tip": "Riper spotted bananas give natural caramel sweetness without any added white sugar."
+        }
+      },
+      {
+        "id": "banana-peanut-bites",
+        "name": "Apple or Banana with Peanut Butter",
+        "category": "Whole Snack",
+        "servingSize": "1 small banana + 1 tbsp spread",
+        "shortDescription": "Naturally sweet fruit slices topped with unsweetened roasted peanut butter.",
+        "whyBetter": [
+          "Delivers natural fiber, potassium, and healthy unsaturated fats",
+          "No refined flour or added white sugar",
+          "Greater satiety per bite than sweet sandwich cookies"
+        ],
+        "artworkType": "banana-peanut",
+        "nutrition": {
+          "calories": 182,
+          "totalFat": 8,
+          "saturatedFat": 1.6,
+          "carbohydrates": 24,
+          "sugar": 10.5,
+          "protein": 4.8,
+          "sodium": 48
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 snack plate",
+          "ingredients": [
+            "1 small ripe banana or crisp apple, sliced",
+            "1 tbsp unsweetened roasted peanut butter",
+            "Pinch of ground cinnamon (optional)",
+            "1 tsp chia or pumpkin seeds (optional)"
+          ],
+          "steps": [
+            "Wash and slice the banana or apple into even bite-sized rounds.",
+            "Spread a thin layer of unsweetened peanut butter over each slice.",
+            "Sprinkle lightly with cinnamon or seeds for extra aroma and crunch."
+          ],
+          "tip": "Healthy fats and fiber together keep blood energy steady for hours."
+        }
+      },
+      {
+        "id": "dates-almonds",
+        "name": "Stuffed Dates with Almonds",
+        "category": "Sweet Swap",
+        "servingSize": "2 dates + 6 almonds",
+        "shortDescription": "Soft caramel-like Medjool dates paired with crunchy roasted almonds.",
+        "whyBetter": [
+          "Whole-food sweetness accompanied by intact dietary fiber and minerals",
+          "Healthy monounsaturated fats replace palm oil",
+          "Naturally portioned for satisfying tea-time sweetness"
+        ],
+        "artworkType": "dates-almonds",
+        "nutrition": {
+          "calories": 165,
+          "totalFat": 4.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 28,
+          "sugar": 20,
+          "protein": 2.9,
+          "sodium": 5
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 sweet serving",
+          "ingredients": [
+            "2 soft Medjool or Kimia dates",
+            "6 whole roasted almonds (or 4 walnut halves)",
+            "Tiny pinch of crushed cardamom (optional)"
+          ],
+          "steps": [
+            "Slice each date lengthwise and gently remove the pit.",
+            "Tuck 2–3 roasted almonds or walnut halves cleanly inside each date.",
+            "Finish with a whisper of cardamom for dessert-like aroma."
+          ],
+          "tip": "Whole-food sweetness paired with intact fiber makes 2 dates deeply satisfying."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 3,
+      "summary": "Fine as a dessert treat, yet nearly 37% of the biscuit weight is sugar alongside refined flour and palm-oil cream. Frequent snacking can displace fiber- and protein-rich foods.",
+      "recommendedFrequency": "2–4 biscuits occasionally",
+      "whoShouldLimit": [
+        "People monitoring blood sugar",
+        "Young children having sweet biscuits daily",
+        "Those watching saturated fat"
+      ],
+      "saferWayToEat": "Count out 2 cookies on a plate alongside unsweetened milk or plain yogurt instead of eating directly from the open sleeve."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Nationwide Ban — Regional Recipe Differences",
+      "summary": "Oreo is sold globally in over 100 countries, though Mondelez adjusts recipes across regions (for example, complying with EU bans on titanium dioxide and tighter rules on high-fructose syrups).",
+      "countries": [
+        {
+          "country": "European Union",
+          "status": "Ingredient compliance",
+          "year": "Ongoing",
+          "reason": "Local factories follow strict EFSA limits on emulsifiers, food colors, and trans-fat caps (no blanket ban on Oreos)."
+        },
+        {
+          "country": "United States / Global",
+          "status": "Sold legally",
+          "year": "Ongoing",
+          "reason": "Formulations differ slightly by country to match local taste and labeling standards."
+        }
+      ]
+    }
+  },
+  {
+    "id": "dairy-milk",
+    "name": "Cadbury Dairy Milk Chocolate",
+    "brand": "Mondelez",
+    "category": "Chocolates",
+    "shortDescription": "Classic creamy milk chocolate bar crafted with milk solids, sugar, and cocoa butter.",
+    "image": "/src/assets/images/product_dairymilk_chocolate_1798388144751.jpg",
+    "artworkKey": "dairy-milk",
+    "servingSize": "1 small bar (35 g)",
+    "servingGrams": 35,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values scaled to a 35 g single bar portion. Larger sharing bars contain proportionally higher totals.",
+    "primaryLabels": [
+      "High in Sugar",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 188,
+      "totalFat": 10.4,
+      "saturatedFat": 6.4,
+      "carbohydrates": 20.8,
+      "sugar": 19.6,
+      "protein": 2.6,
+      "sodium": 46
+    },
+    "ingredients": [
+      {
+        "name": "Sugar",
+        "purpose": "Creates the smooth sweetness typical of classic milk chocolate.",
+        "note": "Typically the first ingredient by weight (~56% of bar).",
+        "level": "limit"
+      },
+      {
+        "name": "Milk Solids",
+        "purpose": "Provides creamy dairy richness and calcium trace content.",
+        "note": "Gives mild protein (~2.6 g) alongside dairy saturated fat.",
+        "level": "neutral"
+      },
+      {
+        "name": "Cocoa Butter & Cocoa Solids",
+        "purpose": "Provides melt-in-the-mouth texture and mild cocoa flavor.",
+        "note": "Cocoa butter contains natural saturated stearic and palmitic fats.",
+        "level": "moderate"
+      },
+      {
+        "name": "Emulsifiers (442, 476)",
+        "purpose": "Maintains silky melt consistency and prevents sugar bloom.",
+        "note": "Widely used confectionery stabilizers.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A 35 g milk chocolate bar is energy-dense, delivering nearly 20 g of sugar and 6.4 g saturated fat. Mindful square-by-square portions help keep treats enjoyable without crowding out nutrient-rich foods.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "Over half the bar's weight comes from sugar—nearly 5 teaspoons in a compact 35 g serving."
+        },
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "Cocoa butter and milk fat contribute 6.4 g saturated fat per serving."
+        },
+        {
+          "label": "Low in Sodium",
+          "level": "balanced",
+          "explanation": "Only 46 mg of sodium per bar."
+        }
+      ],
+      "disclaimer": "Chocolate can fit comfortably as an occasional treat. Choosing darker cocoa varieties or smaller squares lowers sugar intake substantially."
+    },
+    "alternatives": [
+      {
+        "id": "dark-chocolate-70",
+        "name": "70% Dark Chocolate Squares",
+        "category": "Confectionery Swap",
+        "servingSize": "3 squares (25 g)",
+        "shortDescription": "Rich bittersweet chocolate crafted with a higher cocoa ratio and far less added sugar.",
+        "whyBetter": [
+          "Cuts sugar by more than 60% compared with standard milk chocolate",
+          "Rich in natural cocoa flavanols and deeper aroma so smaller portions satisfy",
+          "Provides gentle fiber and minerals like magnesium and iron"
+        ],
+        "artworkType": "dark-chocolate",
+        "nutrition": {
+          "calories": 142,
+          "totalFat": 10.2,
+          "saturatedFat": 5.8,
+          "carbohydrates": 11.2,
+          "sugar": 7.2,
+          "protein": 2.1,
+          "sodium": 8
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 tasting portion",
+          "ingredients": [
+            "3 squares (25 g) 70% dark chocolate",
+            "4–5 fresh berries or 3 toasted almonds (optional)"
+          ],
+          "steps": [
+            "Place 3 squares of dark chocolate on a small plate at room temperature.",
+            "Let each piece melt slowly rather than chewing quickly so the rich cocoa flavor shines.",
+            "Pair with a few fresh berries for natural sweetness and extra antioxidants."
+          ],
+          "tip": "Higher cocoa percentage naturally contains far less sugar than standard milk chocolate."
+        }
+      },
+      {
+        "id": "trail-mix-cocoa",
+        "name": "Almond & Dark Cocoa Trail Mix",
+        "category": "Energy Bite",
+        "servingSize": "1 small handful (30 g)",
+        "shortDescription": "Roasted almonds, walnuts, pumpkin seeds, and a few dark chocolate nibs.",
+        "whyBetter": [
+          "Shifts the fat profile toward heart-friendly unsaturated fats",
+          "Double the protein and fiber for lasting afternoon focus",
+          "Nearly 75% less sugar than a milk chocolate bar"
+        ],
+        "artworkType": "trail-mix",
+        "nutrition": {
+          "calories": 168,
+          "totalFat": 12.2,
+          "saturatedFat": 2.1,
+          "carbohydrates": 9.8,
+          "sugar": 4.8,
+          "protein": 5.4,
+          "sodium": 12
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 small handful",
+          "ingredients": [
+            "1 tbsp roasted almonds & walnut halves",
+            "1 tbsp raw or roasted pumpkin seeds",
+            "1 tsp unsweetened dark cocoa nibs",
+            "Pinch of sea salt or turmeric (optional)"
+          ],
+          "steps": [
+            "Combine roasted nuts, pumpkin seeds, and cocoa nibs in a small bowl.",
+            "Mix gently so every handful has a crunchy balance of fats, fiber, and slight bitterness.",
+            "Portion out a small handful (~30 g) into a cup before snacking."
+          ],
+          "tip": "Pre-portioning into small jars prevents accidental over-eating from big bags."
+        }
+      },
+      {
+        "id": "dates-walnuts",
+        "name": "Dates & Roasted Walnuts",
+        "category": "Whole Treat",
+        "servingSize": "2 dates + 4 walnut halves",
+        "shortDescription": "Naturally chewy sweet dates balanced with earthy, omega-rich walnuts.",
+        "whyBetter": [
+          "No refined sugar, emulsifiers, or added confectionery oils",
+          "Contains plant omega-3 fats and intact dietary fiber",
+          "Naturally satisfies post-meal sweet cravings"
+        ],
+        "artworkType": "dates-almonds",
+        "nutrition": {
+          "calories": 152,
+          "totalFat": 5.8,
+          "saturatedFat": 0.6,
+          "carbohydrates": 22,
+          "sugar": 17.5,
+          "protein": 2.5,
+          "sodium": 4
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 sweet serving",
+          "ingredients": [
+            "2 soft Medjool or Kimia dates",
+            "6 whole roasted almonds (or 4 walnut halves)",
+            "Tiny pinch of crushed cardamom (optional)"
+          ],
+          "steps": [
+            "Slice each date lengthwise and gently remove the pit.",
+            "Tuck 2–3 roasted almonds or walnut halves cleanly inside each date.",
+            "Finish with a whisper of cardamom for dessert-like aroma."
+          ],
+          "tip": "Whole-food sweetness paired with intact fiber makes 2 dates deeply satisfying."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Occasional Treat",
+      "ratingOutOf10": 3.5,
+      "summary": "Safe as a small sweet treat, but high in added sugar (~56% of weight) and saturated fat. Small square-by-square portions help keep treats enjoyable without overloading daily sugar.",
+      "recommendedFrequency": "2–3 squares occasionally",
+      "whoShouldLimit": [
+        "People managing blood sugar or insulin resistance",
+        "Individuals limiting saturated fat",
+        "Those prone to dental cavities"
+      ],
+      "saferWayToEat": "Break off 2–3 small squares to savor slowly after a balanced meal, or alternate with 70% dark chocolate and roasted nuts."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Nationwide Ban — Labeling Rules Vary",
+      "summary": "Cadbury Dairy Milk is legally sold worldwide. Minor regulatory debates historically centered on vegetable-oil/cocoa-butter labeling definitions in the EU and US import rules—not safety bans.",
+      "countries": [
+        {
+          "country": "European Union",
+          "status": "Cocoa-fat labeling rule",
+          "year": "Historical",
+          "reason": "Certain EU countries historically required clear labeling for chocolates using milk solids and vegetable fats alongside cocoa butter."
+        },
+        {
+          "country": "United States",
+          "status": "Trademark/import rules",
+          "year": "2015",
+          "reason": "Restrictions affected third-party imports of UK-made Cadbury bars due to licensing/recipe differences, not a health ban."
+        }
+      ]
+    }
+  },
+  {
+    "id": "pepsi-original",
+    "name": "Pepsi Cola",
+    "brand": "PepsiCo",
+    "category": "Beverages",
+    "shortDescription": "Sweetened carbonated cola beverage with crisp citrus notes and caramel colour.",
+    "image": "/src/assets/images/product_pepsi_can_1798388855847.jpg",
+    "artworkKey": "pepsi-original",
+    "servingSize": "1 can (355 ml)",
+    "servingGrams": 355,
+    "sampleDataNote": "Illustrative sample values representing a standard 355 ml cola can. Check local packaging for regional sweeteners.",
+    "primaryLabels": [
+      "High in Sugar",
+      "Zero Fiber"
+    ],
+    "nutrition": {
+      "calories": 150,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 41,
+      "sugar": 41,
+      "protein": 0,
+      "sodium": 30
+    },
+    "ingredients": [
+      {
+        "name": "Carbonated Water",
+        "purpose": "Forms the sparkling liquid base.",
+        "note": "Zero calories on its own.",
+        "level": "neutral"
+      },
+      {
+        "name": "Sugar / High-Fructose Syrup",
+        "purpose": "Supplies strong sweetness characteristic of Pepsi.",
+        "note": "41 g of sugar per 355 ml can (~10 teaspoons).",
+        "level": "limit"
+      },
+      {
+        "name": "Caramel Colour & Phosphoric Acid",
+        "purpose": "Provides dark cola hue and sharp tartness.",
+        "note": "Frequent acidic soda exposure can affect tooth enamel.",
+        "level": "moderate"
+      },
+      {
+        "name": "Caffeine & Citric Acid",
+        "purpose": "Adds crisp citrus finish and mild caffeine lift.",
+        "note": "Contains ~38 mg caffeine per can.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A single 355 ml can contains 41 g of added sugar and zero protein or fiber, contributing rapid liquid calories if consumed frequently.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "Exceeds 80% of a typical 50 g daily free-sugar benchmark in one drink."
+        },
+        {
+          "label": "Low in Sodium & Fat",
+          "level": "balanced",
+          "explanation": "Fat-free with just 30 mg of sodium per can."
+        },
+        {
+          "label": "Moderate Caffeine",
+          "level": "moderate",
+          "explanation": "Roughly one-third of a typical brewed coffee cup; worth noting late in the evening."
+        }
+      ],
+      "disclaimer": "Frequency and total daily sugar balance matter more than an occasional glass. Rinsing with plain water after acidic drinks helps protect teeth."
+    },
+    "alternatives": [
+      {
+        "id": "pepsi-alt-lemon",
+        "name": "Citrus Mint Infused Water",
+        "category": "Hydration",
+        "servingSize": "1 glass (355 ml)",
+        "shortDescription": "Sparkling or still water steeped with fresh orange wheel, lime, and bruised mint leaves.",
+        "whyBetter": [
+          "Captures Pepsi's bright citrus aroma with under 2 g natural sugar",
+          "Completely caffeine-free and acid-gentle",
+          "Hydrates cleanly at virtually zero calories"
+        ],
+        "artworkType": "lemon-water",
+        "nutrition": {
+          "calories": 10,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 2.4,
+          "sugar": 1,
+          "protein": 0.1,
+          "sodium": 8
+        },
+        "image": "/src/assets/images/alt_lemon_water_1798388631721.jpg",
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "300 ml chilled filtered water",
+            "Juice of 1 fresh lemon (plus 2 thin slices)",
+            "5–6 fresh mint leaves, lightly bruised",
+            "Small pinch of black salt (kala namak) or roasted cumin",
+            "3–4 ice cubes"
+          ],
+          "steps": [
+            "Lightly crush fresh mint leaves at the bottom of a tall glass to release their aroma.",
+            "Add fresh lemon juice, lemon slices, and a tiny pinch of black salt or roasted cumin.",
+            "Pour in chilled water and add ice cubes.",
+            "Stir gently and enjoy cold—no refined sugar needed."
+          ],
+          "tip": "For a sparkling twist, swap half the still water with chilled plain soda water."
+        }
+      },
+      {
+        "id": "pepsi-alt-herbal",
+        "name": "Unsweetened Iced Hibiscus Tea",
+        "category": "Flavor Swap",
+        "servingSize": "1 chilled glass (300 ml)",
+        "shortDescription": "Ruby-red brewed hibiscus tea poured over ice with a hint of ginger.",
+        "whyBetter": [
+          "Bold tart-sweet botanical flavor with zero added sugar",
+          "Rich in natural plant polyphenols",
+          "Naturally caffeine-free for any time of day"
+        ],
+        "artworkType": "herbal-iced-tea",
+        "nutrition": {
+          "calories": 8,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 1.8,
+          "sugar": 0.2,
+          "protein": 0,
+          "sodium": 12
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "5 min",
+          "cookTime": "5 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "1 hibiscus or green tea bag (or 1 tsp loose dried petals)",
+            "300 ml hot filtered water",
+            "2 thin slices fresh ginger",
+            "1 lemon wedge & ice cubes"
+          ],
+          "steps": [
+            "Steep tea bag and ginger slices in hot water for 4–5 minutes until deeply colored.",
+            "Remove tea bag and allow the brewed tea to cool to room temperature.",
+            "Pour over a glass filled with ice cubes and squeeze in fresh lemon.",
+            "Enjoy unsweetened for crisp, tart-refreshing flavor."
+          ],
+          "tip": "Brew a full pitcher in the evening and chill overnight for instant ready-to-pour refreshment."
+        }
+      },
+      {
+        "id": "pepsi-alt-coconut",
+        "name": "Chilled Tender Coconut Water",
+        "category": "Natural Beverage",
+        "servingSize": "1 glass (300 ml)",
+        "shortDescription": "Lightly sweet natural coconut water served cold without added sugar.",
+        "whyBetter": [
+          "Four times less sugar than cola with natural potassium",
+          "Zero caramel colouring or phosphoric acid",
+          "Refreshing post-walk or summer drink"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 58,
+          "totalFat": 0.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 12,
+          "sugar": 9.5,
+          "protein": 1.8,
+          "sodium": 75
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 fresh young green coconut (approx. 300 ml water)",
+            "2–3 mint leaves (optional)",
+            "1 thin slice of lime (optional)"
+          ],
+          "steps": [
+            "Open a fresh tender green coconut cleanly or pour 100% unsweetened tender coconut water into a chilled glass.",
+            "Drop in 2 mint leaves or a lime slice if you like an extra citrus lift.",
+            "Serve immediately chilled without adding sugar syrups."
+          ],
+          "tip": "Always check packaged coconut water labels for 0 g added sugar and no preservatives."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 2.5,
+      "summary": "Safe for occasional enjoyment, but delivers 41 g of sugar (~10 teaspoons) in one can with zero fiber or protein. Regular daily consumption raises long-term sugar and dental enamel load.",
+      "recommendedFrequency": "Occasional treat (rarely weekly)",
+      "whoShouldLimit": [
+        "People managing blood sugar",
+        "Children and teens",
+        "People sensitive to caffeine late in the day"
+      ],
+      "saferWayToEat": "Opt for chilled sparkling water with lime most days, saving regular cola for occasional social meals in modest glasses."
+    },
+    "countryRestrictions": {
+      "status": "restricted",
+      "headline": "Not Officially Sold in 2 Countries (Embargo)",
+      "summary": "Pepsi faces no global food-safety ban. Like Coca-Cola, US economic embargoes keep official PepsiCo sales out of Cuba and North Korea.",
+      "countries": [
+        {
+          "country": "Cuba",
+          "status": "No official sales",
+          "year": "Since 1962",
+          "reason": "US economic embargo restricts official commercial sales and distribution."
+        },
+        {
+          "country": "North Korea",
+          "status": "No official sales",
+          "year": "Since 1950s",
+          "reason": "International and US trade sanctions prevent official entry."
+        }
+      ]
+    }
+  },
+  {
+    "id": "top-ramen-curry",
+    "name": "Top Ramen Curry Noodles",
+    "brand": "Nissin",
+    "category": "Instant Noodles",
+    "shortDescription": "Thick flat instant noodles paired with a mild Japanese-Indian spiced curry seasoning sachet.",
+    "image": "/src/assets/images/product_topramen_curry_1798388856977.jpg",
+    "artworkKey": "top-ramen-curry",
+    "servingSize": "1 pack (70 g dry)",
+    "servingGrams": 70,
+    "sampleDataNote": "Illustrative sample values based on typical 70 g flat instant curry noodles. Verify exact numbers on your packet.",
+    "primaryLabels": [
+      "High in Sodium",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 318,
+      "totalFat": 12.6,
+      "saturatedFat": 5.8,
+      "carbohydrates": 45.2,
+      "sugar": 2.4,
+      "protein": 6,
+      "sodium": 920
+    },
+    "ingredients": [
+      {
+        "name": "Refined Wheat Flour (Maida)",
+        "purpose": "Forms the chewy, flat instant noodle strands.",
+        "note": "Provides quick starch energy with limited fiber.",
+        "level": "moderate"
+      },
+      {
+        "name": "Refined Palm Oil",
+        "purpose": "Preserves noodle strands for quick boiling via flash-frying.",
+        "note": "Main source of saturated fat in the packet.",
+        "level": "limit"
+      },
+      {
+        "name": "Iodised Salt & Curry Seasoning",
+        "purpose": "Creates the bold savory broth and yellow curry spice notes.",
+        "note": "High sodium total (920 mg) when consuming full seasoning and broth.",
+        "level": "limit"
+      },
+      {
+        "name": "Dehydrated Onion, Garlic & Herbs",
+        "purpose": "Adds aroma and gentle sweetness to the seasoning base.",
+        "note": "Low calorie natural flavorings.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A convenient warm meal, though 920 mg of sodium accounts for nearly half of a 2,000 mg daily reference alongside 5.8 g saturated fat from fried noodles.",
+      "points": [
+        {
+          "label": "High in Sodium",
+          "level": "high",
+          "explanation": "Using the entire seasoning packet and drinking all the broth maximizes sodium intake."
+        },
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "Flash-frying creates convenience but raises saturated fat to 5.8 g per pack."
+        },
+        {
+          "label": "Moderate Sugar",
+          "level": "balanced",
+          "explanation": "Contains only 2.4 g sugar per serving."
+        }
+      ],
+      "disclaimer": "Stirring in leafy greens, peas, or a boiled egg and using half the seasoning sachet makes a noticeable nutritional difference."
+    },
+    "alternatives": [
+      {
+        "id": "tr-alt-wheat",
+        "name": "Whole-Wheat Curry Veg Noodles",
+        "category": "Hot Meal",
+        "servingSize": "1 bowl (220 g cooked)",
+        "shortDescription": "Air-dried whole-wheat noodles simmered with mild turmeric, carrots, broccoli, and ginger.",
+        "whyBetter": [
+          "Cuts sodium by more than 60% compared with the instant curry sachet",
+          "Replaces palm oil frying with a light dash of sesame or olive oil",
+          "Boosts protein and natural fiber per bowl"
+        ],
+        "artworkType": "whole-wheat-noodles",
+        "nutrition": {
+          "calories": 248,
+          "totalFat": 4.2,
+          "saturatedFat": 0.6,
+          "carbohydrates": 42,
+          "sugar": 2.8,
+          "protein": 9.8,
+          "sodium": 340
+        },
+        "image": "/src/assets/images/alt_veg_noodles_1798388631413.jpg",
+        "recipe": {
+          "prepTime": "8 min",
+          "cookTime": "7 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "70 g air-dried whole-wheat (atta) noodles",
+            "1 cup chopped spinach, peas, or broccoli",
+            "1/2 tsp grated fresh ginger & garlic",
+            "1/4 tsp turmeric & roasted cumin powder",
+            "1 tsp cold-pressed oil",
+            "Light pinch of salt & lemon juice"
+          ],
+          "steps": [
+            "Simmer whole-wheat noodles in boiling water for 5 minutes until firm-tender, then drain.",
+            "Sauté ginger, garlic, turmeric, and cumin in 1 tsp oil until fragrant.",
+            "Add greens and peas with 2 tbsp water; cook covered for 2 minutes.",
+            "Fold in noodles, season lightly with salt, and finish with fresh lemon juice before serving."
+          ],
+          "tip": "Air-dried atta noodles contain far less saturated fat than flash-fried instant cakes."
+        }
+      },
+      {
+        "id": "tr-alt-poha",
+        "name": "Spiced Vegetable Poha",
+        "category": "Quick Meal",
+        "servingSize": "1 bowl (180 g cooked)",
+        "shortDescription": "Flattened rice steamed with peas, onions, peanuts, turmeric, and fresh coriander.",
+        "whyBetter": [
+          "Ready in minutes with whole ingredients and minimal saturated fat",
+          "Far gentler sodium profile than packet seasoning mixes",
+          "Naturally gluten-free and light on the stomach"
+        ],
+        "artworkType": "veg-poha",
+        "nutrition": {
+          "calories": 215,
+          "totalFat": 4.8,
+          "saturatedFat": 0.7,
+          "carbohydrates": 37.5,
+          "sugar": 2.2,
+          "protein": 5.2,
+          "sodium": 310
+        },
+        "image": "/src/assets/images/alt_veg_poha_1798388631691.jpg",
+        "recipe": {
+          "prepTime": "5 min",
+          "cookTime": "8 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1 cup thick flattened rice (poha)",
+            "1 small onion & 1/4 cup green peas",
+            "1 tbsp roasted peanuts",
+            "1/2 tsp mustard seeds & curry leaves",
+            "1/4 tsp turmeric powder",
+            "Fresh coriander & 1/2 lemon"
+          ],
+          "steps": [
+            "Rinse poha gently in a strainer under running water and let it soften for 4 minutes.",
+            "Heat 1 tsp oil, pop mustard seeds with curry leaves, and lightly sauté onions and peas for 3 minutes.",
+            "Add turmeric and drained poha; gently fold on low heat for 2 minutes.",
+            "Top with roasted peanuts, chopped coriander, and a fresh squeeze of lemon juice."
+          ],
+          "tip": "Adding fresh lemon juice boosts iron absorption naturally from flattened rice."
+        }
+      },
+      {
+        "id": "tr-alt-veg",
+        "name": "Homemade Stir-Fry Noodles",
+        "category": "Balanced Bowl",
+        "servingSize": "1 bowl (220 g cooked)",
+        "shortDescription": "Wok-tossed noodles with crisp cabbage, capsicum, spring onions, and garlic.",
+        "whyBetter": [
+          "Adds generous fresh vegetable volume and micronutrients",
+          "Balanced energy with controlled oil and sodium",
+          "Easy to customize with tofu, paneer, or beans for extra protein"
+        ],
+        "artworkType": "veg-noodles",
+        "nutrition": {
+          "calories": 245,
+          "totalFat": 6.2,
+          "saturatedFat": 1,
+          "carbohydrates": 38,
+          "sugar": 3.4,
+          "protein": 8.2,
+          "sodium": 420
+        },
+        "image": "/src/assets/images/alt_veg_noodles_1798388631413.jpg",
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "8 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "70 g wheat or buckwheat noodles",
+            "1/2 cup julienned carrots & bell peppers",
+            "1/2 cup finely shredded cabbage",
+            "2 cloves garlic, finely minced",
+            "1 tsp sesame or olive oil",
+            "1 tsp low-sodium soy sauce & pinch of black pepper"
+          ],
+          "steps": [
+            "Boil noodles until just tender (al dente), drain, and toss with a drop of oil so they stay separate.",
+            "Heat 1 tsp oil in a pan over high heat and sauté minced garlic for 20 seconds.",
+            "Add carrots, bell peppers, and cabbage; stir-fry 3 minutes until crisp-tender.",
+            "Toss in the cooked noodles, low-sodium soy sauce, and black pepper; stir 2 minutes and top with spring onions."
+          ],
+          "tip": "Keep veggies slightly crunchy to maximize volume, fiber, and fresh taste without heavy sauces."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 3.8,
+      "summary": "Safe occasionally as a quick warm meal, yet 920 mg sodium nearly hits half of a daily adult reference and flash-frying increases saturated fat.",
+      "recommendedFrequency": "Once every 1–2 weeks",
+      "whoShouldLimit": [
+        "People managing blood pressure or kidney health",
+        "Individuals reducing sodium intake",
+        "Children as a regular dinner replacement"
+      ],
+      "saferWayToEat": "Discard excess salty broth, use half the seasoning sachet, and load the bowl with fresh greens, cabbage, or boiled eggs."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Nationwide Ban — Batch Quality Checks Apply",
+      "summary": "Top Ramen is sold legally across India, Japan, and North America. Instant noodles globally face strict border testing for seasoning sodium labeling, pesticide residues, and heavy metals.",
+      "countries": [
+        {
+          "country": "India",
+          "status": "Heightened regulatory checks",
+          "year": "2015–Ongoing",
+          "reason": "Following the 2015 instant noodle sector review, certain batches were briefly recalled voluntarily for retesting before returning cleared."
+        },
+        {
+          "country": "European Union",
+          "status": "Import compliance",
+          "year": "Ongoing",
+          "reason": "Seasoning sachets and preservatives must comply with EU maximum additive thresholds."
+        }
+      ]
+    }
+  },
+  {
+    "id": "parle-g",
+    "name": "Parle-G Original Gluco Biscuits",
+    "brand": "Parle",
+    "category": "Biscuits",
+    "shortDescription": "Iconic golden tea-time glucose biscuits made with wheat flour, sugar, and vegetable oil.",
+    "image": "/src/assets/images/product_parle_g_1798388856566.jpg",
+    "artworkKey": "parle-g",
+    "servingSize": "6 biscuits (~36 g)",
+    "servingGrams": 36,
+    "sampleDataNote": "Illustrative sample values for 6 standard glucose biscuits (~36 g). Regional pack weights vary.",
+    "primaryLabels": [
+      "Moderate Sugar",
+      "Moderate Fat"
+    ],
+    "nutrition": {
+      "calories": 162,
+      "totalFat": 4.5,
+      "saturatedFat": 2.2,
+      "carbohydrates": 27.8,
+      "sugar": 9.4,
+      "protein": 2.4,
+      "sodium": 102
+    },
+    "ingredients": [
+      {
+        "name": "Wheat Flour (Maida)",
+        "purpose": "Gives crisp snap and classic golden-baked tea-biscuit structure.",
+        "note": "Refined grain base with lower fiber than whole wheat.",
+        "level": "moderate"
+      },
+      {
+        "name": "Sugar & Invert Sugar Syrup",
+        "purpose": "Provides gentle caramel sweetness and browning.",
+        "note": "Less sweet than cream-filled biscuits, though still ~26% sugar by weight.",
+        "level": "moderate"
+      },
+      {
+        "name": "Edible Vegetable Oil (Palm)",
+        "purpose": "Shortens dough for tender crispness.",
+        "note": "Modest total fat (4.5 g) when kept to a 6-biscuit portion.",
+        "level": "moderate"
+      },
+      {
+        "name": "Milk Solids & Raising Agents",
+        "purpose": "Adds light milky aroma and even baking lift.",
+        "note": "Standard bakery ingredients.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Lower in fat and sugar than cream sandwich cookies, yet Parle-G is still mostly refined flour and sugar—making it easy to over-consume unconsciously with evening tea.",
+      "points": [
+        {
+          "label": "Moderate in Sugar",
+          "level": "moderate",
+          "explanation": "9.4 g of sugar per 6 biscuits is moderate, though dipping 10–12 biscuits quickly doubles the intake."
+        },
+        {
+          "label": "Moderate Saturated Fat",
+          "level": "moderate",
+          "explanation": "2.2 g saturated fat per serving—less than half that of cream-filled cookies."
+        },
+        {
+          "label": "Low in Sodium",
+          "level": "balanced",
+          "explanation": "102 mg sodium per serving keeps salt impact gentle."
+        }
+      ],
+      "disclaimer": "Enjoying a counted portion alongside unsweetened tea or pairing with protein/nuts helps keep tea-time snacking steady."
+    },
+    "alternatives": [
+      {
+        "id": "pg-alt-crackers",
+        "name": "Multigrain Seeded Crackers",
+        "category": "Tea-Time Swap",
+        "servingSize": "6 crackers (35 g)",
+        "shortDescription": "Crisp whole-wheat, oat, and flaxseed crackers lightly baked for everyday snacking.",
+        "whyBetter": [
+          "Cuts sugar by nearly 80% compared with glucose biscuits",
+          "Adds whole-grain fiber and plant omega-3 fats from seeds",
+          "Pairs equally well with tea, yogurt dip, or cheese"
+        ],
+        "artworkType": "multigrain-crackers",
+        "nutrition": {
+          "calories": 146,
+          "totalFat": 4.8,
+          "saturatedFat": 0.6,
+          "carbohydrates": 21,
+          "sugar": 1.8,
+          "protein": 4.6,
+          "sodium": 125
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "12 min",
+          "servings": "12 crisp crackers",
+          "ingredients": [
+            "1/2 cup whole-wheat flour & 1/4 cup rolled oats",
+            "1 tbsp flaxseeds or sesame seeds",
+            "1 tbsp olive oil",
+            "3–4 tbsp warm water & pinch of salt"
+          ],
+          "steps": [
+            "Mix whole-wheat flour, oats, seeds, and salt in a bowl; drizzle in olive oil.",
+            "Add warm water gradually to form a smooth, firm dough.",
+            "Roll thinly between parchment sheets, score into squares, and prick lightly with a fork.",
+            "Bake at 190°C (375°F) for 10–12 minutes until crisp and lightly golden."
+          ],
+          "tip": "Cuts added sugar by nearly 80% compared with sweet tea biscuits."
+        }
+      },
+      {
+        "id": "pg-alt-oats",
+        "name": "Oats & Cinnamon Cookies",
+        "category": "Better Biscuit",
+        "servingSize": "2 cookies (40 g)",
+        "shortDescription": "Baked rolled-oat cookies lightly sweetened with banana and warm cinnamon.",
+        "whyBetter": [
+          "Whole oats support longer-lasting satiety than refined flour",
+          "Lower saturated fat with no palm oil required",
+          "Naturally aromatic sweetness with modest sugar"
+        ],
+        "artworkType": "oats-cookies",
+        "nutrition": {
+          "calories": 140,
+          "totalFat": 3.8,
+          "saturatedFat": 0.7,
+          "carbohydrates": 22,
+          "sugar": 5.8,
+          "protein": 3.9,
+          "sodium": 55
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "14 min",
+          "servings": "6 soft cookies",
+          "ingredients": [
+            "1 ripe mashed banana",
+            "1 cup rolled oats",
+            "1 tbsp unsweetened cocoa powder (or 1/2 tsp cinnamon)",
+            "1 tbsp chopped almonds or dark chocolate nibs",
+            "Pinch of salt"
+          ],
+          "steps": [
+            "Preheat oven to 180°C (350°F). Mash the ripe banana smoothly in a bowl.",
+            "Stir in rolled oats, cocoa powder (or cinnamon), pinch of salt, and chopped nuts.",
+            "Scoop 6 spoonfuls onto a lined baking tray and flatten gently into cookie shapes.",
+            "Bake for 12–14 minutes until set around the edges, then cool for 5 minutes."
+          ],
+          "tip": "Riper spotted bananas give natural caramel sweetness without any added white sugar."
+        }
+      },
+      {
+        "id": "pg-alt-chana",
+        "name": "Roasted Chana with Tea",
+        "category": "Protein Swap",
+        "servingSize": "1 handful (35 g)",
+        "shortDescription": "Crisp dry-roasted chickpeas—a classic savory accompaniment for evening chai.",
+        "whyBetter": [
+          "More than triple the protein of biscuits",
+          "Virtually no added sugar and minimal fat",
+          "Naturally filling, reducing mindless repeat snacking"
+        ],
+        "artworkType": "roasted-chana",
+        "nutrition": {
+          "calories": 134,
+          "totalFat": 2.1,
+          "saturatedFat": 0.3,
+          "carbohydrates": 20.1,
+          "sugar": 1,
+          "protein": 7.4,
+          "sodium": 95
+        },
+        "image": "/src/assets/images/alt_roasted_chana_1798388633420.jpg",
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "5 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1/2 cup dry-roasted whole chickpeas (bhuna chana)",
+            "1/4 tsp roasted cumin powder (jeera)",
+            "1/4 tsp chaat masala or dried mint powder",
+            "Optional: 2 tbsp finely chopped onion, tomato & lemon juice"
+          ],
+          "steps": [
+            "Warm bhuna chana in a dry pan for 2 minutes if you want extra crunch.",
+            "Transfer to a bowl and sprinkle with roasted cumin powder and mild chaat masala.",
+            "For a tangy evening bowl, toss in diced onion, tomato, coriander, and fresh lemon juice."
+          ],
+          "tip": "Nearly triple the protein of potato chips, keeping afternoon hunger away longer."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 5,
+      "summary": "Lighter in fat and sugar than cream-filled biscuits, making a counted portion of 4–6 biscuits reasonably moderate. Still primarily refined flour and sugar, so avoid unconscious refill snacking.",
+      "recommendedFrequency": "Modest portion (4–6 biscuits) occasionally",
+      "whoShouldLimit": [
+        "People managing blood sugar spikes",
+        "Individuals relying on biscuits as breakfast instead of whole foods"
+      ],
+      "saferWayToEat": "Pair 4 biscuits with protein-rich plain milk or a handful of roasted nuts rather than sweet milky tea alone."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Known Ban — Sold Worldwide",
+      "summary": "Parle-G is widely exported and legally sold across South Asia, the Middle East, Europe, and North America with no major country-level food-safety bans.",
+      "countries": [
+        {
+          "country": "Global Markets",
+          "status": "Sold legally",
+          "year": "Ongoing",
+          "reason": "Export packs carry destination-specific nutritional panels and allergen disclosures."
+        }
+      ]
+    }
+  },
+  {
+    "id": "haldirams-aloo-bhujia",
+    "name": "Haldiram's Aloo Bhujia",
+    "brand": "Haldiram's",
+    "category": "Packaged Snacks",
+    "shortDescription": "Crispy spiced potato and gram-flour namkeen strands seasoned with mint and black salt.",
+    "image": "/src/assets/images/product_haldiram_bhujia_1798388856240.jpg",
+    "artworkKey": "haldirams-aloo-bhujia",
+    "servingSize": "1 small bowl (40 g)",
+    "servingGrams": 40,
+    "sampleDataNote": "Illustrative sample values scaled to a 40 g snack bowl. Namkeen packs often hold multiple servings.",
+    "primaryLabels": [
+      "High in Sodium",
+      "High in Fat"
+    ],
+    "nutrition": {
+      "calories": 236,
+      "totalFat": 16.4,
+      "saturatedFat": 5.6,
+      "carbohydrates": 17.8,
+      "sugar": 0.8,
+      "protein": 4.2,
+      "sodium": 380
+    },
+    "ingredients": [
+      {
+        "name": "Edible Vegetable Oil (Palmolein / Cottonseed)",
+        "purpose": "Deep-fries the fine potato-gram strands to golden crispness.",
+        "note": "Accounts for over 60% of the snack's total calories.",
+        "level": "limit"
+      },
+      {
+        "name": "Potatoes & Chickpea Flour (Besan)",
+        "purpose": "Forms the tender, savory namkeen noodle body.",
+        "note": "Chickpea flour contributes modest plant protein.",
+        "level": "neutral"
+      },
+      {
+        "name": "Black Salt, Iodised Salt & Spices",
+        "purpose": "Provides classic tangy-minty Indian namkeen flavor.",
+        "note": "Concentrated sodium per small handful.",
+        "level": "limit"
+      },
+      {
+        "name": "Mint Leaves & Asafoetida",
+        "purpose": "Adds aromatic lift and traditional savory finish.",
+        "note": "Natural seasoning herbs.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Aloo Bhujia is very calorie-dense because oil makes up roughly 41% of its weight. A single small bowl easily supplies 236 kcal and 380 mg sodium.",
+      "points": [
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "5.6 g saturated fat in just 40 g makes it worth pairing sparingly alongside lighter meals."
+        },
+        {
+          "label": "High in Sodium",
+          "level": "high",
+          "explanation": "380 mg sodium adds up quickly when sprinkled generously over meals or snacks."
+        },
+        {
+          "label": "Low in Sugar",
+          "level": "balanced",
+          "explanation": "Under 1 g sugar per serving."
+        }
+      ],
+      "disclaimer": "Measuring a modest garnish spoonful over poha or salads gives the crunch you love with far less oil and sodium."
+    },
+    "alternatives": [
+      {
+        "id": "ab-alt-chana",
+        "name": "Mint & Cumin Roasted Chana",
+        "category": "Namkeen Swap",
+        "servingSize": "1 bowl (40 g)",
+        "shortDescription": "Crispy roasted chickpeas tossed with dried mint, black salt, and roasted jeera.",
+        "whyBetter": [
+          "Captures the exact tangy Indian namkeen profile with 85% less fat",
+          "Double the protein per bowl",
+          "Cuts sodium by nearly two-thirds"
+        ],
+        "artworkType": "roasted-chana",
+        "nutrition": {
+          "calories": 152,
+          "totalFat": 2.4,
+          "saturatedFat": 0.3,
+          "carbohydrates": 23,
+          "sugar": 1.2,
+          "protein": 8.4,
+          "sodium": 125
+        },
+        "image": "/src/assets/images/alt_roasted_chana_1798388633420.jpg",
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "5 min",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1/2 cup dry-roasted whole chickpeas (bhuna chana)",
+            "1/4 tsp roasted cumin powder (jeera)",
+            "1/4 tsp chaat masala or dried mint powder",
+            "Optional: 2 tbsp finely chopped onion, tomato & lemon juice"
+          ],
+          "steps": [
+            "Warm bhuna chana in a dry pan for 2 minutes if you want extra crunch.",
+            "Transfer to a bowl and sprinkle with roasted cumin powder and mild chaat masala.",
+            "For a tangy evening bowl, toss in diced onion, tomato, coriander, and fresh lemon juice."
+          ],
+          "tip": "Nearly triple the protein of potato chips, keeping afternoon hunger away longer."
+        }
+      },
+      {
+        "id": "ab-alt-makhana",
+        "name": "Pudina Roasted Makhana",
+        "category": "Light Crunch",
+        "servingSize": "1 large bowl (30 g)",
+        "shortDescription": "Airy lotus seeds dry-roasted with fresh mint powder and a whisper of olive oil.",
+        "whyBetter": [
+          "Nearly half the calories for a much bigger visual bowl",
+          "Minimal saturated fat and zero deep-frying oil",
+          "Ideal crunchy evening snack with chai"
+        ],
+        "artworkType": "roasted-makhana",
+        "nutrition": {
+          "calories": 125,
+          "totalFat": 2.8,
+          "saturatedFat": 0.6,
+          "carbohydrates": 22,
+          "sugar": 0.4,
+          "protein": 3.2,
+          "sodium": 135
+        },
+        "image": "/src/assets/images/alt_roasted_makhana_1798388632721.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "7 min",
+          "servings": "1 large bowl",
+          "ingredients": [
+            "1.5 cups raw makhana (fox nuts / lotus seeds)",
+            "1 tsp ghee or olive oil",
+            "1/4 tsp turmeric powder",
+            "1/4 tsp freshly cracked black pepper",
+            "Light pinch of rock salt or chaat masala"
+          ],
+          "steps": [
+            "Dry-roast makhana in a wide pan on low heat for 5–6 minutes, stirring often, until crisp enough to crush easily.",
+            "Lower the heat to minimum and drizzle in 1 tsp ghee or olive oil.",
+            "Sprinkle turmeric, black pepper, and a pinch of salt; toss evenly for 1 minute.",
+            "Cool for 2 minutes before eating so the crunch locks in completely."
+          ],
+          "tip": "Store leftovers in an airtight jar to keep them crunchy for up to a week."
+        }
+      },
+      {
+        "id": "ab-alt-mix",
+        "name": "Homemade Roasted Nut & Seed Mix",
+        "category": "Balanced Crunch",
+        "servingSize": "1 small handful (30 g)",
+        "shortDescription": "Dry-roasted peanuts, pumpkin seeds, and almonds with a pinch of turmeric and pepper.",
+        "whyBetter": [
+          "Replaces palm oil frying fats with nutritious unsaturated fats",
+          "Supports longer fullness with fiber and plant protein",
+          "Far lower sodium than packaged namkeen"
+        ],
+        "artworkType": "trail-mix",
+        "nutrition": {
+          "calories": 166,
+          "totalFat": 13,
+          "saturatedFat": 1.9,
+          "carbohydrates": 7.5,
+          "sugar": 1.5,
+          "protein": 6.4,
+          "sodium": 65
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 small handful",
+          "ingredients": [
+            "1 tbsp roasted almonds & walnut halves",
+            "1 tbsp raw or roasted pumpkin seeds",
+            "1 tsp unsweetened dark cocoa nibs",
+            "Pinch of sea salt or turmeric (optional)"
+          ],
+          "steps": [
+            "Combine roasted nuts, pumpkin seeds, and cocoa nibs in a small bowl.",
+            "Mix gently so every handful has a crunchy balance of fats, fiber, and slight bitterness.",
+            "Portion out a small handful (~30 g) into a cup before snacking."
+          ],
+          "tip": "Pre-portioning into small jars prevents accidental over-eating from big bags."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 3.5,
+      "summary": "Safe as a small crunchy topping or occasional snack, but oil accounts for roughly 41% of its weight alongside concentrated black salt and iodised salt.",
+      "recommendedFrequency": "Small garnish or rare snack bowl",
+      "whoShouldLimit": [
+        "People managing cholesterol or saturated fat",
+        "Individuals monitoring blood pressure",
+        "Those watching overall calorie density"
+      ],
+      "saferWayToEat": "Use 1–2 tablespoons as a crisp garnish over fresh poha, sprouts salad, or boiled chaat rather than eating bowlfuls plain."
+    },
+    "countryRestrictions": {
+      "status": "import-alerts",
+      "headline": "Periodic Batch Import Rejections",
+      "summary": "Haldiram's is not permanently banned in any major country, though specific export shipments have occasionally been rejected at US or EU borders for pesticide residue limits or labeling rules.",
+      "countries": [
+        {
+          "country": "United States (FDA)",
+          "status": "Selective batch rejections",
+          "year": "Periodic (e.g. 2015)",
+          "reason": "Certain individual shipments were turned back at ports due to pesticide residue tolerances, microbial screening, or label compliance—not a permanent brand ban."
+        },
+        {
+          "country": "European Union",
+          "status": "Spice MRL screening",
+          "year": "Ongoing",
+          "reason": "Exported namkeen snacks undergo routine spice residue testing under strict EU limits."
+        }
+      ]
+    }
+  },
+  {
+    "id": "red-bull-energy",
+    "name": "Red Bull Energy Drink",
+    "brand": "Red Bull GmbH",
+    "category": "Beverages",
+    "shortDescription": "Carbonated functional energy drink containing caffeine, taurine, B-vitamins, and sugar.",
+    "image": "/src/assets/images/product_redbull_can_1798388856879.jpg",
+    "artworkKey": "red-bull-energy",
+    "servingSize": "1 slim can (250 ml)",
+    "servingGrams": 250,
+    "sampleDataNote": "Illustrative sample values representing a standard 250 ml energy drink can. Check local regulations and labels.",
+    "primaryLabels": [
+      "High in Sugar",
+      "High Caffeine"
+    ],
+    "nutrition": {
+      "calories": 110,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 28,
+      "sugar": 27,
+      "protein": 1,
+      "sodium": 105
+    },
+    "ingredients": [
+      {
+        "name": "Carbonated Water & Sucrose/Glucose",
+        "purpose": "Delivers instant liquid carbohydrates and sweetness.",
+        "note": "27 g of free sugar (~6.5 teaspoons) in a compact 250 ml can.",
+        "level": "limit"
+      },
+      {
+        "name": "Caffeine (80 mg per can)",
+        "purpose": "Stimulates alertness and temporary focus.",
+        "note": "Roughly equal to one strong cup of espresso/filter coffee.",
+        "level": "moderate"
+      },
+      {
+        "name": "Taurine & B-Group Vitamins",
+        "purpose": "Functional amino-acid derivative and niacin/B6/B12 blend.",
+        "note": "Supports standard energy metabolism messaging.",
+        "level": "neutral"
+      },
+      {
+        "name": "Citric Acid & Sodium Citrate",
+        "purpose": "Creates sharp sweet-tart bite and buffers acidity.",
+        "note": "Contributes modest sodium (105 mg).",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A small 250 ml can concentrates 27 g of added sugar and 80 mg of caffeine. Frequent reliance for energy can mask sleep debt and add unnecessary liquid sugar.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "More than half of a daily free-sugar limit in just a few sips."
+        },
+        {
+          "label": "Moderate-High Caffeine",
+          "level": "moderate",
+          "explanation": "80 mg caffeine can affect sleep quality when consumed late afternoon or alongside coffee."
+        },
+        {
+          "label": "Low in Fat",
+          "level": "balanced",
+          "explanation": "0 g total fat and modest sodium."
+        }
+      ],
+      "disclaimer": "Energy drinks are not recommended for children or heavy daily use. Hydration, sleep, and balanced meals provide steadier long-term alertness."
+    },
+    "alternatives": [
+      {
+        "id": "rb-alt-coconut",
+        "name": "Chilled Tender Coconut Water",
+        "category": "Natural Lift",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Pure refreshing electrolyte water without stimulants or added sugars.",
+        "whyBetter": [
+          "Rehydrates smoothly with natural potassium and light sweetness",
+          "Zero caffeine jitters or afternoon energy crash",
+          "Roughly two-thirds less sugar than a standard energy can"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 48,
+          "totalFat": 0.4,
+          "saturatedFat": 0.3,
+          "carbohydrates": 10,
+          "sugar": 7.9,
+          "protein": 1.5,
+          "sodium": 62
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 fresh young green coconut (approx. 300 ml water)",
+            "2–3 mint leaves (optional)",
+            "1 thin slice of lime (optional)"
+          ],
+          "steps": [
+            "Open a fresh tender green coconut cleanly or pour 100% unsweetened tender coconut water into a chilled glass.",
+            "Drop in 2 mint leaves or a lime slice if you like an extra citrus lift.",
+            "Serve immediately chilled without adding sugar syrups."
+          ],
+          "tip": "Always check packaged coconut water labels for 0 g added sugar and no preservatives."
+        }
+      },
+      {
+        "id": "rb-alt-tea",
+        "name": "Iced Green or Hibiscus Tea",
+        "category": "Gentle Alertness",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Chilled freshly brewed tea with lemon slice and zero added sugar.",
+        "whyBetter": [
+          "Virtually zero calories and zero added sugar",
+          "Green tea offers gentle alertness paired with calming L-theanine",
+          "No synthetic colors or heavy citric-acid syrups"
+        ],
+        "artworkType": "herbal-iced-tea",
+        "nutrition": {
+          "calories": 4,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 0.8,
+          "sugar": 0,
+          "protein": 0,
+          "sodium": 8
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "5 min",
+          "cookTime": "5 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "1 hibiscus or green tea bag (or 1 tsp loose dried petals)",
+            "300 ml hot filtered water",
+            "2 thin slices fresh ginger",
+            "1 lemon wedge & ice cubes"
+          ],
+          "steps": [
+            "Steep tea bag and ginger slices in hot water for 4–5 minutes until deeply colored.",
+            "Remove tea bag and allow the brewed tea to cool to room temperature.",
+            "Pour over a glass filled with ice cubes and squeeze in fresh lemon.",
+            "Enjoy unsweetened for crisp, tart-refreshing flavor."
+          ],
+          "tip": "Brew a full pitcher in the evening and chill overnight for instant ready-to-pour refreshment."
+        }
+      },
+      {
+        "id": "rb-alt-sparkling",
+        "name": "Sparkling Lime & Mint Water",
+        "category": "Refresh Swap",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Crisp cold sparkling water with fresh squeezed lime for an instant wake-up sip.",
+        "whyBetter": [
+          "Provides bright crisp cold refreshment with zero sugar",
+          "Zero caffeine and zero crash later in the day",
+          "Hydrates directly when afternoon fatigue is actually thirst"
+        ],
+        "artworkType": "sparkling-water",
+        "nutrition": {
+          "calories": 3,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 0.6,
+          "sugar": 0,
+          "protein": 0,
+          "sodium": 10
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 tall glass",
+          "ingredients": [
+            "355 ml chilled plain sparkling mineral water",
+            "1 fresh lime wedge",
+            "3–4 crushed mint leaves or cucumber ribbons",
+            "Ice cubes"
+          ],
+          "steps": [
+            "Fill a tall glass halfway with ice cubes and drop in mint leaves or a cucumber ribbon.",
+            "Pour cold sparkling water gently down the side of the glass to keep the fizz lively.",
+            "Squeeze in fresh lime juice and garnish with the wedge."
+          ],
+          "tip": "Delivers the exact cold fizzy satisfaction of cola with zero sugar and zero caffeine."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 2.5,
+      "summary": "Generally safe in moderation for healthy adults, but packs 80 mg caffeine and 27 g added sugar in a small 250 ml can. Not advised for children or daily reliance to mask poor sleep.",
+      "recommendedFrequency": "Avoid daily use; healthy adults only",
+      "whoShouldLimit": [
+        "Children and adolescents",
+        "Pregnant or breastfeeding individuals",
+        "People sensitive to caffeine, anxiety, or high blood pressure"
+      ],
+      "saferWayToEat": "Stick to at most one can on rare long days, never mix with alcohol, and avoid drinking after mid-afternoon to protect sleep."
+    },
+    "countryRestrictions": {
+      "status": "past-ban",
+      "headline": "Past Bans Lifted — Age Limits in Some Countries",
+      "summary": "Red Bull faced multi-year bans in several European countries in the late 1990s/2000s over taurine and high caffeine levels. Those bans were later lifted, though many nations enforce age or marketing restrictions.",
+      "countries": [
+        {
+          "country": "France",
+          "status": "Historical ban lifted",
+          "year": "Lifted 2008",
+          "reason": "Initially barred over high caffeine and taurine concerns; re-authorized after EU safety evaluations."
+        },
+        {
+          "country": "Denmark",
+          "status": "Historical ban lifted",
+          "year": "Lifted 2009",
+          "reason": "Previously restricted sale pending review of caffeine/vitamin fortification; now legally sold with warning labels."
+        },
+        {
+          "country": "Norway",
+          "status": "Historical ban lifted",
+          "year": "Lifted 2009",
+          "reason": "Earlier restricted to pharmacies/prohibited; now sold with mandatory high-caffeine labeling."
+        },
+        {
+          "country": "Lithuania & Latvia",
+          "status": "Age restriction (<18)",
+          "year": "Since 2014–2016",
+          "reason": "Legally sold to adults, but sales of energy drinks to minors under 18 are restricted."
+        }
+      ]
+    }
+  },
+  {
+    "id": "hide-and-seek",
+    "name": "Parle Hide & Seek Choco Chip",
+    "brand": "Parle",
+    "category": "Biscuits",
+    "shortDescription": "Rich chocolate-moulded cookies generously studded with sweet dark chocolate chips.",
+    "image": "/src/assets/images/product_hide_and_seek_1798388857270.jpg",
+    "artworkKey": "hide-and-seek",
+    "servingSize": "4 cookies (~33 g)",
+    "servingGrams": 33,
+    "sampleDataNote": "Illustrative sample values scaled to 4 choco-chip cookies (~33 g). Confirm exact figures on package.",
+    "primaryLabels": [
+      "High in Sugar",
+      "High in Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 168,
+      "totalFat": 7.4,
+      "saturatedFat": 4.1,
+      "carbohydrates": 22.8,
+      "sugar": 11.4,
+      "protein": 2.1,
+      "sodium": 95
+    },
+    "ingredients": [
+      {
+        "name": "Refined Wheat Flour (Maida)",
+        "purpose": "Forms the crunchy chocolate-moulded biscuit base.",
+        "note": "Refined starch with low dietary fiber.",
+        "level": "moderate"
+      },
+      {
+        "name": "Chocolate Chips & Sugar",
+        "purpose": "Delivers rich sweet chocolate bursts in every bite.",
+        "note": "Accounts for 11.4 g sugar in a modest 4-cookie serving.",
+        "level": "limit"
+      },
+      {
+        "name": "Edible Vegetable Oil (Palm)",
+        "purpose": "Maintains crisp bite and chip stability at room temperature.",
+        "note": "Main source of saturated fat (4.1 g).",
+        "level": "limit"
+      },
+      {
+        "name": "Cocoa Solids & Soy Lecithin",
+        "purpose": "Provides deep cocoa color and smooth melting chips.",
+        "note": "Standard confectionery ingredients.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A compact 4-cookie treat provides 168 kcal, 11.4 g sugar, and 4.1 g saturated fat. Best kept as an occasional dessert rather than a daily breakfast biscuit.",
+      "points": [
+        {
+          "label": "High in Sugar",
+          "level": "high",
+          "explanation": "Roughly one-third of the cookie weight is sugar, which rises fast if more than 4 cookies are eaten."
+        },
+        {
+          "label": "High in Saturated Fat",
+          "level": "high",
+          "explanation": "Palm oil and chocolate-chip fats together contribute 4.1 g saturated fat per 33 g."
+        },
+        {
+          "label": "Low in Sodium",
+          "level": "balanced",
+          "explanation": "Just 95 mg sodium per serving."
+        }
+      ],
+      "disclaimer": "Pairing a couple of cookies with plain yogurt or fresh berries creates a more balanced, satisfying snack."
+    },
+    "alternatives": [
+      {
+        "id": "hs-alt-oats",
+        "name": "Dark Cocoa Rolled-Oat Cookies",
+        "category": "Better Cookie",
+        "servingSize": "2 cookies (40 g)",
+        "shortDescription": "Whole-grain oat cookies baked with unsweetened cocoa and minimal natural sweetener.",
+        "whyBetter": [
+          "Whole oats provide real fiber and twice the protein",
+          "Nearly half the sugar and a fraction of the saturated fat",
+          "More filling bite so two cookies satisfy comfortably"
+        ],
+        "artworkType": "oats-cookies",
+        "nutrition": {
+          "calories": 148,
+          "totalFat": 4.2,
+          "saturatedFat": 0.9,
+          "carbohydrates": 23.5,
+          "sugar": 6.4,
+          "protein": 4.1,
+          "sodium": 65
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "10 min",
+          "cookTime": "14 min",
+          "servings": "6 soft cookies",
+          "ingredients": [
+            "1 ripe mashed banana",
+            "1 cup rolled oats",
+            "1 tbsp unsweetened cocoa powder (or 1/2 tsp cinnamon)",
+            "1 tbsp chopped almonds or dark chocolate nibs",
+            "Pinch of salt"
+          ],
+          "steps": [
+            "Preheat oven to 180°C (350°F). Mash the ripe banana smoothly in a bowl.",
+            "Stir in rolled oats, cocoa powder (or cinnamon), pinch of salt, and chopped nuts.",
+            "Scoop 6 spoonfuls onto a lined baking tray and flatten gently into cookie shapes.",
+            "Bake for 12–14 minutes until set around the edges, then cool for 5 minutes."
+          ],
+          "tip": "Riper spotted bananas give natural caramel sweetness without any added white sugar."
+        }
+      },
+      {
+        "id": "hs-alt-dark",
+        "name": "70% Dark Chocolate Squares",
+        "category": "Cocoa Swap",
+        "servingSize": "3 squares (25 g)",
+        "shortDescription": "Smooth dark chocolate crafted with higher cocoa solids and minimal added sugar.",
+        "whyBetter": [
+          "Delivers intense chocolate flavor without refined wheat flour",
+          "Lower sugar content and richer cocoa antioxidants",
+          "Naturally easy to savor slowly"
+        ],
+        "artworkType": "dark-chocolate",
+        "nutrition": {
+          "calories": 142,
+          "totalFat": 10.2,
+          "saturatedFat": 5.8,
+          "carbohydrates": 11.2,
+          "sugar": 7.2,
+          "protein": 2.1,
+          "sodium": 8
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "2 min",
+          "cookTime": "0 min",
+          "servings": "1 tasting portion",
+          "ingredients": [
+            "3 squares (25 g) 70% dark chocolate",
+            "4–5 fresh berries or 3 toasted almonds (optional)"
+          ],
+          "steps": [
+            "Place 3 squares of dark chocolate on a small plate at room temperature.",
+            "Let each piece melt slowly rather than chewing quickly so the rich cocoa flavor shines.",
+            "Pair with a few fresh berries for natural sweetness and extra antioxidants."
+          ],
+          "tip": "Higher cocoa percentage naturally contains far less sugar than standard milk chocolate."
+        }
+      },
+      {
+        "id": "hs-alt-trail",
+        "name": "Roasted Almond & Cocoa Nib Mix",
+        "category": "Crunch Swap",
+        "servingSize": "1 small handful (30 g)",
+        "shortDescription": "Crunchy toasted almonds and walnuts paired with bitter-sweet cocoa nibs.",
+        "whyBetter": [
+          "Drastically cuts added sugar and refined flour",
+          "High in heart-healthy unsaturated fats and natural vitamin E",
+          "Sustains afternoon energy without sugar dips"
+        ],
+        "artworkType": "trail-mix",
+        "nutrition": {
+          "calories": 168,
+          "totalFat": 12.2,
+          "saturatedFat": 2.1,
+          "carbohydrates": 9.8,
+          "sugar": 4.8,
+          "protein": 5.4,
+          "sodium": 12
+        },
+        "image": null,
+        "recipe": {
+          "prepTime": "3 min",
+          "cookTime": "0 min",
+          "servings": "1 small handful",
+          "ingredients": [
+            "1 tbsp roasted almonds & walnut halves",
+            "1 tbsp raw or roasted pumpkin seeds",
+            "1 tsp unsweetened dark cocoa nibs",
+            "Pinch of sea salt or turmeric (optional)"
+          ],
+          "steps": [
+            "Combine roasted nuts, pumpkin seeds, and cocoa nibs in a small bowl.",
+            "Mix gently so every handful has a crunchy balance of fats, fiber, and slight bitterness.",
+            "Portion out a small handful (~30 g) into a cup before snacking."
+          ],
+          "tip": "Pre-portioning into small jars prevents accidental over-eating from big bags."
+        }
+      }
+    ],
+    "bodySafety": {
+      "level": "Occasional Treat",
+      "ratingOutOf10": 3.5,
+      "summary": "Safe as an occasional cookie treat, though a compact 4-cookie portion delivers high sugar and saturated fat from palm oil and chocolate chips.",
+      "recommendedFrequency": "2–4 cookies occasionally",
+      "whoShouldLimit": [
+        "People monitoring blood sugar",
+        "Individuals reducing saturated fat",
+        "Children as a frequent daily snack"
+      ],
+      "saferWayToEat": "Enjoy 2 cookies alongside fresh sliced berries or plain unsweetened curd to balance sweetness with fiber and protein."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No Known Ban — Sold Internationally",
+      "summary": "Hide & Seek biscuits face no major country-level food-safety bans. Exported packs meet standard destination nutrition labeling and additive rules.",
+      "countries": [
+        {
+          "country": "Global Markets",
+          "status": "Sold legally",
+          "year": "Ongoing",
+          "reason": "Available across India and international retail shelves in compliant export packaging."
+        }
+      ]
+    }
+  }
+]
