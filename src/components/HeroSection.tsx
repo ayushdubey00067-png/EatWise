@@ -2,8 +2,9 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe2, Leaf, ShieldCheck, BarChart3 } from 'lucide-react';
 import SearchBar from './SearchBar';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
-const HERO_IMAGE = '/src/assets/images/hero_eatwise_editorial_1798389238644.jpg';
+const HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_eatwise_editorial_1798389238644.jpg');
 
 const HIGHLIGHTS = [
   {

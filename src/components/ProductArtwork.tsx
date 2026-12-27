@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { AlternativeItem } from '../types/product';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface ProductArtworkProps {
   image?: string | null;
@@ -231,7 +232,7 @@ export function AlternativeArtwork({
     return (
       <div className="relative h-full w-full overflow-hidden bg-[#F4F6F3]">
         <img
-          src={image}
+          src={resolveAssetUrl(image)}
           alt={alt || type.replace(/-/g, ' ')}
           referrerPolicy="no-referrer"
           loading="lazy"
@@ -305,7 +306,7 @@ export default function ProductArtwork({ image, artworkKey, alt, className = '' 
     return (
       <div className={`relative overflow-hidden bg-[#F4F6F3] ${className}`}>
         <img
-          src={image}
+          src={resolveAssetUrl(image)}
           alt={alt}
           referrerPolicy="no-referrer"
           loading="lazy"
