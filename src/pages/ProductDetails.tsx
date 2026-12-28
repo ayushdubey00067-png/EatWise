@@ -55,7 +55,7 @@ export default function ProductDetails() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14"
+      className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:px-10 lg:py-14"
     >
       {/* Breadcrumb */}
       <nav aria-label="Breadcrumb" className="mb-8 flex items-center gap-2 text-sm text-[#6B7C70]">

@@ -73,7 +73,7 @@ export default function Home() {
       <HeroSection />
 
       {/* Popular food products */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <p className="text-sm font-medium text-[#15803D]">Popular right now</p>
@@ -97,7 +97,7 @@ export default function Home() {
 
       {/* Why Choose EatWise + How It Works */}
       <section className="border-y border-[#E4EAE1] bg-white">
-        <div className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:px-8">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10">
           <div className="max-w-2xl">
             <p className="text-sm font-medium text-[#15803D]">Why choose EatWise?</p>
             <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#142018]">
@@ -167,7 +167,7 @@ export default function Home() {
       </section>
 
       {/* Interactive Better Food Choices section */}
-      <section className="mx-auto max-w-6xl px-5 py-20 sm:px-6 lg:px-8">
+      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-xl">
             <p className="text-sm font-medium text-[#15803D]">Better food choices</p>

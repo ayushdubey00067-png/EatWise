@@ -1,20 +1,18 @@
 import { Link } from 'react-router-dom';
+import EatWiseLogo from './EatWiseLogo';
 
 export default function Footer() {
   return (
     <footer className="border-t border-[#DFE6DC] bg-white">
-      <div className="mx-auto max-w-6xl px-5 py-14 sm:px-6 lg:px-8">
+      <div className="mx-auto max-w-7xl px-5 py-14 sm:px-6 lg:px-10">
         <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-4">
           <div className="lg:col-span-2">
             <Link
               to="/"
-              className="inline-flex items-center gap-2 font-display text-xl font-bold tracking-tight text-[#142018]"
+              className="inline-flex transition-opacity hover:opacity-90"
+              aria-label="EatWise Home"
             >
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" className="text-[#15803D]" aria-hidden="true">
-                <path d="M20 4C11.5 4 6 9 6 17c0 1.2.2 2.2.5 3C14 20 20 14.5 20 4Z" fill="currentColor" />
-                <path d="M5 19c3-3 6.5-6.5 11-9" stroke="#FFFFFF" strokeWidth="1.75" strokeLinecap="round" />
-              </svg>
-              <span>EatWise</span>
+              <EatWiseLogo />
             </Link>
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#4A5A4F]">
               Know your food, choose better. An educational guide for understanding nutrition labels, ingredients, and balanced everyday alternatives across popular packaged foods.

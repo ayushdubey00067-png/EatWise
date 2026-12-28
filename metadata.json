@@ -1,1 +1,6 @@
-{"name":"EatWise – Smart Food Product Health Checker","description":"Know your food and choose better. Search packaged snacks, instant noodles, beverages, and biscuits to inspect nutrition labels, understand ingredients, and compare healthier everyday alternatives.","requestFramePermissions":[],"majorCapabilities":["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]}
+{
+  "name": "EatWise – Smart Food Product Health Checker",
+  "description": "Know your food and choose better. Search packaged snacks, instant noodles, beverages, and biscuits to inspect nutrition labels, understand ingredients, and compare healthier everyday alternatives.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

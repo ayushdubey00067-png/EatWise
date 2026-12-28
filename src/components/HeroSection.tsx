@@ -46,7 +46,7 @@ export default function HeroSection() {
           className="absolute inset-0 bg-gradient-to-r from-[#0C1D14]/92 via-[#0C1D14]/58 to-[#0C1D14]/10 lg:via-[#0C1D14]/40 lg:to-transparent"
         />
 
-        <div className="relative mx-auto flex min-h-[480px] max-w-6xl items-center px-5 py-16 sm:px-6 lg:min-h-[540px] lg:px-8 lg:py-20">
+        <div className="relative mx-auto flex min-h-[460px] max-w-7xl items-center px-5 py-16 sm:px-6 lg:min-h-[520px] lg:px-10 lg:py-20">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -96,13 +96,22 @@ export default function HeroSection() {
         </div>
       </div>
 
-      {/* Clean, spacious 4-column feature strip below the banner */}
+      {/* Clean, evenly balanced 4-column feature strip aligned to the desktop grid */}
       <div className="border-b border-[#E5EBE2] bg-white">
-        <div className="mx-auto grid max-w-6xl grid-cols-2 gap-6 px-5 py-6 sm:px-6 md:grid-cols-4 lg:px-8">
-          {HIGHLIGHTS.map((item) => {
+        <div className="mx-auto grid max-w-7xl grid-cols-2 px-5 py-6 sm:px-6 md:grid-cols-4 md:divide-x md:divide-[#E5EBE2] lg:px-10">
+          {HIGHLIGHTS.map((item, idx) => {
             const Icon = item.icon;
             return (
-              <div key={item.title} className="flex items-center gap-3">
+              <div
+                key={item.title}
+                className={`flex items-center gap-3 py-2 md:py-0 ${
+                  idx === 0
+                    ? 'md:justify-start md:pr-6'
+                    : idx === HIGHLIGHTS.length - 1
+                      ? 'md:justify-end md:pl-6'
+                      : 'md:justify-center md:px-6'
+                }`}
+              >
                 <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#EDF5EE] text-[#15803D]">
                   <Icon className="h-4.5 w-4.5" aria-hidden="true" />
                 </div>

@@ -36,7 +36,7 @@ export default function Alternatives() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
-      className="mx-auto max-w-6xl px-5 py-12 sm:px-6 lg:px-8 lg:py-16"
+      className="mx-auto max-w-7xl px-5 py-12 sm:px-6 lg:px-10 lg:py-16"
     >
       <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
         <div className="max-w-2xl">

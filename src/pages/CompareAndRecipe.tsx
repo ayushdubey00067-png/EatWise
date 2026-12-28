@@ -48,7 +48,7 @@ export default function CompareAndRecipe() {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration: 0.22 }}
-      className="mx-auto max-w-6xl px-5 py-10 sm:px-6 lg:px-8 lg:py-14"
+      className="mx-auto max-w-7xl px-5 py-10 sm:px-6 lg:px-10 lg:py-14"
     >
       {/* Top navigation & switcher */}
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
