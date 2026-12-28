@@ -336,6 +336,16 @@ export default function ExploreProducts() {
                   }}
                   placeholder="Search Maggi, Coca-Cola, Lay's, Oreo..."
                 />
+                <p className="mt-3 text-xs text-[#C7DEC9]">
+                  Product not listed here?{' '}
+                  <Link
+                    to="/scan"
+                    className="inline-flex items-center gap-1 font-semibold text-[#86EFAC] underline decoration-[#86EFAC]/50 underline-offset-4 transition-colors hover:text-white"
+                  >
+                    <span>Scan its ingredients label photo</span>
+                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                  </Link>
+                </p>
               </div>
             </motion.div>
 

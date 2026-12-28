@@ -1,5 +1,5 @@
 import { motion } from 'framer-motion';
-import { ShieldAlert, ShieldCheck, Shield, Clock, Lightbulb } from 'lucide-react';
+import { ShieldAlert, ShieldCheck, Shield, Clock, Lightbulb, Users } from 'lucide-react';
 import type { BodySafety } from '../types/product';
 
 interface BodySafetyCardProps {
@@ -11,106 +11,176 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
   const isOccasional = safety.level === 'Occasional Treat';
 
   const Icon = isLimit ? ShieldAlert : isOccasional ? Shield : ShieldCheck;
-  const toneText = isLimit
-    ? 'text-[#92400E]'
+  const badgeStyle = isLimit
+    ? 'bg-gradient-to-r from-[#D97706] to-[#B45309] text-white shadow-[0_10px_22px_-10px_rgba(180,83,9,0.65)]'
     : isOccasional
-      ? 'text-[#854D0E]'
-      : 'text-[#166534]';
-  const toneBg = isLimit
-    ? 'bg-[#FDF6EC]'
-    : isOccasional
-      ? 'bg-[#FAF8EC]'
-      : 'bg-[#EEF6F0]';
-  const barColor = isLimit
-    ? 'bg-[#B45309]'
-    : isOccasional
-      ? 'bg-[#CA8A04]'
-      : 'bg-[#15803D]';
+      ? 'bg-gradient-to-r from-[#EAB308] to-[#CA8A04] text-[#142018] shadow-[0_10px_22px_-10px_rgba(202,138,4,0.6)]'
+      : 'bg-gradient-to-r from-[#16A34A] to-[#14532D] text-white shadow-[0_10px_22px_-10px_rgba(21,128,61,0.6)]';
 
-  const pct = Math.max(0, Math.min(100, safety.ratingOutOf10 * 10));
+  const barGradient = isLimit
+    ? 'from-[#F59E0B] via-[#D97706] to-[#B45309]'
+    : isOccasional
+      ? 'from-[#FACC15] via-[#EAB308] to-[#15803D]'
+      : 'from-[#22C55E] via-[#16A34A] to-[#14532D]';
+
+  const glowTint = isLimit
+    ? 'bg-[#F59E0B]/18'
+    : isOccasional
+      ? 'bg-[#EAB308]/16'
+      : 'bg-[#16A34A]/18';
+
+  const pct = Math.max(4, Math.min(100, safety.ratingOutOf10 * 10));
 
   return (
-    <div className="rounded-2xl border border-[#DFE6DC] bg-white p-6 sm:p-8">
-      <div className="flex flex-col gap-4 border-b border-[#EDF2EB] pb-5 sm:flex-row sm:items-start sm:justify-between">
-        <div>
-          <h2 className="font-display text-xl font-semibold text-[#142018]">
-            Body Safety &amp; Everyday Suitability
-          </h2>
-          <p className="mt-1 text-sm text-[#6B7C70]">
-            Educational guide based on typical serving sugar, sodium, saturated fat, and fiber balance.
-          </p>
-        </div>
+    <motion.section
+      id="body-safety"
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="relative scroll-mt-24 overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.32)] backdrop-blur-xl sm:p-8"
+    >
+      {/* Glossy top sheen and ambient tone glow */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full blur-3xl ${glowTint}`}
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-[#16A34A]/12 blur-3xl"
+      />
 
-        <div className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 ${toneBg} ${toneText}`}>
-          <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-          <span className="text-sm font-semibold whitespace-nowrap">{safety.level}</span>
-        </div>
-      </div>
+      <div className="relative">
+        <div className="flex flex-col gap-4 border-b border-[#DCE7DA]/90 pb-5 sm:flex-row sm:items-start sm:justify-between">
+          <div>
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#0F2418] sm:text-2xl">
+              Body Safety &amp; Everyday Suitability
+            </h2>
+            <p className="mt-1 text-sm text-[#4F6055]">
+              Educational guide based on typical serving sugar, sodium, saturated fat, and fiber balance.
+            </p>
+          </div>
 
-      {/* Balance meter */}
-      <div className="mt-6">
-        <div className="flex items-baseline justify-between gap-4">
-          <p className="text-sm font-medium text-[#142018]">
-            Everyday body balance guide
-          </p>
-          <p className="font-mono text-xl font-semibold text-[#142018] tabular-nums">
-            {safety.ratingOutOf10.toFixed(1)}
-            <span className="ml-1 text-xs font-normal text-[#6B7C70]">/ 10</span>
-          </p>
-        </div>
-
-        <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#EDF2EB]">
           <motion.div
-            initial={{ scaleX: 0 }}
-            whileInView={{ scaleX: pct / 100 }}
-            viewport={{ once: true, amount: 0.2 }}
-            transition={{ duration: 0.7, ease: [0.16, 1, 0.3, 1] }}
-            style={{ transformOrigin: '0% 50%' }}
-            className={`h-full w-full rounded-full ${barColor}`}
-          />
+            whileHover={{ scale: 1.03 }}
+            className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 ${badgeStyle}`}
+          >
+            <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span className="whitespace-nowrap text-sm font-semibold">{safety.level}</span>
+          </motion.div>
         </div>
-        <div className="mt-2 flex items-center justify-between text-[11px] text-[#6B7C70]">
-          <span>Limit frequent use</span>
-          <span>Occasional treat</span>
-          <span>Balanced everyday choice</span>
+
+        {/* Glossy animated balance meter */}
+        <div className="mt-6 rounded-2xl border border-[#DCE8D9] bg-gradient-to-br from-[#F3F8F2] to-[#E9F3E7]/85 p-5 shadow-inner">
+          <div className="flex items-baseline justify-between gap-4">
+            <p className="text-sm font-semibold text-[#0F2418]">
+              Everyday body balance guide
+            </p>
+            <p className="font-display text-3xl font-bold text-[#0F2418] tabular-nums">
+              {safety.ratingOutOf10.toFixed(1)}
+              <span className="ml-1 text-sm font-medium text-[#5A6D60]">/ 10</span>
+            </p>
+          </div>
+
+          <div className="relative mt-4 h-3.5 w-full overflow-hidden rounded-full bg-[#D8E4D5]/90 p-[2px] shadow-inner">
+            <motion.div
+              initial={{ width: '0%' }}
+              whileInView={{ width: `${pct}%` }}
+              viewport={{ once: true, amount: 0.2 }}
+              transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+              className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r ${barGradient} shadow-[0_2px_10px_rgba(21,128,61,0.3)]`}
+            >
+              {/* Glossy moving shimmer inside meter */}
+              <motion.div
+                aria-hidden="true"
+                animate={{ x: ['-100%', '220%'] }}
+                transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' }}
+                className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+              />
+            </motion.div>
+          </div>
+
+          <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium text-[#536559]">
+            <span>Limit frequent use</span>
+            <span>Occasional treat</span>
+            <span>Balanced everyday choice</span>
+          </div>
+        </div>
+
+        <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#38493E]">
+          {safety.summary}
+        </p>
+
+        {/* Elevated glossy advice tiles */}
+        <div className="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="rounded-2xl border border-[#DCE8D9] bg-gradient-to-br from-white to-[#F2F7F1] p-5 shadow-[0_12px_26px_-18px_rgba(15,36,24,0.22)]"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F2418] to-[#15803D] text-white shadow-sm">
+                <Clock className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#0F2418]">
+                Suggested frequency
+              </p>
+            </div>
+            <p className="mt-3 text-sm font-medium leading-relaxed text-[#38493E]">
+              {safety.recommendedFrequency}
+            </p>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="rounded-2xl border border-[#ECDDC4] bg-gradient-to-br from-[#FFFBF4] to-[#FDF3E3] p-5 shadow-[0_12px_26px_-18px_rgba(180,83,9,0.22)]"
+          >
+            <div className="flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-gradient-to-br from-[#D97706] to-[#B45309] text-white shadow-sm">
+                <Users className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#7C2D12]">
+                Extra mindful
+              </p>
+            </div>
+            <ul className="mt-3 space-y-1.5 text-sm leading-snug text-[#5C3A16]">
+              {safety.whoShouldLimit.map((group) => (
+                <li key={group} className="flex items-start gap-2">
+                  <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
+                  <span>{group}</span>
+                </li>
+              ))}
+            </ul>
+          </motion.div>
+
+          <motion.div
+            whileHover={{ y: -4 }}
+            transition={{ type: 'spring', stiffness: 360, damping: 26 }}
+            className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#155E34] p-5 text-white shadow-[0_18px_36px_-18px_rgba(15,36,24,0.55)]"
+          >
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-6 -top-6 h-24 w-24 rounded-full bg-[#4ADE80]/20 blur-2xl"
+            />
+            <div className="relative flex items-center gap-2.5">
+              <span className="flex h-8 w-8 items-center justify-center rounded-xl bg-[#4ADE80]/20 text-[#86EFAC] backdrop-blur-sm">
+                <Lightbulb className="h-4 w-4" aria-hidden="true" />
+              </span>
+              <p className="text-xs font-bold uppercase tracking-wide text-[#86EFAC]">
+                Safer way to enjoy
+              </p>
+            </div>
+            <p className="relative mt-3 text-sm leading-relaxed text-[#E3F2E7]">
+              {safety.saferWayToEat}
+            </p>
+          </motion.div>
         </div>
       </div>
-
-      <p className="mt-6 max-w-3xl text-sm leading-relaxed text-[#4A5A4F]">
-        {safety.summary}
-      </p>
-
-      {/* Structured practical advice */}
-      <div className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-3">
-        <div className="rounded-xl bg-[#F6F8F5] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#142018]">
-            <Clock className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-            <span>Suggested frequency</span>
-          </div>
-          <p className="mt-2 text-sm text-[#4A5A4F]">{safety.recommendedFrequency}</p>
-        </div>
-
-        <div className="rounded-xl bg-[#F6F8F5] p-4">
-          <p className="text-xs font-semibold text-[#142018]">Who should be extra mindful</p>
-          <ul className="mt-2 space-y-1.5 text-sm text-[#4A5A4F]">
-            {safety.whoShouldLimit.map((group) => (
-              <li key={group} className="leading-snug">
-                · {group}
-              </li>
-            ))}
-          </ul>
-        </div>
-
-        <div className="rounded-xl bg-[#EEF6F0] p-4">
-          <div className="flex items-center gap-2 text-xs font-semibold text-[#14532D]">
-            <Lightbulb className="h-3.5 w-3.5 text-[#15803D]" aria-hidden="true" />
-            <span>Safer way to enjoy</span>
-          </div>
-          <p className="mt-2 text-sm leading-relaxed text-[#14532D]/90">
-            {safety.saferWayToEat}
-          </p>
-        </div>
-      </div>
-    </div>
+    </motion.section>
   );
 }

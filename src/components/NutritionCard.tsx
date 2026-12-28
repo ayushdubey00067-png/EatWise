@@ -1,4 +1,5 @@
 import { motion } from 'framer-motion';
+import { BarChart3 } from 'lucide-react';
 import type { NutritionFacts } from '../types/product';
 import {
   NUTRIENT_META,
@@ -13,95 +14,132 @@ interface NutritionCardProps {
 
 export default function NutritionCard({ nutrition, servingSize }: NutritionCardProps) {
   return (
-    <div className="rounded-2xl border border-[#DFE6DC] bg-white p-6 sm:p-8">
-      <div className="flex flex-col gap-1 border-b border-[#EDF2EB] pb-5 sm:flex-row sm:items-baseline sm:justify-between">
-        <div>
-          <h2 className="font-display text-xl font-semibold text-[#142018]">
-            Nutritional Information
-          </h2>
-          <p className="mt-1 text-sm text-[#6B7C70]">
-            Per serving ({servingSize}) · % of 2,000 kcal daily reference
-          </p>
-        </div>
-      </div>
+    <motion.section
+      id="nutrition"
+      initial={{ opacity: 0, y: 22 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true, amount: 0.15 }}
+      transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+      className="relative scroll-mt-24 overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8"
+    >
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+      />
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-16 -top-16 h-48 w-48 rounded-full bg-[#16A34A]/14 blur-3xl"
+      />
 
-      {/* Headline macro summary row */}
-      <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
-        {[
-          { label: 'Calories', value: nutrition.calories, unit: 'kcal' },
-          { label: 'Sugar', value: nutrition.sugar, unit: 'g' },
-          { label: 'Sodium', value: nutrition.sodium, unit: 'mg' },
-          { label: 'Protein', value: nutrition.protein, unit: 'g' },
-        ].map((item) => (
-          <div
-            key={item.label}
-            className="rounded-xl bg-[#F6F8F5] px-4 py-3.5"
-          >
-            <p className="text-xs text-[#6B7C70]">{item.label}</p>
-            <p className="mt-1 font-mono text-2xl font-semibold text-[#142018] tabular-nums">
-              {item.value}
-              <span className="ml-1 text-xs font-normal text-[#6B7C70]">{item.unit}</span>
+      <div className="relative">
+        <div className="flex items-start gap-3.5 border-b border-[#DCE7DA]/90 pb-5">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#15803D] text-white shadow-[0_12px_24px_-12px_rgba(15,36,24,0.55)]">
+            <BarChart3 className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div>
+            <h2 className="font-display text-xl font-bold tracking-tight text-[#0F2418] sm:text-2xl">
+              Nutritional Information
+            </h2>
+            <p className="mt-1 text-sm text-[#4F6055]">
+              Per serving ({servingSize}) · % of 2,000 kcal daily reference
             </p>
           </div>
-        ))}
-      </div>
+        </div>
 
-      {/* Animated daily reference progress bars */}
-      <div className="mt-8 divide-y divide-[#F0F4EE]">
-        {NUTRIENT_META.map((meta, idx) => {
-          const val = nutrition[meta.key];
-          const pct = getDailyPercent(meta.key, val);
-          const barWidth = Math.min(pct, 100);
-          const rating = getNutrientRating(meta.key, val);
+        {/* Rich dark emerald glossy macro summary cards */}
+        <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
+          {[
+            { label: 'Calories', value: nutrition.calories, unit: 'kcal', accent: 'text-[#FCD34D]' },
+            { label: 'Sugar', value: nutrition.sugar, unit: 'g', accent: 'text-[#FDBA74]' },
+            { label: 'Sodium', value: nutrition.sodium, unit: 'mg', accent: 'text-[#FDE68A]' },
+            { label: 'Protein', value: nutrition.protein, unit: 'g', accent: 'text-[#86EFAC]' },
+          ].map((item, idx) => (
+            <motion.div
+              key={item.label}
+              initial={{ opacity: 0, y: 14 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.2 }}
+              whileHover={{ y: -4 }}
+              transition={{ duration: 0.35, delay: idx * 0.05 }}
+              className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#183B28] px-5 py-4 text-white shadow-[0_16px_32px_-18px_rgba(15,36,24,0.65)]"
+            >
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/30 to-transparent"
+              />
+              <p className="text-xs font-medium text-[#B8D4C0]">{item.label}</p>
+              <p className={`mt-1.5 font-display text-2xl font-bold tabular-nums sm:text-3xl ${item.accent}`}>
+                {item.value}
+                <span className="ml-1 text-xs font-medium text-[#CFE0D4]">{item.unit}</span>
+              </p>
+            </motion.div>
+          ))}
+        </div>
 
-          const barColor =
-            rating.tone === 'high'
-              ? 'bg-[#B45309]'
-              : rating.tone === 'moderate'
-                ? 'bg-[#CA8A04]'
-                : 'bg-[#15803D]';
+        {/* Glossy animated daily reference progress bars */}
+        <div className="mt-8 space-y-4">
+          {NUTRIENT_META.map((meta, idx) => {
+            const val = nutrition[meta.key];
+            const pct = getDailyPercent(meta.key, val);
+            const barWidth = Math.min(pct, 100);
+            const rating = getNutrientRating(meta.key, val);
 
-          const textColor =
-            rating.tone === 'high'
-              ? 'text-[#92400E]'
-              : rating.tone === 'moderate'
-                ? 'text-[#854D0E]'
-                : 'text-[#166534]';
+            const barGradient =
+              rating.tone === 'high'
+                ? 'from-[#F59E0B] to-[#B45309]'
+                : rating.tone === 'moderate'
+                  ? 'from-[#FACC15] to-[#CA8A04]'
+                  : 'from-[#22C55E] to-[#15803D]';
 
-          return (
-            <div key={meta.key} className="py-4 first:pt-0 last:pb-0">
-              <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <div className="flex items-baseline gap-2.5">
-                  <span className="text-sm font-medium text-[#142018]">{meta.label}</span>
-                  <span className="text-xs text-[#6B7C70]">{meta.description}</span>
+            const textColor =
+              rating.tone === 'high'
+                ? 'text-[#9A5212]'
+                : rating.tone === 'moderate'
+                  ? 'text-[#854D0E]'
+                  : 'text-[#15803D]';
+
+            return (
+              <motion.div
+                key={meta.key}
+                initial={{ opacity: 0, y: 10 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, amount: 0.2 }}
+                transition={{ duration: 0.3, delay: idx * 0.04 }}
+                className="rounded-2xl border border-[#DCE8D9]/80 bg-gradient-to-r from-[#F6FAF5] to-white px-4 py-3.5 transition-colors hover:border-[#86EFAC]"
+              >
+                <div className="flex flex-wrap items-baseline justify-between gap-2">
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="text-sm font-semibold text-[#0F2418]">{meta.label}</span>
+                    <span className="text-xs text-[#5A6D60]">{meta.description}</span>
+                  </div>
+                  <div className="flex items-center gap-4 text-sm">
+                    <span className={`text-xs font-semibold ${textColor}`}>
+                      {rating.label}
+                    </span>
+                    <span className="font-semibold text-[#0F2418] tabular-nums">
+                      {val} {meta.unit}
+                    </span>
+                    <span className="w-10 text-right text-xs font-medium text-[#5A6D60] tabular-nums">
+                      {pct}%
+                    </span>
+                  </div>
                 </div>
-                <div className="flex items-center gap-4 text-sm">
-                  <span className={`text-xs font-medium ${textColor}`}>
-                    {rating.label}
-                  </span>
-                  <span className="font-mono font-medium text-[#142018] tabular-nums">
-                    {val} {meta.unit}
-                  </span>
-                  <span className="w-10 text-right font-mono text-xs text-[#6B7C70] tabular-nums">
-                    {pct}%
-                  </span>
-                </div>
-              </div>
 
-              <div className="mt-2.5 h-2 w-full overflow-hidden rounded-full bg-[#EDF2EB]">
-                <motion.div
-                  initial={{ scaleX: 0 }}
-                  whileInView={{ scaleX: barWidth / 100 }}
-                  viewport={{ once: true, amount: 0.2 }}
-                  transition={{ duration: 0.65, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
-                  style={{ transformOrigin: '0% 50%' }}
-                  className={`h-full w-full rounded-full ${barColor}`}
-                />
-              </div>
-            </div>
-          );
-        })}
+                <div className="mt-2.5 h-2.5 w-full overflow-hidden rounded-full bg-[#DCE8D9]/85 p-[1.5px]">
+                  <motion.div
+                    initial={{ scaleX: 0 }}
+                    whileInView={{ scaleX: barWidth / 100 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.7, delay: idx * 0.05, ease: [0.16, 1, 0.3, 1] }}
+                    style={{ transformOrigin: '0% 50%' }}
+                    className={`h-full w-full rounded-full bg-gradient-to-r ${barGradient}`}
+                  />
+                </div>
+              </motion.div>
+            );
+          })}
+        </div>
       </div>
-    </div>
+    </motion.section>
   );
 }

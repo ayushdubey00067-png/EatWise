@@ -8,6 +8,7 @@ import ExploreProducts from './pages/ExploreProducts';
 import ProductDetails from './pages/ProductDetails';
 import Alternatives from './pages/Alternatives';
 import CompareAndRecipe from './pages/CompareAndRecipe';
+import LabelReader from './pages/LabelReader';
 import About from './pages/About';
 
 function ScrollToTop() {
@@ -30,6 +31,7 @@ function AnimatedRoutes() {
         <Route path="/alternatives" element={<Alternatives />} />
         <Route path="/alternatives/:productId" element={<Alternatives />} />
         <Route path="/compare/:productId/:alternativeId" element={<CompareAndRecipe />} />
+        <Route path="/scan" element={<LabelReader />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

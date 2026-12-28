@@ -44,6 +44,7 @@ export default function Footer() {
             <ul className="mt-4 space-y-3 text-sm text-[#A9C2B1]">
               <li><Link to="/" className="transition-colors hover:text-[#86EFAC]">Home</Link></li>
               <li><Link to="/explore" className="transition-colors hover:text-[#86EFAC]">Explore Products</Link></li>
+              <li><Link to="/scan" className="transition-colors hover:text-[#86EFAC]">Label Photo Reader</Link></li>
               <li><Link to="/alternatives" className="transition-colors hover:text-[#86EFAC]">Compare Foods</Link></li>
               <li><Link to="/about" className="transition-colors hover:text-[#86EFAC]">About EatWise</Link></li>
             </ul>

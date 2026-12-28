@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/explore', label: 'Explore Products' },
   { to: '/explore?view=categories', label: 'Categories' },
+  { to: '/scan', label: 'Label Reader' },
   { to: '/about', label: 'About' },
 ];
 
@@ -40,7 +41,7 @@ export default function Navbar() {
 
         {/* Zone 2: Evenly spaced, dead-centered navigation links */}
         <nav
-          className="hidden h-full items-center gap-9 md:flex lg:gap-11"
+          className="hidden h-full items-center gap-6 md:flex lg:gap-9"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((item) => {
