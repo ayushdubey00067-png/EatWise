@@ -429,7 +429,7 @@ export default function ExploreProducts() {
                       {/* Real studio product photography backdrop */}
                       {cat.image && (
                         <img
-                          src={cat.image}
+                          src={resolveAssetUrl(cat.image)}
                           alt={cat.name}
                           referrerPolicy="no-referrer"
                           className="absolute inset-0 h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-110"
