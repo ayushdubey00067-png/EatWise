@@ -27,15 +27,15 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5EBE2] bg-white">
-      <div className="mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-8 px-5 sm:px-6 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
-        {/* Zone 1: Custom EatWise logo */}
+    <header className="sticky top-0 z-40 border-b border-[#E5EBE2] bg-white shadow-[0_1px_12px_-6px_rgba(20,32,24,0.08)]">
+      <div className="flex h-[78px] w-full items-center justify-between gap-6 px-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
+        {/* Zone 1: Custom EatWise logo anchored cleanly to left corner */}
         <Link
           to="/"
-          className="justify-self-start transition-opacity duration-150 hover:opacity-90"
+          className="justify-self-start transition-transform duration-150 hover:scale-[1.02]"
           aria-label="EatWise Home"
         >
-          <EatWiseLogo />
+          <EatWiseLogo size="large" />
         </Link>
 
         {/* Zone 2: Evenly spaced, dead-centered navigation links */}

@@ -1,3 +1,5 @@
+import { AnimatePresence, motion } from 'framer-motion';
+import { RotateCcw, SearchX } from 'lucide-react';
 import type { Product } from '../types/product';
 import ProductCard from './ProductCard';
 
@@ -14,27 +16,39 @@ export default function ProductGrid({
 }: ProductGridProps) {
   if (products.length === 0) {
     return (
-      <div className="rounded-2xl border border-[#DFE6DC] bg-white px-6 py-16 text-center">
-        <p className="font-display text-lg font-semibold text-[#142018]">No matching products</p>
+      <motion.div
+        initial={{ opacity: 0, y: 12 }}
+        animate={{ opacity: 1, y: 0 }}
+        className="rounded-3xl border border-[#CFE0CC] bg-white/95 px-6 py-16 text-center shadow-[0_16px_34px_-24px_rgba(15,36,24,0.22)]"
+      >
+        <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#EDF5EC] text-[#15803D]">
+          <SearchX className="h-5 w-5" aria-hidden="true" />
+        </div>
+        <p className="mt-4 font-display text-lg font-semibold text-[#142018]">
+          No matching products
+        </p>
         <p className="mx-auto mt-2 max-w-md text-sm text-[#4A5A4F]">{emptyMessage}</p>
         {onResetFilters && (
           <button
             type="button"
             onClick={onResetFilters}
-            className="mt-5 rounded-lg bg-[#15803D] px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-[#14532D]"
+            className="mt-6 inline-flex items-center gap-2 rounded-full bg-[#0F2418] px-5 py-2.5 text-sm font-semibold text-white transition-all hover:-translate-y-0.5 hover:bg-[#15803D]"
           >
-            Show all products
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Show all products</span>
           </button>
         )}
-      </div>
+      </motion.div>
     );
   }
 
   return (
-    <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
-      {products.map((product, index) => (
-        <ProductCard key={product.id} product={product} index={index} />
-      ))}
-    </div>
+    <motion.div layout className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <AnimatePresence mode="popLayout">
+        {products.map((product, index) => (
+          <ProductCard key={product.id} product={product} index={index} />
+        ))}
+      </AnimatePresence>
+    </motion.div>
   );
 }
