@@ -1,0 +1,1220 @@
+[
+  {
+    "id": "beetroot-pomegranate-juice",
+    "name": "Beetroot & Pomegranate Juice",
+    "diet": "veg",
+    "category": "Drinks",
+    "image": "/src/assets/images/recipe_beetroot_pomegranate_1798534996975.jpg",
+    "prepTime": "10 min",
+    "cookTime": "0 min",
+    "totalTime": "10 min",
+    "servings": "2 glasses",
+    "difficulty": "Easy",
+    "tagline": "Vibrant iron- and antioxidant-rich ruby refresher with zero refined sugar.",
+    "summary": "A naturally sweet cold-pressed blend of earthy beetroot, juicy pomegranate arils, fresh ginger, and a squeeze of lemon that supports hydration and everyday stamina.",
+    "benefits": [
+      "Natural dietary nitrates help support healthy blood flow",
+      "Rich in vitamin C and polyphenol antioxidants",
+      "Zero added sugar, syrups, or preservatives"
+    ],
+    "ingredients": [
+      "1 medium fresh beetroot, peeled and chopped",
+      "1 cup fresh pomegranate arils",
+      "1/2 inch fresh ginger, peeled",
+      "1/2 teaspoon roasted cumin powder (optional)",
+      "1 tablespoon fresh lemon juice",
+      "1/2 cup chilled water",
+      "4 to 5 fresh mint leaves",
+      "A tiny pinch of black salt (kala namak)"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Beetroot",
+        "keywords": ["beetroot", "beet"],
+        "alternatives": ["1 medium red carrot (gajar)", "1/2 cup sliced watermelon"],
+        "note": "Red carrot keeps the natural sweetness and rich color without earthiness."
+      },
+      {
+        "ingredient": "Pomegranate arils",
+        "keywords": ["pomegranate", "anar"],
+        "alternatives": ["1/2 cup chopped red apple", "1/2 cup fresh grapes", "1/2 cup sweet orange segments"],
+        "note": "Apple or grapes balance the earthy beetroot with mild tart sweetness."
+      },
+      {
+        "ingredient": "Fresh ginger",
+        "keywords": ["ginger", "adrak"],
+        "alternatives": ["1/8 tsp dry ginger powder (sonth)", "2 extra mint leaves"],
+        "note": "Use only a pinch of dry ginger powder since it is more concentrated."
+      },
+      {
+        "ingredient": "Lemon juice",
+        "keywords": ["lemon", "nimbu"],
+        "alternatives": ["1 tbsp fresh lime juice", "1/2 tsp amla juice"],
+        "note": "Amla adds extra vitamin C to help iron absorption."
+      },
+      {
+        "ingredient": "Black salt",
+        "keywords": ["black salt", "kala namak"],
+        "alternatives": ["Pinch of rock salt (sendha namak)", "1/4 tsp chaat masala"],
+        "note": "Skip salt completely if watching daily sodium."
+      },
+      {
+        "ingredient": "Mint leaves",
+        "keywords": ["mint", "pudina"],
+        "alternatives": ["2–3 tulsi leaves", "Small pinch of roasted fennel powder"],
+        "note": "Keeps the finish cool and herbal."
+      }
+    ],
+    "steps": [
+      "Rinse the beetroot, peel it thoroughly, and cut it into small cubes so it blends smoothly.",
+      "Add beetroot cubes, pomegranate arils, peeled ginger, mint leaves, and chilled water into a high-speed blender.",
+      "Blend for 45 to 60 seconds until completely smooth and ruby red.",
+      "For a lighter juice, strain through a fine-mesh sieve pressing gently with a spoon; skip straining if you prefer extra fiber.",
+      "Stir in fresh lemon juice, black salt, and roasted cumin powder, then pour over ice or serve chilled immediately."
+    ],
+    "tip": "Add lemon juice right before serving—its vitamin C brightens the earthy beetroot note and helps your body absorb plant-based iron more efficiently.",
+    "nutrition": {
+      "calories": "82 kcal",
+      "protein": "2.1 g",
+      "carbs": "18.6 g",
+      "sugar": "14.2 g",
+      "fat": "0.3 g",
+      "fiber": "2.8 g"
+    }
+  },
+  {
+    "id": "almond-dates-milk",
+    "name": "Almond & Dates Milk",
+    "diet": "veg",
+    "category": "Drinks",
+    "image": "/src/assets/images/recipe_almond_dates_milk_1798534996273.jpg",
+    "prepTime": "10 min",
+    "cookTime": "5 min",
+    "totalTime": "15 min",
+    "servings": "2 glasses",
+    "difficulty": "Easy",
+    "tagline": "Naturally sweetened creamy badam milk infused with cardamom and saffron.",
+    "summary": "A wholesome bedtime or morning tonic made from soaked almonds and soft Medjool dates instead of refined sugar or flavored drink mixes.",
+    "benefits": [
+      "Sustained energy from natural date sugars and healthy almond fats",
+      "Contains vitamin E, magnesium, and calcium",
+      "Replaces sugary packaged flavored milks cleanly"
+    ],
+    "ingredients": [
+      "14 raw almonds, soaked overnight and peeled",
+      "4 soft seedless dates (Medjool or Kimia)",
+      "2 cups low-fat milk (or unsweetened soy/oat milk)",
+      "2 green cardamom pods, seeds crushed",
+      "1 pinch saffron strands (kesar)",
+      "1/4 teaspoon cinnamon powder (optional)",
+      "4 to 5 slivered pistachios for garnish"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Raw almonds",
+        "keywords": ["almond", "badam"],
+        "alternatives": ["12 soaked cashews", "2 tbsp soaked peanuts", "2 tbsp rolled oats (blended)", "10 walnut halves"],
+        "note": "Cashews give an equally creamy texture; roasted peanuts are a budget-friendly protein swap."
+      },
+      {
+        "ingredient": "Dates",
+        "keywords": ["date", "khajoor", "medjool"],
+        "alternatives": ["1.5 tbsp organic jaggery powder (gur)", "1 tbsp raw honey", "1/2 ripe mashed banana", "2 tbsp soaked raisins (kishmish)"],
+        "note": "If using honey, stir it in after turning off the heat so it stays nutritious."
+      },
+      {
+        "ingredient": "Low-fat milk",
+        "keywords": ["milk", "doodh"],
+        "alternatives": ["2 cups unsweetened oat milk", "2 cups soy milk", "2 cups warm coconut milk (diluted)", "Regular toned cow milk"],
+        "note": "Soy milk offers the closest protein match; oat milk gives café-style creaminess."
+      },
+      {
+        "ingredient": "Saffron strands",
+        "keywords": ["saffron", "kesar"],
+        "alternatives": ["Tiny pinch of turmeric (haldi)", "1/4 tsp pure vanilla extract"],
+        "note": "Turmeric adds golden warmth and anti-inflammatory benefits at zero extra cost."
+      },
+      {
+        "ingredient": "Green cardamom",
+        "keywords": ["cardamom", "elaichi"],
+        "alternatives": ["1/4 tsp cinnamon powder", "Pinch of grated nutmeg (jaiphal)"],
+        "note": "Nutmeg pairs wonderfully for a calming bedtime glass."
+      },
+      {
+        "ingredient": "Pistachios",
+        "keywords": ["pistachio", "pista"],
+        "alternatives": ["Crushed roasted almonds", "1 tsp toasted pumpkin seeds", "1/2 tsp chia seeds"],
+        "note": "Optional garnish for crunch and extra healthy fats."
+      }
+    ],
+    "steps": [
+      "Soak the almonds in warm water for at least 30 minutes (or overnight) and slip off the skins.",
+      "Soak the pitted dates in 1/4 cup warm milk for 5 minutes so they turn soft and velvety.",
+      "Transfer peeled almonds, softened dates, and soaking milk to a blender and grind into a completely smooth paste.",
+      "Heat the remaining milk in a small saucepan on medium-low flame with crushed cardamom seeds and saffron strands.",
+      "Whisk in the almond-date paste, simmer gently for 3 minutes until aromatic and slightly thickened, and serve warm or chilled topped with pistachios."
+    ],
+    "tip": "If serving chilled in summer, blend the cooled spiced milk with two ice cubes for 10 seconds to create a naturally frothy cafe-style shake.",
+    "nutrition": {
+      "calories": "195 kcal",
+      "protein": "8.4 g",
+      "carbs": "24.8 g",
+      "sugar": "17.5 g",
+      "fat": "7.2 g",
+      "fiber": "2.6 g"
+    }
+  },
+  {
+    "id": "orange-carrot-ginger-juice",
+    "name": "Orange & Carrot Ginger Juice",
+    "diet": "veg",
+    "category": "Drinks",
+    "image": "/src/assets/images/recipe_orange_carrot_ginger_1798534994601.jpg",
+    "prepTime": "10 min",
+    "cookTime": "0 min",
+    "totalTime": "10 min",
+    "servings": "2 glasses",
+    "difficulty": "Easy",
+    "tagline": "Crisp citrus sunshine packed with beta-carotene, vitamin C, and gentle ginger warmth.",
+    "summary": "A bright orange kitchen-fresh glass that beats bottled fruit juices loaded with concentrates and added sugar.",
+    "benefits": [
+      "High in vitamin A (beta-carotene) for eye and skin wellness",
+      "Bright vitamin C boost with soothing fresh ginger",
+      "Freshly pressed flavor without added concentrates"
+    ],
+    "ingredients": [
+      "3 medium fresh carrots, scrubbed and chopped",
+      "3 sweet oranges, peeled and deseeded",
+      "1/2 inch fresh ginger root, peeled",
+      "1/4 teaspoon turmeric powder or 1/2 inch fresh turmeric",
+      "A tiny pinch of freshly cracked black pepper",
+      "1/2 cup chilled water (if using a blender)"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Sweet oranges",
+        "keywords": ["orange", "santra", "citrus"],
+        "alternatives": ["3 sweet limes (mosambi)", "2 tangerines/kinnow", "1 cup fresh pineapple chunks"],
+        "note": "Mosambi makes the juice milder and lower in acidity."
+      },
+      {
+        "ingredient": "Carrots",
+        "keywords": ["carrot", "gajar"],
+        "alternatives": ["1 cup peeled ripe papaya", "1 cup ripe mango chunks", "1 small yellow bell pepper + apple"],
+        "note": "Papaya blends silky smooth and keeps the bright orange color."
+      },
+      {
+        "ingredient": "Fresh ginger",
+        "keywords": ["ginger", "adrak"],
+        "alternatives": ["1/8 tsp dry ginger powder", "2 fresh basil/tulsi leaves"],
+        "note": "Keep spice mild so citrus stays refreshing."
+      },
+      {
+        "ingredient": "Turmeric",
+        "keywords": ["turmeric", "haldi"],
+        "alternatives": ["Pinch of saffron", "Skip if preferring pure citrus-carrot flavor"],
+        "note": "Pair turmeric with a tiny pinch of pepper to boost curcumin absorption."
+      }
+    ],
+    "steps": [
+      "Peel the oranges and remove the white seeds while keeping the juicy segments intact.",
+      "Wash and chop the carrots and ginger into small pieces.",
+      "Pass carrots, oranges, and ginger through a cold-press juicer—or blend with 1/2 cup chilled water until smooth and strain gently.",
+      "Stir in turmeric and a tiny pinch of black pepper to brighten flavor and boost nutrient absorption.",
+      "Serve immediately over ice while the citrus aroma is peak fresh."
+    ],
+    "tip": "Use sweet winter red carrots (gajar) whenever available—they create a richer ruby-orange color and need zero sweetener.",
+    "nutrition": {
+      "calories": "96 kcal",
+      "protein": "2.2 g",
+      "carbs": "22.5 g",
+      "sugar": "15.1 g",
+      "fat": "0.4 g",
+      "fiber": "3.1 g"
+    }
+  },
+  {
+    "id": "banana-peanut-milkshake",
+    "name": "Banana Peanut Milkshake",
+    "diet": "veg",
+    "category": "Drinks",
+    "image": "/src/assets/images/recipe_banana_peanut_shake_1798534998609.jpg",
+    "prepTime": "5 min",
+    "cookTime": "0 min",
+    "totalTime": "5 min",
+    "servings": "1 tall glass",
+    "difficulty": "Quick",
+    "tagline": "Thick, naturally sweet post-workout shake built from ripe banana and real peanut butter.",
+    "summary": "A 5-minute protein-rich smoothie that satisfies dessert cravings using pantry staples instead of sugary chocolate syrups or bottled milkshakes.",
+    "benefits": [
+      "Balanced carbs, healthy fats, and solid plant-dairy protein",
+      "Potassium from ripe banana helps replenish after activity",
+      "No refined sugar, ice cream, or artificial thickeners"
+    ],
+    "ingredients": [
+      "1 large ripe banana (frozen for extra thickness)",
+      "1.5 tablespoons unsweetened natural peanut butter",
+      "1 cup chilled milk (dairy or soy milk)",
+      "1 tablespoon rolled oats (optional for creaminess)",
+      "1/4 teaspoon cinnamon powder",
+      "1 teaspoon chia or flax seeds",
+      "2 to 3 ice cubes"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Peanut butter",
+        "keywords": ["peanut butter", "peanut"],
+        "alternatives": ["1.5 tbsp almond butter", "2 tbsp roasted whole peanuts", "1.5 tbsp soaked cashews", "1.5 tbsp tahini/sesame paste"],
+        "note": "Blend roasted peanuts straight in for 15 extra seconds if you don't keep peanut butter at home."
+      },
+      {
+        "ingredient": "Ripe banana",
+        "keywords": ["banana", "kela"],
+        "alternatives": ["1 cup frozen mango chunks", "2 soft dates + 1/2 cup cooked oats", "1 ripe chikoo (sapota)"],
+        "note": "Chikoo delivers a similar caramel thickness and natural sweetness."
+      },
+      {
+        "ingredient": "Milk",
+        "keywords": ["milk"],
+        "alternatives": ["1 cup unsweetened soy milk", "1 cup oat milk", "3/4 cup plain curd + 1/4 cup water"],
+        "note": "Curd + water turns it into a thick protein-rich lassi smoothie."
+      },
+      {
+        "ingredient": "Chia or flax seeds",
+        "keywords": ["chia", "flax", "seeds"],
+        "alternatives": ["1 tsp roasted sunflower seeds", "1 tsp crushed walnuts", "1 tsp soaked sabja (basil) seeds"],
+        "note": "Sabja seeds hydrate quickly and add refreshing cooling fiber."
+      },
+      {
+        "ingredient": "Rolled oats",
+        "keywords": ["oats"],
+        "alternatives": ["1 tbsp roasted sattu flour", "1 tbsp makhana powder", "Skip for a lighter drink"],
+        "note": "Sattu boosts plant protein and gives a lovely roasted aroma."
+      }
+    ],
+    "steps": [
+      "Slice the ripe banana into chunks and drop it into your blender jar.",
+      "Add natural peanut butter, chilled milk, rolled oats, cinnamon powder, and ice cubes.",
+      "Blend on high speed for 35 to 45 seconds until thick, glossy, and completely smooth.",
+      "Pour into a chilled glass and sprinkle chia seeds or crushed roasted peanuts on top.",
+      "Enjoy right away as a quick breakfast or post-exercise refuel."
+    ],
+    "tip": "Check your peanut butter jar label—choose one with only peanuts (and optional salt), skipping brands with palm oil or added sugar.",
+    "nutrition": {
+      "calories": "312 kcal",
+      "protein": "14.2 g",
+      "carbs": "36.5 g",
+      "sugar": "18.8 g",
+      "fat": "12.9 g",
+      "fiber": "5.2 g"
+    }
+  },
+  {
+    "id": "healthy-homemade-bhel-puri",
+    "name": "Healthy Homemade Bhel Puri",
+    "diet": "veg",
+    "category": "Snacks",
+    "image": "/src/assets/images/recipe_bhel_puri_1798534999639.jpg",
+    "prepTime": "12 min",
+    "cookTime": "3 min",
+    "totalTime": "15 min",
+    "servings": "2 bowls",
+    "difficulty": "Easy",
+    "tagline": "Crunchy street-style puffed rice tossed with fresh veggies, sprouts, and tangy mint chutney.",
+    "summary": "All the chatpata crunch of bhel puri without deep-fried sev, palm-oil namkeen, or heavy refined sugar tamarind syrup.",
+    "benefits": [
+      "Light, high-volume crunch with far less oil and sodium than packet mixtures",
+      "Steamed moong sprouts and fresh veggies add fiber and plant protein",
+      "Homemade mint-coriander chutney gives bright flavor without preservatives"
+    ],
+    "ingredients": [
+      "2 cups crisp puffed rice (murmura)",
+      "1/2 cup boiled or steamed moong sprouts",
+      "1 small red onion, finely chopped",
+      "1 medium tomato, deseeded and finely diced",
+      "1/2 cup diced cucumber",
+      "1/4 cup roasted peanuts",
+      "2 tablespoons fresh mint-coriander green chutney",
+      "1 tablespoon fresh lemon juice",
+      "1/2 teaspoon roasted cumin powder",
+      "1/4 teaspoon chaat masala & black salt",
+      "3 tablespoons fresh coriander leaves, chopped",
+      "2 tablespoons pomegranate arils (optional)"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Puffed rice (murmura)",
+        "keywords": ["puffed rice", "murmura"],
+        "alternatives": ["2 cups roasted makhana (crushed lightly)", "2 cups roasted flattened rice (chivda/poha)", "1.5 cups plain unsalted popcorn"],
+        "note": "Dry-roasted poha or makhana gives even more crunch and higher satiety."
+      },
+      {
+        "ingredient": "Moong sprouts",
+        "keywords": ["sprouts", "moong"],
+        "alternatives": ["1/2 cup boiled chickpeas (chana)", "1/2 cup roasted chana dal", "1/2 cup steamed sweet corn"],
+        "note": "Roasted chana gives crisp protein without boiling anything."
+      },
+      {
+        "ingredient": "Roasted peanuts",
+        "keywords": ["peanut"],
+        "alternatives": ["1/4 cup roasted chana", "2 tbsp toasted pumpkin/sunflower seeds", "2 tbsp chopped almonds"],
+        "note": "Great nut-free crunch using roasted Bengal gram."
+      },
+      {
+        "ingredient": "Mint-coriander chutney",
+        "keywords": ["chutney", "mint"],
+        "alternatives": ["2 tbsp mashed avocado + lemon + chili", "1 tbsp date-tamarind pulp + green chili", "Extra lemon juice + chopped green chili + coriander"],
+        "note": "Keep chutneys light so murmura stays crisp."
+      },
+      {
+        "ingredient": "Pomegranate arils",
+        "keywords": ["pomegranate"],
+        "alternatives": ["1/4 cup finely diced crisp apple", "1/4 cup diced raw mango (kairi)"],
+        "note": "Raw mango adds a classic tangy street-food punch."
+      }
+    ],
+    "steps": [
+      "Dry-roast the puffed rice in a wide pan on low heat for 2 to 3 minutes until extra crisp, then let it cool.",
+      "In a large mixing bowl, combine diced onion, deseeded tomato, cucumber, steamed moong sprouts, and roasted peanuts.",
+      "Add green chutney, fresh lemon juice, roasted cumin powder, chaat masala, and a pinch of black salt. Toss well.",
+      "Tip in the crisp puffed rice right before serving and toss gently so every grain stays crunchy.",
+      "Top with chopped coriander leaves and ruby pomegranate arils, then serve immediately."
+    ],
+    "tip": "Always deseed tomatoes before mixing and fold in the murmura at the very last second so your bhel never turns soggy.",
+    "nutrition": {
+      "calories": "178 kcal",
+      "protein": "6.8 g",
+      "carbs": "24.2 g",
+      "sugar": "4.6 g",
+      "fat": "6.1 g",
+      "fiber": "4.4 g"
+    }
+  },
+  {
+    "id": "healthy-vegetable-boil-bowl",
+    "name": "Healthy Vegetable Boil Bowl",
+    "diet": "veg",
+    "category": "Snacks",
+    "image": "/src/assets/images/recipe_veg_boil_bowl_1798534996448.jpg",
+    "prepTime": "10 min",
+    "cookTime": "8 min",
+    "totalTime": "18 min",
+    "servings": "2 bowls",
+    "difficulty": "Easy",
+    "tagline": "Steamed crisp-tender rainbow veggies finished with lemon, cracked pepper, and roasted seeds.",
+    "summary": "A light, comforting evening snack or side bowl packed with crisp broccoli, sweet corn, carrot, beans, and green peas dressed simply so natural sweetness shines.",
+    "benefits": [
+      "Low-calorie, fiber-rich snack that keeps you comfortably full",
+      "Preserves bright color and water-soluble vitamins via quick steaming",
+      "Minimal sodium compared with instant soups or packaged noodles"
+    ],
+    "ingredients": [
+      "1 cup small broccoli florets",
+      "1 medium carrot, cut into bite-sized coins",
+      "1/2 cup French beans, trimmed and chopped",
+      "1/2 cup fresh sweet corn kernels",
+      "1/2 cup green peas",
+      "1/2 cup cubed paneer or boiled chickpeas (optional protein boost)",
+      "1 teaspoon extra-virgin olive oil or melted ghee",
+      "1 tablespoon fresh lemon juice",
+      "1/2 teaspoon freshly crushed black pepper",
+      "1/2 teaspoon roasted cumin powder",
+      "Salt to taste & 1 tablespoon toasted sesame or pumpkin seeds"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Broccoli",
+        "keywords": ["broccoli"],
+        "alternatives": ["1 cup cauliflower florets (gobhi)", "1 cup diced zucchini/capsicum", "1 cup baby spinach"],
+        "note": "Cauliflower steams in the same 4–5 minute window."
+      },
+      {
+        "ingredient": "Paneer",
+        "keywords": ["paneer"],
+        "alternatives": ["1/2 cup firm tofu cubes", "1/2 cup boiled chickpeas or rajma", "1/2 cup boiled edamame/moong"],
+        "note": "Tofu keeps the bowl dairy-free while staying high in protein."
+      },
+      {
+        "ingredient": "Olive oil or ghee",
+        "keywords": ["olive oil", "ghee", "oil"],
+        "alternatives": ["1 tsp cold-pressed mustard or sesame oil", "1/2 tsp butter", "Skip and dress with lemon + herbs"],
+        "note": "A tiny amount of healthy fat helps absorb fat-soluble vitamins from carrots."
+      },
+      {
+        "ingredient": "Sesame or pumpkin seeds",
+        "keywords": ["sesame", "pumpkin", "seeds"],
+        "alternatives": ["1 tbsp crushed roasted peanuts", "1 tbsp flax or sunflower seeds", "1 tbsp toasted almonds"],
+        "note": "Adds crisp texture and heart-friendly minerals."
+      },
+      {
+        "ingredient": "Sweet corn",
+        "keywords": ["corn"],
+        "alternatives": ["1/2 cup diced boiled potato/sweet potato", "1/2 cup diced red bell pepper"],
+        "note": "Sweet potato gives a comforting subtle sweetness."
+      }
+    ],
+    "steps": [
+      "Bring a pot of water to a gentle boil (or ready a steamer basket) and add carrots and French beans first.",
+      "After 3 minutes, add broccoli florets, sweet corn, and green peas. Boil or steam for 4 to 5 minutes until crisp-tender and bright green.",
+      "Drain thoroughly so no excess water pools at the bottom of the bowl.",
+      "While warm, toss with olive oil or ghee, lemon juice, roasted cumin powder, cracked black pepper, and a modest pinch of salt.",
+      "Fold in warm paneer cubes or chickpeas if using, scatter toasted seeds over top, and serve warm."
+    ],
+    "tip": "Shock the cooked vegetables in ice water for 30 seconds if serving as a chilled salad bowl—their emerald color and crisp snap will last for hours.",
+    "nutrition": {
+      "calories": "148 kcal",
+      "protein": "6.5 g",
+      "carbs": "20.4 g",
+      "sugar": "5.8 g",
+      "fat": "4.6 g",
+      "fiber": "5.9 g"
+    }
+  },
+  {
+    "id": "satvik-moong-dal-khichdi",
+    "name": "Satvik Moong Dal Khichdi",
+    "diet": "veg",
+    "category": "Satvik Food",
+    "image": "/src/assets/images/recipe_moong_dal_khichdi_1798535043758.jpg",
+    "prepTime": "15 min",
+    "cookTime": "20 min",
+    "totalTime": "35 min",
+    "servings": "2 generous bowls",
+    "difficulty": "Easy",
+    "tagline": "Gentle, golden one-pot comfort made without onion or garlic, finished with fragrant cow ghee.",
+    "summary": "A classic calming Satvik meal combining split yellow moong dal and fragrant rice with cumin, ginger, turmeric, and seasonal veggies for effortless digestion.",
+    "benefits": [
+      "Complete plant protein from pairing lentils and rice together",
+      "Gentle on the stomach with no onion, garlic, or heavy masalas",
+      "Hydrating, balanced one-pot meal for lunch or light dinner"
+    ],
+    "ingredients": [
+      "1/2 cup yellow split moong dal, rinsed",
+      "1/2 cup short-grain rice or hand-pounded brown rice, rinsed",
+      "1 cup chopped mild vegetables (bottle gourd, carrot, or peas)",
+      "1 tablespoon pure cow ghee",
+      "1 teaspoon cumin seeds (jeera)",
+      "1/2 inch fresh ginger, finely grated",
+      "1/4 teaspoon hing (asafoetida, optional)",
+      "1/2 teaspoon turmeric powder",
+      "4 cups warm water",
+      "Rock salt (sendha namak) to taste",
+      "2 tablespoons fresh coriander leaves & lemon wedges"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Yellow moong dal",
+        "keywords": ["moong dal", "lentil", "dal"],
+        "alternatives": ["1/2 cup red masoor dal", "1/2 cup split green moong dal", "1/2 cup toor dal (add 1 extra whistle)"],
+        "note": "Masoor dal cooks just as softly and stays gentle on digestion."
+      },
+      {
+        "ingredient": "Short-grain rice",
+        "keywords": ["rice", "chawal"],
+        "alternatives": ["1/2 cup barnyard millet (samak)", "1/2 cup quinoa", "1/2 cup broken wheat (dalia)"],
+        "note": "Quinoa or millet adds higher fiber and lower glycemic impact."
+      },
+      {
+        "ingredient": "Cow ghee",
+        "keywords": ["ghee"],
+        "alternatives": ["1 tbsp cold-pressed sesame oil", "1 tbsp olive oil", "1 tsp coconut oil (for vegan)"],
+        "note": "Sesame oil preserves an authentic calming aroma without dairy."
+      },
+      {
+        "ingredient": "Bottle gourd (lauki)",
+        "keywords": ["bottle gourd", "lauki", "vegetables"],
+        "alternatives": ["1 cup diced pumpkin (kaddu)", "1 cup ridge gourd (turai)", "1 cup chopped spinach"],
+        "note": "Soft squash or greens melt smoothly into the comforting khichdi."
+      },
+      {
+        "ingredient": "Rock salt (sendha namak)",
+        "keywords": ["rock salt", "sendha", "salt"],
+        "alternatives": ["Regular sea salt or iodized salt in smaller amount"],
+        "note": "Use half a teaspoon less to keep sodium balanced."
+      }
+    ],
+    "steps": [
+      "Rinse the moong dal and rice together until the water runs clear, then soak for 15 minutes and drain.",
+      "Warm the ghee in a pressure cooker over medium-low heat. Add cumin seeds and let them crackle, then stir in grated ginger and hing.",
+      "Add the chopped bottle gourd, carrot, and peas, sautéing gently for 2 minutes with turmeric powder.",
+      "Fold in the soaked rice, moong dal, rock salt, and 4 cups of warm water. Stir well.",
+      "Pressure cook for 3 whistles on medium heat (or simmer covered for 25 minutes) until softly mashed and comforting. Top with coriander, a drizzle of ghee, and serve warm."
+    ],
+    "tip": "Adjust the final consistency with a splash of hot water and a gentle whisk if you prefer a silkier, porridge-like khichdi.",
+    "nutrition": {
+      "calories": "295 kcal",
+      "protein": "11.2 g",
+      "carbs": "45.6 g",
+      "sugar": "2.4 g",
+      "fat": "7.4 g",
+      "fiber": "5.1 g"
+    }
+  },
+  {
+    "id": "healthy-vegetable-dalia",
+    "name": "Healthy Vegetable Dalia",
+    "diet": "veg",
+    "category": "Satvik Food",
+    "image": "/src/assets/images/recipe_vegetable_dalia_1798535042659.jpg",
+    "prepTime": "10 min",
+    "cookTime": "20 min",
+    "totalTime": "30 min",
+    "servings": "2 bowls",
+    "difficulty": "Easy",
+    "tagline": "Toasted cracked wheat simmered with garden vegetables, cumin, and gentle turmeric.",
+    "summary": "A hearty, fiber-packed Indian breakfast or light Satvik dinner that keeps blood sugar steady and delivers lasting morning satiety.",
+    "benefits": [
+      "High whole-grain fiber supports steady digestion and fullness",
+      "Low glycemic index compared with white bread or refined cereal",
+      "Naturally light and aromatic with minimal ghee"
+    ],
+    "ingredients": [
+      "1/2 cup whole-wheat dalia (cracked wheat)",
+      "1.5 cups mixed chopped vegetables (carrot, green peas, beans, bottle gourd)",
+      "1 tablespoon ghee",
+      "1/2 teaspoon cumin seeds",
+      "1/2 inch fresh ginger, finely minced",
+      "1 green chili, finely slit (optional)",
+      "1/4 teaspoon turmeric powder",
+      "1/2 teaspoon coriander powder",
+      "2.5 cups hot water",
+      "Salt to taste & fresh chopped coriander leaves",
+      "Lemon juice for serving"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Whole-wheat dalia",
+        "keywords": ["dalia", "cracked wheat", "wheat"],
+        "alternatives": ["1/2 cup coarse oats (steel-cut or rolled)", "1/2 cup quinoa", "1/2 cup jowar/bajra rava (gluten-free)"],
+        "note": "Use 2 cups water for quinoa or rolled oats and simmer slightly less time."
+      },
+      {
+        "ingredient": "Ghee",
+        "keywords": ["ghee"],
+        "alternatives": ["1 tbsp olive oil", "1 tbsp cold-pressed groundnut oil"],
+        "note": "Keeps the dish fully vegan while helping veggies soften nicely."
+      },
+      {
+        "ingredient": "Mixed vegetables",
+        "keywords": ["vegetables", "carrot", "peas", "beans"],
+        "alternatives": ["Spinach + sweet corn + tomato", "Finely chopped cabbage + capsicum + carrot"],
+        "note": "Any seasonal veggies work—just cut harder ones smaller."
+      },
+      {
+        "ingredient": "Coriander powder",
+        "keywords": ["coriander powder", "dhaniya"],
+        "alternatives": ["1/2 tsp roasted cumin powder", "1/4 tsp mild garam masala"],
+        "note": "Keeps the aromatic herbal warmth."
+      }
+    ],
+    "steps": [
+      "Heat half the ghee in a heavy pan or pressure cooker and dry-roast the dalia on low flame for 3 to 4 minutes until nutty and golden. Transfer out.",
+      "In the same pan, warm the remaining ghee, pop the cumin seeds, and sauté minced ginger and green chili briefly.",
+      "Add carrots, peas, beans, and bottle gourd along with turmeric and coriander powder. Cook for 2 minutes.",
+      "Stir the roasted dalia back in with salt and 2.5 cups of hot water.",
+      "Cover and cook on medium-low for 15 to 18 minutes (or 2 pressure cooker whistles) until fluffy and tender. Garnish with coriander and a squeeze of lemon."
+    ],
+    "tip": "Roasting the dalia gently beforehand is the secret to fluffy, separate grains instead of a sticky porridge.",
+    "nutrition": {
+      "calories": "238 kcal",
+      "protein": "7.6 g",
+      "carbs": "38.2 g",
+      "sugar": "3.1 g",
+      "fat": "6.3 g",
+      "fiber": "7.4 g"
+    }
+  },
+  {
+    "id": "mango-banana-ice-cream",
+    "name": "Mango Banana Ice Cream",
+    "diet": "veg",
+    "category": "Ice Cream",
+    "image": "/src/assets/images/recipe_mango_banana_icecream_1798535041671.jpg",
+    "prepTime": "10 min",
+    "cookTime": "0 min",
+    "totalTime": "10 min",
+    "servings": "2 scoops bowls",
+    "difficulty": "Quick",
+    "tagline": "Velvety two-fruit soft-serve with tropical mango sunshine and zero refined sugar or cream.",
+    "summary": "Frozen ripe bananas whip into a silky gelato-like base while sweet Alphonso or Kesar mango turns it into an instant summer treat without palm oil or emulsifiers.",
+    "benefits": [
+      "100% real fruit with zero refined sugar, gums, or artificial colors",
+      "Naturally dairy-free and rich in potassium and vitamin A",
+      "Ready in minutes straight from your freezer"
+    ],
+    "ingredients": [
+      "2 ripe bananas, sliced and frozen solid",
+      "1 cup ripe mango chunks (frozen solid)",
+      "2 tablespoons unsweetened milk or thick yogurt (for smooth blending)",
+      "1/4 teaspoon cardamom powder (optional)",
+      "1 teaspoon finely chopped pistachios for topping",
+      "Fresh mint sprig for garnish"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Ripe mango",
+        "keywords": ["mango", "aam"],
+        "alternatives": ["1 cup frozen ripe papaya chunks", "1 cup frozen peaches", "1 cup frozen pineapple chunks"],
+        "note": "Peaches or papaya match the golden tropical creaminess closely."
+      },
+      {
+        "ingredient": "Frozen banana",
+        "keywords": ["banana", "kela"],
+        "alternatives": ["1/2 ripe avocado + 1/2 cup frozen mango", "3/4 cup thick hung curd + 1 tbsp honey"],
+        "note": "Avocado keeps it dairy-free with velvety scoopable texture."
+      },
+      {
+        "ingredient": "Milk or yogurt",
+        "keywords": ["milk", "yogurt", "curd"],
+        "alternatives": ["2 tbsp coconut milk", "2 tbsp oat or almond milk", "2 tbsp fresh orange juice"],
+        "note": "Orange juice turns it into a brighter sorbet-style dessert."
+      },
+      {
+        "ingredient": "Pistachios",
+        "keywords": ["pistachio", "pista"],
+        "alternatives": ["Toasted coconut flakes", "Crushed roasted almonds", "Pomegranate seeds"],
+        "note": "Gives a pleasing crisp contrast over soft-serve."
+      }
+    ],
+    "steps": [
+      "Arrange sliced ripe bananas and mango chunks on a parchment-lined tray and freeze for at least 4 hours until completely firm.",
+      "Let the frozen fruit sit on the counter for 3 minutes so it blends smoothly without straining the motor.",
+      "Place frozen bananas, mango chunks, cardamom powder, and 2 tablespoons of milk or yogurt into a food processor or sturdy blender.",
+      "Pulse and scrape down the sides until the mixture transforms into glossy, thick golden soft-serve.",
+      "Scoop immediately for soft-serve texture, or freeze in a lidded container for 1 to 2 hours for firmer scoops. Top with pistachios and mint."
+    ],
+    "tip": "Use spotted, sweet ripe bananas before freezing—their natural sweetness completely eliminates any need for honey or sugar.",
+    "nutrition": {
+      "calories": "142 kcal",
+      "protein": "2.1 g",
+      "carbs": "34.5 g",
+      "sugar": "21.2 g",
+      "fat": "0.8 g",
+      "fiber": "3.8 g"
+    }
+  },
+  {
+    "id": "strawberry-yogurt-ice-cream",
+    "name": "Strawberry Yogurt Ice Cream",
+    "diet": "veg",
+    "category": "Ice Cream",
+    "image": "/src/assets/images/recipe_strawberry_yogurt_icecream_1798535043206.jpg",
+    "prepTime": "10 min",
+    "cookTime": "0 min",
+    "totalTime": "10 min",
+    "servings": "2 bowls",
+    "difficulty": "Quick",
+    "tagline": "Tangy pink frozen yogurt swirled with real berries, Greek yogurt, and a hint of vanilla.",
+    "summary": "A lighter, probiotic-friendly homemade dessert that delivers luscious berry-cream flavor with more protein and far less sugar than store-bought tubs.",
+    "benefits": [
+      "Live cultures and protein from thick unsweetened Greek yogurt",
+      "Real strawberries supply vitamin C and natural rose color",
+      "No synthetic strawberry essence, dyes, or palm-oil fillers"
+    ],
+    "ingredients": [
+      "1.5 cups frozen ripe strawberries",
+      "3/4 cup thick unsweetened Greek yogurt or hung curd",
+      "1.5 tablespoons raw honey or maple syrup (adjust to fruit sweetness)",
+      "1/2 teaspoon pure vanilla extract",
+      "1 teaspoon fresh lemon juice",
+      "Fresh strawberry slices & mint leaves for garnish"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Strawberries",
+        "keywords": ["strawberry", "berries"],
+        "alternatives": ["1.5 cups frozen raspberries or blueberries", "1.5 cups frozen ripe cherries (pitted)", "1 cup frozen watermelon + 1/2 cup pomegranate"],
+        "note": "Mixed berries create a rich purple scoop full of antioxidants."
+      },
+      {
+        "ingredient": "Greek yogurt / hung curd",
+        "keywords": ["greek yogurt", "yogurt", "curd", "dahi"],
+        "alternatives": ["3/4 cup chilled homemade hung dahi", "3/4 cup thick coconut yogurt (dairy-free)", "1 frozen ripe banana (dairy-free)"],
+        "note": "Homemade dahi strained through muslin cloth for 30 min works identically."
+      },
+      {
+        "ingredient": "Raw honey / maple syrup",
+        "keywords": ["honey", "maple", "syrup"],
+        "alternatives": ["2 soft pitted dates (blended)", "1 tbsp date syrup", "1/2 ripe banana"],
+        "note": "Dates sweeten naturally with extra fiber and minerals."
+      },
+      {
+        "ingredient": "Vanilla extract",
+        "keywords": ["vanilla"],
+        "alternatives": ["1/4 tsp green cardamom powder", "1/4 tsp rose water"],
+        "note": "Rose water pairs amazingly with berry frozen yogurt."
+      }
+    ],
+    "steps": [
+      "Hull and freeze fresh strawberries flat on a tray (or use unsweetened frozen berries straight from the bag).",
+      "Add frozen strawberries, thick Greek yogurt, honey, vanilla extract, and lemon juice into a blender or food processor.",
+      "Blend in short pulses, scraping down the bowl, until silky, airy, and vibrant blush pink.",
+      "Serve straight away as luscious frozen yogurt, or freeze covered for 90 minutes for clean scoopable balls.",
+      "Finish with thinly sliced fresh strawberries and a cool sprig of mint."
+    ],
+    "tip": "If freezing overnight, let the container sit at room temperature for 10 minutes before scooping so the texture turns creamy again.",
+    "nutrition": {
+      "calories": "134 kcal",
+      "protein": "7.8 g",
+      "carbs": "19.8 g",
+      "sugar": "15.4 g",
+      "fat": "2.6 g",
+      "fiber": "2.5 g"
+    }
+  },
+  {
+    "id": "homemade-dark-chocolate-almond-bites",
+    "name": "Homemade Dark Chocolate Almond Bites",
+    "diet": "veg",
+    "category": "Chocolate",
+    "image": "/src/assets/images/recipe_dark_choc_almond_bites_1798535044632.jpg",
+    "prepTime": "15 min",
+    "cookTime": "5 min",
+    "totalTime": "20 min",
+    "servings": "10 bites",
+    "difficulty": "Easy",
+    "tagline": "Crisp roasted almonds wrapped in glossy 75% dark chocolate with a whisper of flaky sea salt.",
+    "summary": "An elevated, antioxidant-packed alternative to milky candy bars loaded with refined sugar and vegetable fat substitutes.",
+    "benefits": [
+      "High-cocoa dark chocolate provides flavanols with far less sugar",
+      "Crunchy almonds add vitamin E, healthy monounsaturated fats, and satiety",
+      "Naturally portion-controlled two-bite squares"
+    ],
+    "ingredients": [
+      "100 g 75% dark chocolate bar, finely chopped",
+      "1/2 cup whole raw almonds",
+      "1 teaspoon extra-virgin coconut oil (for silky gloss)",
+      "1/4 teaspoon pure vanilla extract (optional)",
+      "A tiny pinch of flaky sea salt",
+      "1 tablespoon chopped dried cranberries or pumpkin seeds (optional)"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Whole almonds",
+        "keywords": ["almond", "badam"],
+        "alternatives": ["1/2 cup roasted peanuts", "1/2 cup walnut halves", "1/2 cup roasted hazelnuts or cashews", "1/2 cup toasted pumpkin seeds (nut-free)"],
+        "note": "Dry-roast any substitute nut or seed first for maximum crisp crunch."
+      },
+      {
+        "ingredient": "75% dark chocolate bar",
+        "keywords": ["dark chocolate", "chocolate"],
+        "alternatives": ["70% dark chocolate chips", "4 tbsp unsweetened cocoa + 2 tbsp coconut oil + 1.5 tbsp honey (melted)"],
+        "note": "You can make glossy dark chocolate from scratch in 2 minutes using cocoa powder."
+      },
+      {
+        "ingredient": "Coconut oil",
+        "keywords": ["coconut oil", "oil"],
+        "alternatives": ["1 tsp pure cow ghee", "1 tsp unsalted butter", "1 tsp cacao butter"],
+        "note": "Helps keep the chocolate coating smooth when sliced or bitten."
+      },
+      {
+        "ingredient": "Dried cranberries",
+        "keywords": ["cranberries", "seeds"],
+        "alternatives": ["Chopped raisins (kishmish)", "Pomegranate seeds (for instant serving)", "Crushed pistachios"],
+        "note": "Raisins give a familiar sweet-chewy burst."
+      }
+    ],
+    "steps": [
+      "Dry-roast the almonds in a pan on medium-low heat for 5 to 6 minutes until fragrant and crisp inside. Let them cool completely.",
+      "Line a small tray or plate with parchment paper.",
+      "Melt chopped dark chocolate and coconut oil gently over a double boiler (heatproof bowl set over barely simmering water), stirring until silky smooth.",
+      "Remove from heat, stir in vanilla extract if using, then fold in the cooled roasted almonds until every nut is thickly coated.",
+      "Spoon small clusters onto the parchment, add a whisper of flaky sea salt (and cranberries if desired), and chill in the fridge for 30 minutes until crisp."
+    ],
+    "tip": "Never let steam or a single drop of water fall into melting chocolate—it keeps the dark chocolate snap glassy and smooth.",
+    "nutrition": {
+      "calories": "118 kcal",
+      "protein": "2.6 g",
+      "carbs": "7.2 g",
+      "sugar": "3.4 g",
+      "fat": "8.9 g",
+      "fiber": "1.9 g"
+    }
+  },
+  {
+    "id": "cocoa-date-energy-balls",
+    "name": "Cocoa Date Energy Balls",
+    "diet": "veg",
+    "category": "Chocolate",
+    "image": "/src/assets/images/recipe_cocoa_date_balls_1798535044815.jpg",
+    "prepTime": "12 min",
+    "cookTime": "0 min",
+    "totalTime": "12 min",
+    "servings": "10 truffles",
+    "difficulty": "Quick",
+    "tagline": "Fudgy no-bake chocolate truffles crafted purely from soft dates, nuts, oats, and raw cocoa.",
+    "summary": "Rich, truffle-like snack bites that satisfy afternoon sweet cravings with whole-food fiber and zero added sugar, butter, or flour.",
+    "benefits": [
+      "Sweetened strictly with whole soft dates for natural fiber",
+      "Unsweetened cocoa brings deep chocolate flavor and antioxidants",
+      "No baking needed—stores neatly in the fridge all week"
+    ],
+    "ingredients": [
+      "1 cup soft seedless dates",
+      "1/2 cup roasted almonds or walnuts",
+      "1/3 cup rolled oats",
+      "2.5 tablespoons unsweetened raw cocoa powder",
+      "1 tablespoon natural peanut or almond butter",
+      "1 pinch sea salt",
+      "1 to 2 teaspoons warm water (only if needed to bind)",
+      "2 tablespoons desiccated coconut or extra cocoa for rolling"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Soft dates",
+        "keywords": ["date", "khajoor"],
+        "alternatives": ["1 cup dried figs (anjeer), soaked", "1 cup soft raisins + 1 tbsp honey", "3/4 cup dried apricots, soaked"],
+        "note": "Anjeer gives a lovely jammy bind with subtle crunchy seeds."
+      },
+      {
+        "ingredient": "Almonds or walnuts",
+        "keywords": ["almond", "walnut", "nut"],
+        "alternatives": ["1/2 cup roasted peanuts", "1/2 cup cashews", "1/2 cup toasted sunflower & pumpkin seeds (nut-free)"],
+        "note": "Sunflower seeds make these completely school-safe and nut-free."
+      },
+      {
+        "ingredient": "Rolled oats",
+        "keywords": ["oats"],
+        "alternatives": ["1/3 cup roasted makhana (ground)", "1/3 cup roasted chana powder (sattu)", "1/3 cup desiccated coconut"],
+        "note": "Sattu flour binds fast and boosts protein per bite."
+      },
+      {
+        "ingredient": "Raw cocoa powder",
+        "keywords": ["cocoa"],
+        "alternatives": ["2.5 tbsp regular unsweetened baking cocoa", "2 tbsp carob powder (caffeine-free)", "Skip cocoa & add 1/2 tsp cinnamon for chai bites"],
+        "note": "Carob powder gives a naturally sweet chocolate-like finish without caffeine."
+      },
+      {
+        "ingredient": "Peanut / almond butter",
+        "keywords": ["peanut butter", "almond butter", "butter"],
+        "alternatives": ["1 tbsp warm coconut oil or ghee", "1 tbsp tahini (sesame paste)", "1.5 tbsp extra warm water"],
+        "note": "Ghee helps the dough roll cleanly if you skip nut butter."
+      }
+    ],
+    "steps": [
+      "Place roasted nuts and rolled oats in a food processor and pulse into a fine, crumbly meal.",
+      "Add soft pitted dates, cocoa powder, nut butter, and a pinch of sea salt.",
+      "Blend until the mixture comes together into a glossy, fudgy dough that holds shape when squeezed between your fingers.",
+      "If the dough feels slightly dry, add 1 teaspoon warm water at a time and pulse briefly.",
+      "Roll into 10 smooth bite-sized balls and coat lightly in desiccated coconut or dusted cocoa powder. Chill 20 minutes before enjoying."
+    ],
+    "tip": "If your dates are slightly firm, soak them in hot water for 10 minutes and drain well before blending for bakery-soft truffle texture.",
+    "nutrition": {
+      "calories": "104 kcal",
+      "protein": "2.4 g",
+      "carbs": "14.8 g",
+      "sugar": "9.6 g",
+      "fat": "4.2 g",
+      "fiber": "2.5 g"
+    }
+  },
+  {
+    "id": "healthy-grilled-chicken-tikka",
+    "name": "Healthy Grilled Chicken Tikka",
+    "diet": "non-veg",
+    "category": "Non-Veg Snacks",
+    "image": "/src/assets/images/recipe_grilled_chicken_tikka_1798535078589.jpg",
+    "prepTime": "20 min",
+    "cookTime": "14 min",
+    "totalTime": "34 min",
+    "servings": "2 plates",
+    "difficulty": "Moderate",
+    "tagline": "Smoky spiced yogurt-marinated chicken skewers grilled lean with crisp peppers and mint chutney.",
+    "summary": "A high-protein, low-oil favorite packed with warm tandoori spices, probiotics from hung curd, and crisp char—zero deep-frying or red food dyes.",
+    "benefits": [
+      "High lean protein supports muscle recovery and lasting fullness",
+      "Real Kashmiri chili and turmeric replace artificial red tandoori color",
+      "Grilled or air-fried with just a light brush of oil"
+    ],
+    "ingredients": [
+      "300 g boneless chicken breast, cut into even 1.5-inch cubes",
+      "1/3 cup thick hung curd or plain Greek yogurt",
+      "1 tablespoon ginger-garlic paste",
+      "1 tablespoon fresh lemon juice",
+      "1 teaspoon Kashmiri red chili powder",
+      "1/2 teaspoon turmeric powder",
+      "1 teaspoon roasted cumin powder",
+      "1/2 teaspoon garam masala",
+      "1 teaspoon crushed kasuri methi",
+      "1 teaspoon mustard oil or olive oil",
+      "Salt to taste & 1/2 cup diced bell peppers & onion petals",
+      "Mint chutney & lemon wedges for serving"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Boneless chicken breast",
+        "keywords": ["chicken breast", "chicken"],
+        "alternatives": ["300 g skinless chicken thigh (juicier)", "300 g firm paneer or tofu cubes (veg version)", "300 g firm white fish chunks"],
+        "note": "Thigh pieces stay extra tender; reduce grill time by 2–3 minutes for fish."
+      },
+      {
+        "ingredient": "Hung curd / Greek yogurt",
+        "keywords": ["hung curd", "curd", "yogurt", "dahi"],
+        "alternatives": ["1/3 cup thick plain dahi strained 20 min", "1/3 cup unsweetened coconut yogurt (dairy-free)", "1 tbsp roasted besan + 2 tbsp lemon juice + 1 tbsp oil"],
+        "note": "Thick strained curd ensures spices hug the chicken instead of sliding off."
+      },
+      {
+        "ingredient": "Kasuri methi",
+        "keywords": ["kasuri methi", "methi"],
+        "alternatives": ["1 tbsp finely chopped fresh coriander stems", "1/2 tsp dried oregano or thyme"],
+        "note": "Optional aromatic finish—still delicious without it."
+      },
+      {
+        "ingredient": "Mustard oil",
+        "keywords": ["mustard oil", "olive oil", "oil"],
+        "alternatives": ["1 tsp melted ghee", "1 tsp sesame oil", "1 tsp groundnut oil"],
+        "note": "Mustard oil gives authentic tandoori smokiness if you have it."
+      },
+      {
+        "ingredient": "Kashmiri chili powder",
+        "keywords": ["kashmiri", "chili"],
+        "alternatives": ["1/2 tsp sweet paprika + pinch of regular chili", "1/2 tsp regular red chili powder (less heat if needed)"],
+        "note": "Kashmiri chili gives bright red color without excessive spice."
+      }
+    ],
+    "steps": [
+      "Whisk hung curd, ginger-garlic paste, lemon juice, Kashmiri chili, turmeric, cumin, garam masala, kasuri methi, oil, and salt into a silky marinade.",
+      "Toss chicken cubes, bell pepper squares, and onion petals through the marinade until thoroughly coated. Chill for at least 30 minutes.",
+      "Thread chicken and veggies onto soaked bamboo or metal skewers, leaving slight space so heat circulates evenly.",
+      "Grill on a hot cast-iron grill pan, oven broiler (210°C), or air fryer (195°C) for 12 to 14 minutes, turning once halfway until juicy inside with light charred edges.",
+      "Rest for 3 minutes, squeeze fresh lemon juice over top, and serve hot with crisp red onion rings and mint chutney."
+    ],
+    "tip": "Avoid overcooking chicken breast past internal juiciness—removing it as soon as the center reads firm and opaque locks in tender tandoori texture.",
+    "nutrition": {
+      "calories": "248 kcal",
+      "protein": "36.4 g",
+      "carbs": "6.8 g",
+      "sugar": "3.1 g",
+      "fat": "7.9 g",
+      "fiber": "1.2 g"
+    }
+  },
+  {
+    "id": "healthy-egg-chaat",
+    "name": "Healthy Egg Chaat",
+    "diet": "non-veg",
+    "category": "Non-Veg Snacks",
+    "image": "/src/assets/images/recipe_egg_chaat_1798535079032.jpg",
+    "prepTime": "8 min",
+    "cookTime": "10 min",
+    "totalTime": "18 min",
+    "servings": "2 plates",
+    "difficulty": "Easy",
+    "tagline": "Jammy boiled eggs brightened with crisp onion, juicy tomato, roasted cumin, and mint chutney.",
+    "summary": "A punchy, protein-packed evening snack that turns everyday boiled eggs into a zesty, restaurant-worthy plate with zero fried garnishes.",
+    "benefits": [
+      "Complete high-biological-value protein plus vitamin D and B12",
+      "Fresh raw vegetables and lime brighten flavor without heavy dressings",
+      "Quick 15-minute snack that keeps evening hunger away"
+    ],
+    "ingredients": [
+      "4 large eggs",
+      "1 small red onion, finely chopped",
+      "1 medium tomato, deseeded and finely diced",
+      "1 small green chili, finely minced (optional)",
+      "2 tablespoons fresh coriander leaves, chopped",
+      "1.5 tablespoons green mint-coriander chutney",
+      "1 tablespoon fresh lemon juice",
+      "1/2 teaspoon roasted cumin powder",
+      "1/2 teaspoon chaat masala",
+      "1/4 teaspoon black salt & freshly cracked black pepper",
+      "2 tablespoons pomegranate arils (optional crunch)"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Mint-coriander chutney",
+        "keywords": ["chutney", "mint"],
+        "alternatives": ["1 tbsp plain whisked curd + pinch of cumin", "1 tsp tamarind pulp + 1 tsp lemon", "Skip and add extra fresh coriander & lemon"],
+        "note": "Tangy lemon + roasted cumin already brings big chaat flavor."
+      },
+      {
+        "ingredient": "Red onion",
+        "keywords": ["onion", "pyaz"],
+        "alternatives": ["1/2 cup finely diced cucumber", "2 tbsp chopped spring onion greens"],
+        "note": "Cucumber gives gentle cooling crunch if avoiding raw onion."
+      },
+      {
+        "ingredient": "Chaat masala",
+        "keywords": ["chaat masala"],
+        "alternatives": ["1/4 tsp amchur (dry mango powder) + pinch of cumin & black salt", "Extra squeeze of lime + cracked black pepper"],
+        "note": "Amchur recreates that signature zesty tang cleanly."
+      },
+      {
+        "ingredient": "Pomegranate arils",
+        "keywords": ["pomegranate"],
+        "alternatives": ["2 tbsp roasted peanuts", "2 tbsp finely diced raw apple or boiled corn"],
+        "note": "Roasted peanuts add extra crunch and healthy fats."
+      }
+    ],
+    "steps": [
+      "Gently lower eggs into simmering water and boil for 9 minutes for firm, creamy yolks (or 7.5 minutes for softly set centers).",
+      "Transfer immediately into an ice-water bath for 4 minutes, then peel cleanly and slice each egg into halves or quarters.",
+      "Arrange egg halves neatly on a serving platter cut-side up.",
+      "Combine chopped onion, tomato, green chili, coriander, roasted cumin, chaat masala, black salt, pepper, and lemon juice in a small bowl.",
+      "Spoon the fresh salsa and a touch of green mint chutney over the warm eggs, finish with pomegranate arils if using, and serve right away."
+    ],
+    "tip": "Placing boiled eggs into cold water right after cooking makes peeling effortless and prevents a gray ring around the yolk.",
+    "nutrition": {
+      "calories": "176 kcal",
+      "protein": "13.2 g",
+      "carbs": "6.4 g",
+      "sugar": "3.2 g",
+      "fat": "10.6 g",
+      "fiber": "1.6 g"
+    }
+  },
+  {
+    "id": "homemade-chicken-vegetable-soup",
+    "name": "Homemade Chicken Vegetable Soup",
+    "diet": "non-veg",
+    "category": "Light Non-Veg Meals",
+    "image": "/src/assets/images/recipe_chicken_veg_soup_1798535079273.jpg",
+    "prepTime": "12 min",
+    "cookTime": "25 min",
+    "totalTime": "37 min",
+    "servings": "2 generous bowls",
+    "difficulty": "Easy",
+    "tagline": "Clear, aromatic ginger-garlic broth brimming with shredded chicken and crisp garden vegetables.",
+    "summary": "A soothing, deeply nourishing homemade soup free from the cornstarch thickeners, palm oil, and excess sodium found in packet soup mixes.",
+    "benefits": [
+      "Clean, hydrating broth with substantial lean protein per bowl",
+      "Fresh ginger, garlic, and cracked pepper deliver comforting warmth",
+      "Less than half the sodium of typical instant soup sachets"
+    ],
+    "ingredients": [
+      "200 g boneless chicken breast (or thigh)",
+      "1 medium carrot, diced small",
+      "1/2 cup shredded cabbage or bok choy",
+      "1/3 cup finely chopped French beans",
+      "1/4 cup sweet corn kernels",
+      "1 teaspoon olive oil or ghee",
+      "1 tablespoon finely chopped garlic & ginger",
+      "4 cups water or low-sodium chicken stock",
+      "1 bay leaf & 1/2 teaspoon freshly cracked black pepper",
+      "Salt to taste",
+      "2 tablespoons spring onion greens & fresh coriander",
+      "1 teaspoon lemon juice"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "Chicken stock",
+        "keywords": ["stock", "broth"],
+        "alternatives": ["Plain filtered water + extra garlic, bay leaf & 2 peppercorns", "Homemade vegetable boiling water"],
+        "note": "Simmering the chicken directly creates rich natural broth on its own."
+      },
+      {
+        "ingredient": "Cabbage / bok choy",
+        "keywords": ["cabbage", "bok choy"],
+        "alternatives": ["1 cup fresh baby spinach", "1/2 cup finely chopped bottle gourd (lauki)", "1/2 cup broccoli florets"],
+        "note": "Stir spinach in during the last 2 minutes so it stays bright green."
+      },
+      {
+        "ingredient": "Spring onion greens",
+        "keywords": ["spring onion"],
+        "alternatives": ["2 tbsp fresh coriander leaves", "1 tbsp finely minced celery leaves"],
+        "note": "Adds fresh garden aroma right before serving."
+      },
+      {
+        "ingredient": "French beans",
+        "keywords": ["french beans", "beans"],
+        "alternatives": ["1/3 cup green peas", "1/3 cup diced zucchini", "1/3 cup chopped mushrooms"],
+        "note": "Mushrooms add wonderful savory depth to the clear broth."
+      }
+    ],
+    "steps": [
+      "Warm olive oil in a heavy pot over medium heat. Gently sauté chopped ginger, garlic, and the bay leaf for 1 minute until fragrant.",
+      "Add the whole piece of chicken and pour in 4 cups of water or low-sodium stock. Bring to a gentle boil, then simmer covered for 15 minutes until cooked through.",
+      "Lift the chicken onto a plate to cool slightly, then shred it finely with two forks.",
+      "Add diced carrots, French beans, sweet corn, and shredded cabbage into the simmering golden broth. Cook 6 to 7 minutes until tender-crisp.",
+      "Return shredded chicken to the pot, remove the bay leaf, season with salt and cracked black pepper, and finish with lemon juice and spring onions before serving hot."
+    ],
+    "tip": "Skip cornstarch entirely—simmering chicken slowly releases natural savory flavor that keeps the soup light, glossy, and crystal clear.",
+    "nutrition": {
+      "calories": "204 kcal",
+      "protein": "26.8 g",
+      "carbs": "11.4 g",
+      "sugar": "4.2 g",
+      "fat": "5.1 g",
+      "fiber": "2.6 g"
+    }
+  },
+  {
+    "id": "healthy-steamed-fish",
+    "name": "Healthy Steamed Fish",
+    "diet": "non-veg",
+    "category": "Light Non-Veg Meals",
+    "image": "/src/assets/images/recipe_steamed_fish_1798535079055.jpg",
+    "prepTime": "12 min",
+    "cookTime": "12 min",
+    "totalTime": "24 min",
+    "servings": "2 fillets",
+    "difficulty": "Easy",
+    "tagline": "Tender flaky white fish steamed with ginger, lemon zest, herbs, and vibrant crisp greens.",
+    "summary": "An ultra-light, melt-in-the-mouth coastal-style dinner that preserves delicate omega-rich fish fillets with zero heavy frying.",
+    "benefits": [
+      "Rich in lean protein and heart-friendly omega-3 fatty acids",
+      "Steaming locks in moisture while using almost no cooking oil",
+      "Ready on the dinner table in under 25 minutes"
+    ],
+    "ingredients": [
+      "2 firm white fish fillets (basa, rohu fillet, sea bass, or cod, ~150 g each)",
+      "1 tablespoon fresh lemon juice & zest",
+      "1 tablespoon finely julienned fresh ginger",
+      "2 garlic cloves, thinly sliced",
+      "1/2 teaspoon freshly cracked black pepper",
+      "1/4 teaspoon turmeric powder (optional)",
+      "1 teaspoon extra-virgin olive oil or toasted sesame oil",
+      "1 cup baby spinach or crisp steamed broccoli florets",
+      "2 tablespoons fresh coriander leaves",
+      "Salt to taste & lemon wedges"
+    ],
+    "substitutes": [
+      {
+        "ingredient": "White fish fillets",
+        "keywords": ["fish", "basa", "cod", "rohu"],
+        "alternatives": ["2 salmon/surmai steaks (richer omega-3)", "250 g cleaned prawns (steam 5–6 min)", "200 g firm tofu slabs (veg swap)"],
+        "note": "Adjust steaming time: thinner fillets & prawns cook faster."
+      },
+      {
+        "ingredient": "Baby spinach / broccoli",
+        "keywords": ["spinach", "broccoli", "greens"],
+        "alternatives": ["1 cup steamed French beans", "1 cup bok choy or cabbage ribbons", "1 cup sautéed zucchini coins"],
+        "note": "Any light green vegetable cooks right alongside the fish."
+      },
+      {
+        "ingredient": "Olive / toasted sesame oil",
+        "keywords": ["olive oil", "sesame oil", "oil"],
+        "alternatives": ["1 tsp melted ghee", "1 tsp mustard oil (for coastal punch)"],
+        "note": "A light drizzle after steaming locks in tenderness and aroma."
+      },
+      {
+        "ingredient": "Fresh ginger juliennes",
+        "keywords": ["ginger"],
+        "alternatives": ["1/4 tsp dry ginger powder", "Extra lemon zest + sliced spring onion"],
+        "note": "Brightens the delicate fish flavor cleanly."
+      },
+      {
+        "ingredient": "Fresh coriander leaves",
+        "keywords": ["coriander", "dhaniya"],
+        "alternatives": ["2 tbsp chopped mint or parsley", "1 tbsp finely sliced spring onion greens"],
+        "note": "Keep fresh herbs for finishing right before serving."
+      }
+    ],
+    "steps": [
+      "Pat the fish fillets completely dry with kitchen paper and season both sides lightly with salt, black pepper, turmeric (if using), and lemon juice.",
+      "Line a steamer basket with parchment paper (or a shallow heatproof plate) and scatter half the ginger juliennes and garlic slices underneath.",
+      "Lay the fillets on top, finish with the remaining ginger, garlic, and lemon zest, and drizzle lightly with olive oil.",
+      "Cover tightly and steam over simmering water for 9 to 12 minutes (depending on thickness) until the fish flakes effortlessly with a fork.",
+      "Arrange fresh baby spinach or steamed broccoli around the plate, shower with chopped coriander leaves, and serve warm with lemon wedges."
+    ],
+    "tip": "Wrapping the fish in a folded parchment packet (en papillote) works brilliantly in an oven or covered skillet too, locking every drop of aromatic citrus juice inside.",
+    "nutrition": {
+      "calories": "196 kcal",
+      "protein": "29.5 g",
+      "carbs": "3.8 g",
+      "sugar": "1.1 g",
+      "fat": "6.8 g",
+      "fiber": "1.4 g"
+    }
+  }
+]

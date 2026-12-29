@@ -18,6 +18,11 @@ import {
   FileText,
   ImagePlus,
   Loader2,
+  HeartPulse,
+  Scale,
+  ThumbsUp,
+  AlertTriangle,
+  Users,
 } from 'lucide-react';
 
 interface ScannedIngredient {
@@ -25,6 +30,20 @@ interface ScannedIngredient {
   purpose: string;
   explanation: string;
   level: 'neutral' | 'moderate' | 'limit';
+}
+
+interface BodyHealthEffect {
+  area: string;
+  impact: 'positive' | 'neutral' | 'caution';
+  effect: string;
+}
+
+interface RecommendedIntake {
+  frequency: string;
+  portionGuide: string;
+  advice: string;
+  bestFor: string[];
+  limitFor: string[];
 }
 
 interface LabelScanResult {
@@ -37,6 +56,10 @@ interface LabelScanResult {
   overallLevel: 'Balanced Everyday Choice' | 'Occasional Treat' | 'Limit Frequent Use';
   allergens: string[];
   highlights: string[];
+  healthyAspects?: string[];
+  watchOutAspects?: string[];
+  bodyHealthEffects?: BodyHealthEffect[];
+  recommendedIntake?: RecommendedIntake;
   ingredients: ScannedIngredient[];
 }
 
@@ -633,6 +656,212 @@ export default function LabelReader() {
                         )}
                       </div>
                     </div>
+                  </div>
+
+                  {/* Healthy vs Less Healthy Breakdown */}
+                  {((result.healthyAspects && result.healthyAspects.length > 0) ||
+                    (result.watchOutAspects && result.watchOutAspects.length > 0)) && (
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+                      <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35 }}
+                        className="rounded-2xl border border-[#CFE0CC] bg-white p-6 shadow-[0_6px_22px_-14px_rgba(24,42,28,0.16)]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF2E8] text-[#2F5238]">
+                            <ThumbsUp className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3 className="font-display text-base font-bold text-[#1B2A1F]">
+                              What&apos;s Healthy for Your Body
+                            </h3>
+                            <p className="text-xs text-[#5E6D61]">Positive points from the label</p>
+                          </div>
+                        </div>
+                        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#2F4034]">
+                          {(result.healthyAspects ?? []).map((point) => (
+                            <li key={point} className="flex items-start gap-2.5">
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2E6B3E]" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+
+                      <motion.div
+                        initial={{ opacity: 0, y: 12 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.06 }}
+                        className="rounded-2xl border border-[#EAD4C4] bg-white p-6 shadow-[0_6px_22px_-14px_rgba(124,45,18,0.15)]"
+                      >
+                        <div className="flex items-center gap-2.5">
+                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FBF0E6] text-[#9A4A1C]">
+                            <AlertTriangle className="h-4 w-4" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3 className="font-display text-base font-bold text-[#3A1E14]">
+                              What&apos;s Less Healthy / Watch Out
+                            </h3>
+                            <p className="text-xs text-[#78594B]">Ingredients to keep in moderation</p>
+                          </div>
+                        </div>
+                        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#4E352A]">
+                          {(result.watchOutAspects ?? []).map((point) => (
+                            <li key={point} className="flex items-start gap-2.5">
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C26D2E]" />
+                              <span>{point}</span>
+                            </li>
+                          ))}
+                        </ul>
+                      </motion.div>
+                    </div>
+                  )}
+
+                  {/* Body Health Effects & Recommended Intake Guide */}
+                  <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
+                    {/* Body Health Effects */}
+                    {result.bodyHealthEffects && result.bodyHealthEffects.length > 0 && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.38 }}
+                        className="rounded-2xl border border-[#D9E3D6] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(24,42,28,0.18)] lg:col-span-7"
+                      >
+                        <div className="flex items-center gap-3 border-b border-[#E5ECE3] pb-4">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2F5238] text-white">
+                            <HeartPulse className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3 className="font-display text-lg font-bold text-[#1B2A1F]">
+                              Effect on Your Body Health
+                            </h3>
+                            <p className="text-xs text-[#5E6D61]">
+                              How these ingredients can affect key areas of everyday health
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          {result.bodyHealthEffects.map((eff) => {
+                            const badgeClasses =
+                              eff.impact === 'positive'
+                                ? 'bg-[#E9F3E7] text-[#265834] border-[#C5DEC1]'
+                                : eff.impact === 'caution'
+                                  ? 'bg-[#FDF0E7] text-[#9A4A1C] border-[#EED0BA]'
+                                  : 'bg-[#F3F4F1] text-[#4E5A52] border-[#DCE0DA]';
+                            const impactLabel =
+                              eff.impact === 'positive'
+                                ? 'Supportive'
+                                : eff.impact === 'caution'
+                                  ? 'Use Caution'
+                                  : 'Balanced / Mild';
+                            return (
+                              <div
+                                key={eff.area}
+                                className="rounded-xl border border-[#E2E9E0] bg-[#FAFBF9] p-4"
+                              >
+                                <div className="flex flex-wrap items-center justify-between gap-2">
+                                  <h4 className="text-sm font-bold text-[#1B2A1F]">{eff.area}</h4>
+                                  <span
+                                    className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${badgeClasses}`}
+                                  >
+                                    {impactLabel}
+                                  </span>
+                                </div>
+                                <p className="mt-2 text-[13px] leading-relaxed text-[#4B5B50]">
+                                  {eff.effect}
+                                </p>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      </motion.div>
+                    )}
+
+                    {/* Recommended Intake & Portion Guide */}
+                    {result.recommendedIntake && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 14 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.38, delay: 0.06 }}
+                        className={`rounded-2xl border border-[#D9E3D6] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(24,42,28,0.18)] ${
+                          result.bodyHealthEffects && result.bodyHealthEffects.length > 0
+                            ? 'lg:col-span-5'
+                            : 'lg:col-span-12'
+                        }`}
+                      >
+                        <div className="flex items-center gap-3 border-b border-[#E5ECE3] pb-4">
+                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#8B5E2E] text-white">
+                            <Scale className="h-5 w-5" aria-hidden="true" />
+                          </span>
+                          <div>
+                            <h3 className="font-display text-lg font-bold text-[#1B2A1F]">
+                              Recommended Intake Guide
+                            </h3>
+                            <p className="text-xs text-[#5E6D61]">
+                              Practical portion &amp; frequency estimate
+                            </p>
+                          </div>
+                        </div>
+
+                        <div className="mt-4 space-y-3">
+                          <div className="rounded-xl border border-[#DCE6DA] bg-[#F4F8F3] p-3.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#2F5238]">
+                              How Often
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#1B2A1F]">
+                              {result.recommendedIntake.frequency}
+                            </p>
+                          </div>
+
+                          <div className="rounded-xl border border-[#E9DFCE] bg-[#FCF9F3] p-3.5">
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#8B5E2E]">
+                              Suggested Portion
+                            </p>
+                            <p className="mt-1 text-sm font-semibold text-[#2E251A]">
+                              {result.recommendedIntake.portionGuide}
+                            </p>
+                          </div>
+
+                          <p className="text-[13px] leading-relaxed text-[#4A5A4F]">
+                            {result.recommendedIntake.advice}
+                          </p>
+
+                          {(result.recommendedIntake.bestFor.length > 0 ||
+                            result.recommendedIntake.limitFor.length > 0) && (
+                            <div className="grid grid-cols-1 gap-3 border-t border-[#E6ECE4] pt-3 sm:grid-cols-2">
+                              {result.recommendedIntake.bestFor.length > 0 && (
+                                <div>
+                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#2F5238]">
+                                    <Users className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Okay for</span>
+                                  </p>
+                                  <ul className="mt-1.5 space-y-1 text-xs text-[#3F4E44]">
+                                    {result.recommendedIntake.bestFor.map((g) => (
+                                      <li key={g}>• {g}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                              {result.recommendedIntake.limitFor.length > 0 && (
+                                <div>
+                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#9A4A1C]">
+                                    <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                                    <span>Limit if</span>
+                                  </p>
+                                  <ul className="mt-1.5 space-y-1 text-xs text-[#593A2B]">
+                                    {result.recommendedIntake.limitFor.map((g) => (
+                                      <li key={g}>• {g}</li>
+                                    ))}
+                                  </ul>
+                                </div>
+                              )}
+                            </div>
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
                   </div>
 
                   {/* Extracted Label Text — Glossy Light Frosted Card with Clean / Raw Toggle */}

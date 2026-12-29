@@ -8,6 +8,7 @@ const NAV_LINKS = [
   { to: '/', label: 'Home' },
   { to: '/explore', label: 'Explore Products' },
   { to: '/explore?view=categories', label: 'Categories' },
+  { to: '/recipes', label: 'Recipes' },
   { to: '/scan', label: 'Label Reader' },
   { to: '/about', label: 'About' },
 ];
@@ -41,7 +42,7 @@ export default function Navbar() {
 
         {/* Zone 2: Evenly spaced, dead-centered navigation links */}
         <nav
-          className="hidden h-full items-center gap-6 md:flex lg:gap-9"
+          className="hidden h-full items-center gap-4 md:flex lg:gap-7"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((item) => {
@@ -50,7 +51,7 @@ export default function Navbar() {
               <NavLink
                 key={item.to}
                 to={item.to}
-                className={`relative flex h-full shrink-0 items-center whitespace-nowrap text-[14.5px] font-medium transition-colors duration-150 ${
+                className={`relative flex h-full shrink-0 items-center whitespace-nowrap text-[14px] font-medium transition-colors duration-150 ${
                   active ? 'font-semibold text-[#14532D]' : 'text-[#4A5A4F] hover:text-[#142018]'
                 }`}
               >

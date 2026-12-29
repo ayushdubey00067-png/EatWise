@@ -68,6 +68,68 @@ const LABEL_SCHEMA = {
       items: { type: 'string' },
       description: '2 to 4 concise factual takeaways from the label (e.g., "Contains added sugar", "Uses palm oil", "Whole grain first ingredient").',
     },
+    healthyAspects: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '2 to 4 specific things in this food that are beneficial or healthy for the body (if very few exist, state honestly e.g. "Provides quick energy" or "Contains natural spices").',
+    },
+    watchOutAspects: {
+      type: 'array',
+      items: { type: 'string' },
+      description: '2 to 4 specific things that are less healthy or worth limiting (e.g. high sodium, refined flour, palm oil saturated fat, added sugar, flavor enhancers).',
+    },
+    bodyHealthEffects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          area: {
+            type: 'string',
+            description: 'Short body system or health area (e.g., "Blood Sugar & Energy", "Heart & Cholesterol", "Digestion & Gut", "Sodium & Blood Pressure").',
+          },
+          impact: {
+            type: 'string',
+            enum: ['positive', 'neutral', 'caution'],
+            description: 'Whether this product tends to have a positive, neutral, or caution-worthy effect on that area when eaten frequently.',
+          },
+          effect: {
+            type: 'string',
+            description: 'Plain-language 1-2 sentence explanation of how eating this food affects that body area.',
+          },
+        },
+        required: ['area', 'impact', 'effect'],
+      },
+      description: '3 to 4 realistic body health effects based on the extracted ingredients.',
+    },
+    recommendedIntake: {
+      type: 'object',
+      properties: {
+        frequency: {
+          type: 'string',
+          description: 'How often a healthy adult can reasonably eat this (e.g., "Daily in normal portions", "1–2 times per week", "Occasional treat only (once a week or less)").',
+        },
+        portionGuide: {
+          type: 'string',
+          description: 'Practical single-serving portion recommendation (e.g., "1 small handful (~30g)", "1 standard pack shared or paired with protein/veggies").',
+        },
+        advice: {
+          type: 'string',
+          description: '1-2 practical tips to balance this food (e.g., drink extra water, pair with salad/protein, avoid on an empty stomach).',
+        },
+        bestFor: {
+          type: 'array',
+          items: { type: 'string' },
+          description: '1 to 3 groups or situations where it fits reasonably (e.g., "Occasional snack for active adults").',
+        },
+        limitFor: {
+          type: 'array',
+          items: { type: 'string' },
+          description: '1 to 3 groups who should limit frequent intake (e.g., "People managing blood pressure", "Those watching added sugar or diabetes").',
+        },
+      },
+      required: ['frequency', 'portionGuide', 'advice', 'bestFor', 'limitFor'],
+      description: 'Practical, non-medical everyday intake and portion guidance.',
+    },
     ingredients: {
       type: 'array',
       items: {
@@ -106,6 +168,10 @@ const LABEL_SCHEMA = {
     'overallLevel',
     'allergens',
     'highlights',
+    'healthyAspects',
+    'watchOutAspects',
+    'bodyHealthEffects',
+    'recommendedIntake',
     'ingredients',
   ],
 };
@@ -223,7 +289,7 @@ async function createLabelInteraction(mimeType: string, base64Data: string) {
         return await ai.interactions.create({
           model,
           system_instruction:
-            'You are EatWise\'s calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text and explain each ingredient in clear, plain English without fear-mongering or calling foods "poison" or "toxic". Focus neutrally on ingredient role, processing level, added sugars, sodium, oils, and allergens. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.',
+            'You are EatWise\'s calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text, explain each ingredient in clear plain English, and provide practical guidance on: (1) how eating this product affects key body health areas (blood sugar/energy, heart/fats, digestion, sodium/hydration), (2) realistic recommended intake frequency and portion size plus who should limit it, (3) what aspects are healthy for the body, and (4) what aspects are less healthy or worth limiting. Stay balanced and educational—never fear-monger, call foods "poison", or give medical diagnoses. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.',
           input: [
             {
               type: 'image',
@@ -232,7 +298,7 @@ async function createLabelInteraction(mimeType: string, base64Data: string) {
             },
             {
               type: 'text',
-              text: 'Extract the ingredients list from this photo and explain every ingredient cleanly in JSON matching the schema.',
+              text: 'Extract the ingredients list from this photo and return every ingredient explanation, body health effects, recommended intake & portion guidance, healthy aspects, and less-healthy watch-out aspects in JSON matching the schema.',
             },
           ],
           response_format: {
@@ -388,6 +454,37 @@ app.post('/api/read-label', async (req, res) => {
           .filter((item) => item.name.length > 0)
       : [];
 
+    const bodyHealthEffects = Array.isArray(rawParsed.bodyHealthEffects)
+      ? rawParsed.bodyHealthEffects
+          .filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+          .map((item) => ({
+            area: String(item.area ?? 'General Health').trim(),
+            impact:
+              item.impact === 'positive' || item.impact === 'neutral' || item.impact === 'caution'
+                ? item.impact
+                : 'neutral',
+            effect: String(item.effect ?? '').trim(),
+          }))
+          .filter((item) => item.area.length > 0 && item.effect.length > 0)
+      : [];
+
+    const rawIntake =
+      rawParsed.recommendedIntake && typeof rawParsed.recommendedIntake === 'object'
+        ? (rawParsed.recommendedIntake as Record<string, unknown>)
+        : {};
+
+    const recommendedIntake = {
+      frequency: String(rawIntake.frequency ?? (clampedRating >= 7 ? 'Suitable for regular everyday meals' : clampedRating >= 4 ? 'Best enjoyed occasionally (1–2 times per week)' : 'Limit to an occasional small treat')).trim(),
+      portionGuide: String(rawIntake.portionGuide ?? 'Stick to one standard serving as listed on the pack.').trim(),
+      advice: String(rawIntake.advice ?? 'Pair with fresh vegetables, fruit, water, or a source of protein to balance the meal.').trim(),
+      bestFor: Array.isArray(rawIntake.bestFor)
+        ? rawIntake.bestFor.map((v) => String(v).trim()).filter(Boolean)
+        : [],
+      limitFor: Array.isArray(rawIntake.limitFor)
+        ? rawIntake.limitFor.map((v) => String(v).trim()).filter(Boolean)
+        : [],
+    };
+
     res.json({
       readable: Boolean(rawParsed.readable),
       unreadableReason: String(rawParsed.unreadableReason ?? ''),
@@ -402,6 +499,14 @@ app.post('/api/read-label', async (req, res) => {
       highlights: Array.isArray(rawParsed.highlights)
         ? rawParsed.highlights.map((h) => String(h).trim()).filter(Boolean)
         : [],
+      healthyAspects: Array.isArray(rawParsed.healthyAspects)
+        ? rawParsed.healthyAspects.map((h) => String(h).trim()).filter(Boolean)
+        : [],
+      watchOutAspects: Array.isArray(rawParsed.watchOutAspects)
+        ? rawParsed.watchOutAspects.map((h) => String(h).trim()).filter(Boolean)
+        : [],
+      bodyHealthEffects,
+      recommendedIntake,
       ingredients: ingredientsList,
     });
   } catch (err) {
