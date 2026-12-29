@@ -1,0 +1,17 @@
+services:
+  - type: web
+    name: eatwise-api
+    runtime: node
+    plan: free
+    buildCommand: npm install --include=dev --legacy-peer-deps && npm run build
+    startCommand: node server.ts
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.18.0
+      - key: ALLOWED_ORIGIN
+        value: https://ayushdubey00067-png.github.io
+      - key: GEMINI_API_KEY
+        sync: false

@@ -297,6 +297,13 @@ app.use((err: { type?: string; status?: number }, _req: express.Request, res: ex
   next(err);
 });
 
+app.get('/api/health', (_req, res) => {
+  res.json({
+    status: 'ok',
+    configured: Boolean(process.env.GEMINI_API_KEY),
+  });
+});
+
 app.post('/api/read-label', async (req, res) => {
   if (!process.env.GEMINI_API_KEY) {
     res.status(503).json({
