@@ -166,7 +166,8 @@ export default function LabelReader() {
     setResult(null);
 
     try {
-      const res = await fetch('/api/read-label', {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+      const res = await fetch(`${apiBase}/api/read-label`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({

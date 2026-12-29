@@ -163,7 +163,7 @@ function getFriendlyApiError(err: unknown): { status: number; message: string } 
   ) {
     return {
       status: 429,
-      message: 'The label reader has reached its temporary request limit. Please wait a moment and try again.',
+      message: 'The label reader hit its free-tier daily limit. Please try again later, or select a billing-enabled API key in Settings > Secrets to increase your quota.',
     };
   }
   if (
@@ -201,41 +201,59 @@ function isRetryableError(err: unknown): boolean {
   );
 }
 
+function isRateLimitError(err: unknown): boolean {
+  const { status, code, message } = extractErrorDetails(err);
+  const lower = `${code} ${message}`.toLowerCase();
+  return (
+    status === 429 ||
+    lower.includes('resource_exhausted') ||
+    lower.includes('rate limit') ||
+    lower.includes('quota')
+  );
+}
+
+const LABEL_MODELS = ['gemini-3.5-flash-lite', 'gemini-helium'] as const;
+
 async function createLabelInteraction(mimeType: string, base64Data: string) {
-  const maxAttempts = 2;
   let lastError: unknown;
 
-  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
-    try {
-      return await ai.interactions.create({
-        model: 'gemini-helium',
-        system_instruction:
-          'You are EatWise\'s calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text and explain each ingredient in clear, plain English without fear-mongering or calling foods "poison" or "toxic". Focus neutrally on ingredient role, processing level, added sugars, sodium, oils, and allergens. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.',
-        input: [
-          {
-            type: 'image',
-            mime_type: mimeType,
-            data: base64Data,
-          },
-          {
+  for (const model of LABEL_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return await ai.interactions.create({
+          model,
+          system_instruction:
+            'You are EatWise\'s calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text and explain each ingredient in clear, plain English without fear-mongering or calling foods "poison" or "toxic". Focus neutrally on ingredient role, processing level, added sugars, sodium, oils, and allergens. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.',
+          input: [
+            {
+              type: 'image',
+              mime_type: mimeType,
+              data: base64Data,
+            },
+            {
+              type: 'text',
+              text: 'Extract the ingredients list from this photo and explain every ingredient cleanly in JSON matching the schema.',
+            },
+          ],
+          response_format: {
             type: 'text',
-            text: 'Extract the ingredients list from this photo and explain every ingredient cleanly in JSON matching the schema.',
+            mime_type: 'application/json',
+            schema: LABEL_SCHEMA,
           },
-        ],
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: LABEL_SCHEMA,
-        },
-        store: false,
-      });
-    } catch (err) {
-      lastError = err;
-      if (attempt < maxAttempts && isRetryableError(err)) {
-        await new Promise((resolve) => setTimeout(resolve, 750 * attempt));
-        continue;
+          store: false,
+        });
+      } catch (err) {
+        lastError = err;
+        // If this model hit its rate limit, immediately move to the next model
+        if (isRateLimitError(err)) {
+          break;
+        }
+        if (attempt < 2 && isRetryableError(err)) {
+          await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
+          continue;
+        }
+        throw err;
       }
-      throw err;
     }
   }
 
@@ -244,6 +262,28 @@ async function createLabelInteraction(mimeType: string, base64Data: string) {
 
 const app = express();
 app.use(express.json({ limit: '12mb' }));
+
+const ALLOWED_ORIGINS = new Set(
+  (process.env.ALLOWED_ORIGIN || '')
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean)
+);
+
+app.use('/api', (req, res, next) => {
+  const origin = req.headers.origin?.replace(/\/$/, '');
+  if (origin && ALLOWED_ORIGINS.has(origin)) {
+    res.setHeader('Access-Control-Allow-Origin', origin);
+    res.setHeader('Vary', 'Origin');
+    res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
+    res.setHeader('Access-Control-Allow-Headers', 'Content-Type');
+  }
+  if (req.method === 'OPTIONS') {
+    res.status(204).end();
+    return;
+  }
+  next();
+});
 
 app.use((err: { type?: string; status?: number }, _req: express.Request, res: express.Response, next: express.NextFunction) => {
   if (err && (err.type === 'entity.too.large' || err.status === 413)) {
