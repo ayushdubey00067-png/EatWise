@@ -1,0 +1,1352 @@
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { motion, AnimatePresence } from 'framer-motion';
+import {
+  ArrowLeft,
+  Check,
+  ChefHat,
+  Clock,
+  Coffee,
+  Copy,
+  Flame,
+  HeartPulse,
+  Leaf,
+  Loader2,
+  Plus,
+  RefreshCw,
+  Repeat2,
+  Search,
+  UtensilsCrossed,
+  X,
+} from 'lucide-react';
+import DietBadge from '../components/DietBadge';
+import {
+  CUISINE_REGIONS,
+  INGREDIENT_GROUPS,
+  QUICK_STARTER_PRESETS,
+  resolveDishImages,
+} from '../data/suggesterIngredients';
+import { resolveAssetUrl } from '../utils/assetUrl';
+import type {
+  CuisineRegion,
+  IngredientGroupKey,
+  SuggesterDietMode,
+  SuggestDishesResponse,
+  SuggestedDish,
+} from '../types/dishSuggester';
+
+const HISTORY_STORAGE_KEY = 'eatwise_suggested_dish_history_v1';
+const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
+
+const HERO_VEG_IMAGE = resolveAssetUrl('/src/assets/images/hero_dish_suggester_dark_1798637366511.jpg') ?? '';
+const HERO_NONVEG_IMAGE = resolveAssetUrl('/src/assets/images/hero_recipes_nonveg_editorial_1798535850897.jpg') ?? '';
+
+const MODE_OPTIONS: Array<{ id: SuggesterDietMode; label: string; short: string }> = [
+  { id: 'both', label: 'Veg & Non-Veg', short: 'Both' },
+  { id: 'veg', label: 'Vegetarian', short: 'Veg' },
+  { id: 'non-veg', label: 'Non-Vegetarian', short: 'Non-Veg' },
+  { id: 'drink', label: 'Drinks & Smoothies', short: 'Drinks' },
+];
+
+const LOADING_MESSAGES = [
+  'Balancing flavours and healthy swaps...',
+  'Measuring fresh ingredients for your recipe...',
+  'Calculating nutrition and body benefits...',
+  'Crafting brand-new dish ideas you have not seen yet...',
+];
+
+function readHistory(): string[] {
+  try {
+    const raw = sessionStorage.getItem(HISTORY_STORAGE_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((item): item is string => typeof item === 'string').slice(-40)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveHistory(names: string[]) {
+  try {
+    sessionStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(names.slice(-40)));
+  } catch {
+    // ignore storage quota failures
+  }
+}
+
+export default function DishSuggester() {
+  const [dietMode, setDietMode] = useState<SuggesterDietMode>('both');
+  const [region, setRegion] = useState<CuisineRegion>('any');
+  const [activeGroup, setActiveGroup] = useState<IngredientGroupKey>('vegetables');
+  const [ingredientSearch, setIngredientSearch] = useState('');
+  const [customIngredient, setCustomIngredient] = useState('');
+  const [selectedIngredients, setSelectedIngredients] = useState<string[]>([
+    'Spinach',
+    'Paneer',
+    'Tomato',
+    'Garlic',
+  ]);
+  const [dishCount, setDishCount] = useState<2 | 3>(3);
+
+  const [isLoading, setIsLoading] = useState(false);
+  const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [errorMsg, setErrorMsg] = useState('');
+  const [styleNote, setStyleNote] = useState('');
+  const [dishes, setDishes] = useState<SuggestedDish[]>([]);
+  const [dishImages, setDishImages] = useState<string[]>([]);
+  const [historyNames, setHistoryNames] = useState<string[]>(() => readHistory());
+  const [openRecipeIdx, setOpenRecipeIdx] = useState<number | null>(null);
+
+  const resultsRef = useRef<HTMLDivElement | null>(null);
+  const isNonVegTheme = dietMode === 'non-veg';
+
+  useEffect(() => {
+    if (!isLoading) return;
+    const timer = window.setInterval(() => {
+      setLoadingMsgIdx((prev) => (prev + 1) % LOADING_MESSAGES.length);
+    }, 2100);
+    return () => window.clearInterval(timer);
+  }, [isLoading]);
+
+  // Keep group selection sensible when user toggles diet modes
+  const visibleGroups = useMemo(() => {
+    if (dietMode === 'veg') {
+      return INGREDIENT_GROUPS.filter((g) => g.id !== 'non-veg-proteins');
+    }
+    return INGREDIENT_GROUPS;
+  }, [dietMode]);
+
+  useEffect(() => {
+    if (dietMode === 'veg' && activeGroup === 'non-veg-proteins') {
+      setActiveGroup('veg-proteins');
+    } else if (dietMode === 'non-veg' && activeGroup === 'veg-proteins') {
+      setActiveGroup('non-veg-proteins');
+    } else if (dietMode === 'drink') {
+      setActiveGroup('drinks-fruits');
+    }
+  }, [dietMode, activeGroup]);
+
+  const currentGroup = useMemo(
+    () => visibleGroups.find((g) => g.id === activeGroup) ?? visibleGroups[0],
+    [visibleGroups, activeGroup]
+  );
+
+  const filteredGroupItems = useMemo(() => {
+    const q = ingredientSearch.trim().toLowerCase();
+    if (!q) return currentGroup.items;
+    const pool = visibleGroups.flatMap((g) => g.items);
+    const unique = Array.from(new Set(pool));
+    return unique.filter((item) => item.toLowerCase().includes(q));
+  }, [ingredientSearch, currentGroup, visibleGroups]);
+
+  const toggleIngredient = (item: string) => {
+    setSelectedIngredients((prev) => {
+      const exists = prev.some((i) => i.toLowerCase() === item.toLowerCase());
+      if (exists) {
+        return prev.filter((i) => i.toLowerCase() !== item.toLowerCase());
+      }
+      if (prev.length >= 20) return prev;
+      return [...prev, item];
+    });
+  };
+
+  const handleAddCustom = () => {
+    const cleaned = customIngredient.replace(/\s+/g, ' ').trim().slice(0, 40);
+    if (!cleaned) return;
+    setSelectedIngredients((prev) => {
+      if (prev.some((i) => i.toLowerCase() === cleaned.toLowerCase())) return prev;
+      if (prev.length >= 20) return prev;
+      return [...prev, cleaned];
+    });
+    setCustomIngredient('');
+  };
+
+  const handleApplyPreset = (preset: (typeof QUICK_STARTER_PRESETS)[number]) => {
+    setDietMode(preset.mode);
+    setSelectedIngredients(preset.items);
+    setErrorMsg('');
+  };
+
+  const fetchSuggestions = async (isRefreshBatch = false) => {
+    if (selectedIngredients.length === 0) {
+      setErrorMsg('Please select or add at least one ingredient to generate dishes.');
+      return;
+    }
+
+    setErrorMsg('');
+    setLoadingMsgIdx(0);
+    setIsLoading(true);
+    setOpenRecipeIdx(null);
+
+    const excludeList = isRefreshBatch
+      ? Array.from(new Set([...historyNames, ...dishes.map((d) => d.name)])).slice(-40)
+      : historyNames.slice(-40);
+
+    try {
+      const response = await fetch(`${API_BASE}/api/suggest-dishes`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          ingredients: selectedIngredients,
+          dietMode,
+          region,
+          excludeDishes: excludeList,
+          count: dishCount,
+        }),
+      });
+
+      const payload = (await response.json().catch(() => ({}))) as Partial<SuggestDishesResponse> & {
+        error?: string;
+      };
+
+      if (!response.ok) {
+        throw new Error(payload.error || `Dish suggestion failed (${response.status}).`);
+      }
+
+      const nextDishes = Array.isArray(payload.dishes) ? payload.dishes : [];
+      if (nextDishes.length === 0) {
+        throw new Error('No fresh dishes were returned. Please try adding one more ingredient.');
+      }
+
+      const resolvedImages = resolveDishImages(nextDishes);
+      setDishes(nextDishes);
+      setDishImages(resolvedImages);
+      setStyleNote(payload.styleNote || '');
+
+      const nextHistory = Array.from(
+        new Set([...historyNames, ...nextDishes.map((d) => d.name)])
+      ).slice(-40);
+      setHistoryNames(nextHistory);
+      saveHistory(nextHistory);
+
+      window.setTimeout(() => {
+        resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 120);
+    } catch (err) {
+      setErrorMsg(
+        err instanceof Error
+          ? err.message
+          : 'Could not suggest dishes right now. Please check your connection and try again.'
+      );
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleClearHistory = () => {
+    setHistoryNames([]);
+    saveHistory([]);
+  };
+
+  const activeModalDish = openRecipeIdx !== null ? dishes[openRecipeIdx] ?? null : null;
+  const activeModalImage = openRecipeIdx !== null ? dishImages[openRecipeIdx] ?? '' : '';
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.25 }}
+      className={`min-h-screen transition-colors duration-500 ${
+        isNonVegTheme
+          ? 'bg-gradient-to-b from-[#F2DFDA] via-[#F7E8E4] to-[#EEDAD4]'
+          : 'bg-gradient-to-b from-[#E1ECE0] via-[#E8F1E6] to-[#DDE9DB]'
+      }`}
+    >
+      {/* Signature Dark Botanical Hero matching Recipes & Home */}
+      <section
+        className={`relative overflow-hidden transition-colors duration-500 ${
+          isNonVegTheme ? 'bg-[#210D0B]' : 'bg-[#0F2117]'
+        }`}
+      >
+        <motion.img
+          key={isNonVegTheme ? 'suggester-nv-bg' : 'suggester-vg-bg'}
+          src={isNonVegTheme ? HERO_NONVEG_IMAGE : HERO_VEG_IMAGE}
+          alt={
+            isNonVegTheme
+              ? 'Grilled chicken tikka, soup, and steamed fish spread on dark wood'
+              : 'Fresh pinch bowls of tomatoes, spinach, garlic, paneer, lemons, and herbs leading to a warm cooked bowl and chilled berry drink on dark stone'
+          }
+          referrerPolicy="no-referrer"
+          initial={{ scale: 1.07, opacity: 0.72 }}
+          animate={{ scale: 1.01, opacity: 1 }}
+          transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 h-full w-full object-cover object-right"
+        />
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 ${
+            isNonVegTheme
+              ? 'bg-gradient-to-r from-[#210C0A]/94 via-[#210C0A]/64 to-[#210C0A]/12 lg:via-[#210C0A]/44 lg:to-transparent'
+              : 'bg-gradient-to-r from-[#0C1D14]/94 via-[#0C1D14]/62 to-[#0C1D14]/8 lg:via-[#0C1D14]/40 lg:to-transparent'
+          }`}
+        />
+
+        <div className="relative mx-auto flex min-h-[300px] max-w-7xl flex-col justify-center px-5 py-14 sm:px-6 lg:min-h-[340px] lg:px-10 lg:py-16">
+          <div className="mb-5">
+            <Link
+              to="/recipes"
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-sm transition-colors hover:bg-white/20"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Back to Recipes</span>
+            </Link>
+          </div>
+
+          <div className="max-w-xl">
+            <h1
+              className="font-serif font-bold tracking-[-0.025em] text-white"
+              style={{
+                fontSize: 'clamp(2.4rem, 4.5vw, 3.75rem)',
+                lineHeight: 1.04,
+                textWrap: 'balance',
+              }}
+            >
+              Turn Ingredients{' '}
+              <span className={isNonVegTheme ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
+                Into Dishes.
+              </span>
+            </h1>
+            <p
+              className={`mt-4 text-base font-medium leading-relaxed sm:text-lg ${
+                isNonVegTheme ? 'text-[#F5E6E4]/90' : 'text-[#E6EFE8]/90'
+              }`}
+            >
+              Pick any Veg, Non-Veg, or Drink ingredients—get fresh dishes with measured recipes
+              and nutrition facts every time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <div className="mx-auto max-w-7xl px-5 pb-20 pt-8 sm:px-6 lg:px-10">
+        {/* Main Ingredient Builder Card */}
+        <motion.section
+          initial={{ opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.35 }}
+          className={`overflow-hidden rounded-3xl border bg-white/96 shadow-[0_10px_30px_-14px_rgba(24,36,26,0.14)] transition-colors duration-300 ${
+            isNonVegTheme ? 'border-[#DFC2BB]' : 'border-[#C6DAC3]'
+          }`}
+        >
+          <div className="p-5 sm:p-7">
+            {/* Row 1: Preference Mode + Quick Presets */}
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
+                  1. Choose Preference
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-2">
+                  {MODE_OPTIONS.map((opt) => {
+                    const active = dietMode === opt.id;
+                    const warm = opt.id === 'non-veg';
+                    return (
+                      <button
+                        key={opt.id}
+                        type="button"
+                        onClick={() => setDietMode(opt.id)}
+                        className={`relative inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors sm:text-sm ${
+                          active
+                            ? 'text-white'
+                            : warm
+                              ? 'border border-[#E4C5BE] bg-[#FBF2F0] text-[#7D2B25] hover:bg-[#F5E1DC]'
+                              : 'border border-[#CEDCCB] bg-[#F2F6F1] text-[#26462F] hover:bg-[#E4EDE2]'
+                        }`}
+                      >
+                        {active && (
+                          <motion.span
+                            layoutId="suggesterModePill"
+                            transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                            className={`absolute inset-0 rounded-full ${
+                              warm ? 'bg-[#9C352D]' : 'bg-[#2F5238]'
+                            }`}
+                          />
+                        )}
+                        <span className="relative z-10 inline-flex items-center gap-1.5">
+                          {opt.id === 'veg' && <Leaf className="h-3.5 w-3.5" aria-hidden="true" />}
+                          {opt.id === 'non-veg' && (
+                            <UtensilsCrossed className="h-3.5 w-3.5" aria-hidden="true" />
+                          )}
+                          {opt.id === 'drink' && <Coffee className="h-3.5 w-3.5" aria-hidden="true" />}
+                          {opt.id === 'both' && <ChefHat className="h-3.5 w-3.5" aria-hidden="true" />}
+                          <span>{opt.label}</span>
+                        </span>
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
+              <div>
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
+                  Quick Combos
+                </p>
+                <div className="mt-2.5 flex flex-wrap gap-1.5">
+                  {QUICK_STARTER_PRESETS.map((preset) => (
+                    <button
+                      key={preset.label}
+                      type="button"
+                      onClick={() => handleApplyPreset(preset)}
+                      className={`rounded-full border px-3 py-1.5 text-xs font-medium transition-colors ${
+                        preset.mode === 'non-veg'
+                          ? 'border-[#E6CBC5] bg-[#FDF5F3] text-[#7D2B25] hover:bg-[#F5E4E0]'
+                          : 'border-[#D2DFCF] bg-[#F5F9F4] text-[#2B4A33] hover:bg-[#E7F0E5]'
+                      }`}
+                    >
+                      {preset.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Row 1.5: Regional Cuisine Filter */}
+            <div className="mt-5 border-t border-black/5 pt-4">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
+                  Regional Style (Optional)
+                </p>
+                {region !== 'any' && (
+                  <button
+                    type="button"
+                    onClick={() => setRegion('any')}
+                    className="text-xs font-medium text-[#5E6A61] underline-offset-2 hover:text-[#1E2620] hover:underline"
+                  >
+                    Reset to any region
+                  </button>
+                )}
+              </div>
+              <div className="mt-2.5 flex flex-wrap gap-1.5">
+                {CUISINE_REGIONS.map((item) => {
+                  const active = region === item.id;
+                  return (
+                    <motion.button
+                      key={item.id}
+                      whileTap={{ scale: 0.95 }}
+                      type="button"
+                      onClick={() => setRegion(item.id)}
+                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                        active
+                          ? 'text-white'
+                          : isNonVegTheme
+                            ? 'border border-[#E6CBC5] bg-[#FDF5F3] text-[#6D2822] hover:bg-[#F5E4E0]'
+                            : 'border border-[#D2DFCF] bg-[#F5F9F4] text-[#2B4A33] hover:bg-[#E7F0E5]'
+                      }`}
+                    >
+                      {active && (
+                        <motion.span
+                          layoutId="suggesterRegionPill"
+                          transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                          className={`absolute inset-0 rounded-full ${
+                            isNonVegTheme ? 'bg-[#9C352D]' : 'bg-[#2F5238]'
+                          }`}
+                        />
+                      )}
+                      <span className="relative z-10">{item.label}</span>
+                    </motion.button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Row 2: Selected Ingredients Tray */}
+            <div
+              className={`mt-6 rounded-2xl border p-4 transition-colors ${
+                isNonVegTheme
+                  ? 'border-[#E6CBC5] bg-[#FDF6F4]'
+                  : 'border-[#D3E1D0] bg-[#F4F8F3]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p
+                  className={`text-xs font-bold uppercase tracking-wider ${
+                    isNonVegTheme ? 'text-[#7D2B25]' : 'text-[#2B4A33]'
+                  }`}
+                >
+                  Your Selected Ingredients ({selectedIngredients.length}/20)
+                </p>
+                {selectedIngredients.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIngredients([])}
+                    className="text-xs font-semibold text-[#5E6A61] underline-offset-2 hover:text-[#1E2620] hover:underline"
+                  >
+                    Clear all
+                  </button>
+                )}
+              </div>
+
+              <div className="mt-3 flex min-h-[38px] flex-wrap items-center gap-2">
+                <AnimatePresence mode="popLayout">
+                  {selectedIngredients.length === 0 ? (
+                    <motion.span
+                      key="empty-hint"
+                      initial={{ opacity: 0 }}
+                      animate={{ opacity: 1 }}
+                      exit={{ opacity: 0 }}
+                      className="text-xs text-[#6B766E]"
+                    >
+                      Tap any ingredients below or type your own custom item to begin.
+                    </motion.span>
+                  ) : (
+                    selectedIngredients.map((item) => (
+                      <motion.button
+                        key={item}
+                        layout
+                        initial={{ opacity: 0, scale: 0.85 }}
+                        animate={{ opacity: 1, scale: 1 }}
+                        exit={{ opacity: 0, scale: 0.8 }}
+                        transition={{ duration: 0.18 }}
+                        type="button"
+                        onClick={() => toggleIngredient(item)}
+                        className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-semibold text-white shadow-sm transition-opacity hover:opacity-90 ${
+                          isNonVegTheme ? 'bg-[#9C352D]' : 'bg-[#2F5238]'
+                        }`}
+                      >
+                        <span>{item}</span>
+                        <X className="h-3 w-3 opacity-85" aria-hidden="true" />
+                      </motion.button>
+                    ))
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+
+            {/* Row 3: Categorized Ingredient Tabs + Search + Custom Input */}
+            <div className="mt-6">
+              <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+                <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
+                  2. Pick Ingredients (Veg, Non-Veg, Drinks &amp; Pantry)
+                </p>
+                <div className="flex flex-col gap-2 sm:flex-row">
+                  <div className="relative">
+                    <Search
+                      className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-[#6B766E]"
+                      aria-hidden="true"
+                    />
+                    <input
+                      type="search"
+                      value={ingredientSearch}
+                      onChange={(e) => setIngredientSearch(e.target.value)}
+                      placeholder="Filter ingredients..."
+                      className="w-full rounded-xl border border-[#D4DFD1] bg-[#F8FAF7] py-2 pl-9 pr-3 text-xs text-[#1E2620] placeholder:text-[#7A877D] focus:border-[#2F5238] focus:outline-none focus:ring-2 focus:ring-[#2F5238]/15 sm:w-48"
+                    />
+                  </div>
+                  <div className="flex gap-1.5">
+                    <input
+                      type="text"
+                      value={customIngredient}
+                      onChange={(e) => setCustomIngredient(e.target.value)}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter') {
+                          e.preventDefault();
+                          handleAddCustom();
+                        }
+                      }}
+                      placeholder="Add custom ingredient..."
+                      maxLength={40}
+                      className="flex-1 rounded-xl border border-[#D4DFD1] bg-white px-3 py-2 text-xs text-[#1E2620] placeholder:text-[#7A877D] focus:border-[#2F5238] focus:outline-none focus:ring-2 focus:ring-[#2F5238]/15 sm:w-48"
+                    />
+                    <button
+                      type="button"
+                      onClick={handleAddCustom}
+                      className={`inline-flex items-center gap-1 rounded-xl px-3 py-2 text-xs font-semibold text-white transition-colors ${
+                        isNonVegTheme
+                          ? 'bg-[#9C352D] hover:bg-[#822B24]'
+                          : 'bg-[#2F5238] hover:bg-[#23402B]'
+                      }`}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Add</span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Group Tabs */}
+              {!ingredientSearch.trim() && (
+                <div className="mt-4 flex flex-wrap gap-1.5 border-b border-black/5 pb-3">
+                  {visibleGroups.map((group) => {
+                    const active = group.id === activeGroup;
+                    const groupWarm = group.tone === 'non-veg';
+                    return (
+                      <button
+                        key={group.id}
+                        type="button"
+                        onClick={() => setActiveGroup(group.id)}
+                        className={`rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                          active
+                            ? groupWarm
+                              ? 'bg-[#9C352D] text-white'
+                              : 'bg-[#2F5238] text-white'
+                            : groupWarm
+                              ? 'bg-[#F8ECE8] text-[#7D2B25] hover:bg-[#F1DBD5]'
+                              : 'bg-[#EFF4EE] text-[#2B4A33] hover:bg-[#E1ECE0]'
+                        }`}
+                      >
+                        {group.label}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+
+              {/* Ingredient Chips */}
+              <div className="mt-4 flex flex-wrap gap-2">
+                {filteredGroupItems.length > 0 ? (
+                  filteredGroupItems.map((item) => {
+                    const selected = selectedIngredients.some(
+                      (i) => i.toLowerCase() === item.toLowerCase()
+                    );
+                    const isNonVegItem =
+                      INGREDIENT_GROUPS.find((g) => g.id === 'non-veg-proteins')?.items.includes(
+                        item
+                      ) ?? false;
+
+                    return (
+                      <motion.button
+                        key={item}
+                        whileTap={{ scale: 0.94 }}
+                        type="button"
+                        onClick={() => toggleIngredient(item)}
+                        className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-medium transition-all ${
+                          selected
+                            ? isNonVegItem
+                              ? 'border-[#9C352D] bg-[#9C352D] text-white shadow-sm'
+                              : 'border-[#2F5238] bg-[#2F5238] text-white shadow-sm'
+                            : isNonVegItem
+                              ? 'border-[#E6C9C3] bg-[#FDF5F3] text-[#6D2822] hover:border-[#B85950]'
+                              : 'border-[#D5E1D2] bg-white text-[#233227] hover:border-[#5D8A65] hover:bg-[#F4F9F3]'
+                        }`}
+                      >
+                        {selected && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
+                        <span>{item}</span>
+                      </motion.button>
+                    );
+                  })
+                ) : (
+                  <p className="text-xs text-[#6B766E]">
+                    No matching ingredient found. Use &ldquo;Add custom ingredient&rdquo; above to
+                    include it!
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* Row 4: Action Bar */}
+            <div className="mt-7 flex flex-col gap-4 border-t border-black/5 pt-5 sm:flex-row sm:items-center sm:justify-between">
+              <div className="flex flex-wrap items-center gap-3">
+                <span className="text-xs font-semibold text-[#5B685E]">Number of dishes:</span>
+                <div className="inline-flex rounded-full border border-[#D4DFD1] bg-[#F4F7F3] p-0.5">
+                  {([2, 3] as const).map((n) => (
+                    <button
+                      key={n}
+                      type="button"
+                      onClick={() => setDishCount(n)}
+                      className={`rounded-full px-3.5 py-1 text-xs font-semibold transition-colors ${
+                        dishCount === n
+                          ? isNonVegTheme
+                            ? 'bg-[#9C352D] text-white'
+                            : 'bg-[#2F5238] text-white'
+                          : 'text-[#4D5A50] hover:text-[#1E2620]'
+                      }`}
+                    >
+                      {n} Dishes
+                    </button>
+                  ))}
+                </div>
+                {historyNames.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleClearHistory}
+                    className="text-xs font-medium text-[#67736A] underline-offset-2 hover:text-[#1E2620] hover:underline"
+                  >
+                    Avoiding {historyNames.length} seen · Reset
+                  </button>
+                )}
+              </div>
+
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                disabled={isLoading || selectedIngredients.length === 0}
+                onClick={() => fetchSuggestions(dishes.length > 0)}
+                className={`inline-flex items-center justify-center gap-2 rounded-full px-7 py-3.5 text-sm font-semibold text-white shadow-md transition-all disabled:cursor-not-allowed disabled:opacity-55 ${
+                  isNonVegTheme
+                    ? 'bg-[#9C352D] hover:bg-[#822B24] shadow-[#9C352D]/25'
+                    : 'bg-[#2F5238] hover:bg-[#23402B] shadow-[#2F5238]/25'
+                }`}
+              >
+                {isLoading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Creating Fresh Dishes...</span>
+                  </>
+                ) : (
+                  <span>
+                    {dishes.length > 0 ? 'Suggest Different Dishes' : 'Suggest Dishes & Recipes'}
+                  </span>
+                )}
+              </motion.button>
+            </div>
+
+            {/* Inline Error Alert */}
+            <AnimatePresence>
+              {errorMsg && (
+                <motion.div
+                  initial={{ opacity: 0, y: -6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  role="alert"
+                  className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#E5B8B2] bg-[#FDF1EF] px-4 py-3 text-sm text-[#7D2B25]"
+                >
+                  <span>{errorMsg}</span>
+                  <button
+                    type="button"
+                    onClick={() => fetchSuggestions(false)}
+                    className="rounded-full bg-[#9C352D] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#822B24]"
+                  >
+                    Try Again
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+          </div>
+        </motion.section>
+
+        {/* Results Section */}
+        <div ref={resultsRef} className="mt-10 scroll-mt-24">
+          <AnimatePresence mode="wait">
+            {isLoading && (
+              <motion.div
+                key="loading-grid"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                className="space-y-6"
+              >
+                <div className="flex items-center justify-center gap-3 text-sm font-medium text-[#2F5238]">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <motion.span
+                    key={loadingMsgIdx}
+                    initial={{ opacity: 0, y: 4 }}
+                    animate={{ opacity: 1, y: 0 }}
+                  >
+                    {LOADING_MESSAGES[loadingMsgIdx]}
+                  </motion.span>
+                </div>
+
+                <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
+                  {Array.from({ length: dishCount }).map((_, idx) => (
+                    <div
+                      key={idx}
+                      className="overflow-hidden rounded-2xl border border-[#D4DFD1] bg-white shadow-sm"
+                    >
+                      <div className="aspect-[4/3] w-full animate-pulse bg-[#E8EFE6]" />
+                      <div className="space-y-3 p-5">
+                        <div className="h-4 w-1/3 animate-pulse rounded bg-[#EBF1EA]" />
+                        <div className="h-6 w-4/5 animate-pulse rounded bg-[#E4ECE2]" />
+                        <div className="h-10 w-full animate-pulse rounded bg-[#EDF2EC]" />
+                        <div className="space-y-2 pt-2">
+                          <div className="h-3 w-full animate-pulse rounded bg-[#EFF4EE]" />
+                          <div className="h-3 w-5/6 animate-pulse rounded bg-[#EFF4EE]" />
+                        </div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </motion.div>
+            )}
+
+            {!isLoading && dishes.length > 0 && (
+              <motion.div
+                key={`results-${historyNames.length}`}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.35 }}
+              >
+                <div
+                  className={`mb-7 flex flex-col gap-4 rounded-2xl border bg-white/92 px-5 py-5 shadow-[0_8px_24px_-14px_rgba(24,36,26,0.14)] sm:flex-row sm:items-center sm:justify-between sm:px-7 ${
+                    isNonVegTheme ? 'border-[#E3C6BF]' : 'border-[#CBE0C8]'
+                  }`}
+                >
+                  <div className="max-w-2xl">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h2
+                        className={`font-serif text-2xl font-bold tracking-tight sm:text-[1.85rem] ${
+                          isNonVegTheme ? 'text-[#3A1B18]' : 'text-[#18291D]'
+                        }`}
+                      >
+                        Freshly Created For You
+                      </h2>
+                      <span
+                        className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          isNonVegTheme
+                            ? 'bg-[#F8ECE9] text-[#8B322C]'
+                            : 'bg-[#E9F2E7] text-[#2B5235]'
+                        }`}
+                      >
+                        {dishes.length} {dishes.length === 1 ? 'dish' : 'dishes'}
+                      </span>
+                    </div>
+                    {styleNote && (
+                      <p className="mt-1.5 text-sm leading-relaxed text-[#526056]">{styleNote}</p>
+                    )}
+                  </div>
+
+                  <motion.button
+                    whileHover={{ y: -1 }}
+                    whileTap={{ scale: 0.97 }}
+                    type="button"
+                    onClick={() => fetchSuggestions(true)}
+                    className={`inline-flex shrink-0 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 py-2.5 text-xs font-semibold text-white shadow-sm transition-colors sm:text-sm ${
+                      isNonVegTheme
+                        ? 'bg-[#9C352D] hover:bg-[#822B24]'
+                        : 'bg-[#2F5238] hover:bg-[#23402B]'
+                    }`}
+                  >
+                    <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>Give Me Different Dishes</span>
+                  </motion.button>
+                </div>
+
+                <div
+                  className={`grid grid-cols-1 gap-6 ${
+                    dishes.length === 2 ? 'lg:grid-cols-2' : 'lg:grid-cols-3'
+                  }`}
+                >
+                  {dishes.map((dish, idx) => (
+                    <SuggestedDishCard
+                      key={`${dish.name}-${idx}`}
+                      dish={dish}
+                      imageSrc={dishImages[idx] || HERO_VEG_IMAGE}
+                      index={idx}
+                      onOpenRecipe={() => setOpenRecipeIdx(idx)}
+                    />
+                  ))}
+                </div>
+              </motion.div>
+            )}
+          </AnimatePresence>
+        </div>
+      </div>
+
+      {/* Full Recipe & Nutrition Reader Modal */}
+      <AnimatePresence>
+        {activeModalDish && (
+          <RecipeReaderModal
+            dish={activeModalDish}
+            imageSrc={activeModalImage}
+            onClose={() => setOpenRecipeIdx(null)}
+          />
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+interface SuggestedDishCardProps {
+  dish: SuggestedDish;
+  imageSrc: string;
+  index: number;
+  onOpenRecipe: () => void;
+}
+
+function SuggestedDishCard({ dish, imageSrc, index, onOpenRecipe }: SuggestedDishCardProps) {
+  const isVeg = dish.diet === 'veg';
+  const nut = dish.nutrition;
+
+  const macroBars = [
+    { label: 'Protein', value: nut.proteinGrams, unit: 'g', max: 45, bar: isVeg ? 'bg-[#2E6B3E]' : 'bg-[#A3362F]' },
+    { label: 'Carbs', value: nut.carbsGrams, unit: 'g', max: 80, bar: 'bg-[#4E7A5B]' },
+    { label: 'Healthy Fat', value: nut.fatGrams, unit: 'g', max: 35, bar: 'bg-[#B07A3A]' },
+    { label: 'Fiber', value: nut.fiberGrams, unit: 'g', max: 16, bar: 'bg-[#3B6D70]' },
+  ];
+
+  return (
+    <motion.article
+      initial={{ opacity: 0, y: 24, scale: 0.97 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{
+        duration: 0.48,
+        delay: index * 0.1,
+        ease: [0.22, 1, 0.36, 1],
+      }}
+      whileHover={{ y: -5 }}
+      className={`group flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-300 ${
+        isVeg
+          ? 'border-[#C9DBC6] bg-gradient-to-b from-white to-[#F4F9F2] shadow-[0_8px_26px_-14px_rgba(32,58,38,0.2)] hover:border-[#6E9E75]'
+          : 'border-[#E2C2BB] bg-gradient-to-b from-white to-[#FDF3F0] shadow-[0_8px_26px_-14px_rgba(130,42,36,0.2)] hover:border-[#C2786F]'
+      }`}
+    >
+      {/* Appetizing Food Image */}
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFE9]">
+        <motion.img
+          src={imageSrc}
+          alt={dish.name}
+          referrerPolicy="no-referrer"
+          initial={{ scale: 1.07 }}
+          animate={{ scale: 1 }}
+          transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+        />
+        <div className="absolute left-3.5 top-3.5">
+          <DietBadge diet={dish.diet} size="sm" />
+        </div>
+        <span
+          className={`absolute right-3.5 top-3.5 rounded-full px-2.5 py-1 text-[11px] font-semibold backdrop-blur-sm ${
+            isVeg ? 'bg-[#203626]/85 text-[#EBF3EA]' : 'bg-[#4E1E1A]/85 text-[#FBECE8]'
+          }`}
+        >
+          {dish.type}
+        </span>
+      </div>
+
+      <div className="flex flex-1 flex-col p-5">
+        <div className="flex flex-wrap items-center gap-2 text-xs font-medium text-[#5E6A61]">
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Clock className="h-3.5 w-3.5" aria-hidden="true" />
+            {dish.totalTime}
+          </span>
+          <span aria-hidden="true">•</span>
+          <span className="inline-flex items-center gap-1 tabular-nums">
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            {nut.calories} kcal
+          </span>
+          <span aria-hidden="true">•</span>
+          <span>{dish.cuisineStyle}</span>
+        </div>
+
+        <h3
+          className={`mt-2 text-xl font-bold leading-snug tracking-tight ${
+            isVeg ? 'text-[#1B2A1F]' : 'text-[#361B18]'
+          }`}
+        >
+          {dish.name}
+        </h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-[#556159]">{dish.tagline}</p>
+
+        {/* Animated Nutrition Macro Bars */}
+        <div
+          className={`mt-4 rounded-xl border p-3.5 ${
+            isVeg ? 'border-[#DCE8DA] bg-[#F5F9F4]' : 'border-[#EED8D3] bg-[#FCF4F2]'
+          }`}
+        >
+          <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#5A675D]">
+            Nutrition Per Serving ({dish.servings})
+          </p>
+          <div className="space-y-2">
+            {macroBars.map((m, i) => {
+              const pct = Math.min(100, Math.max(6, (m.value / m.max) * 100));
+              return (
+                <div key={m.label}>
+                  <div className="mb-0.5 flex items-center justify-between text-[11.5px] font-semibold">
+                    <span className="text-[#3A473E]">{m.label}</span>
+                    <span className="tabular-nums text-[#1E2620]">
+                      {m.value}
+                      {m.unit}
+                    </span>
+                  </div>
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-black/8">
+                    <motion.div
+                      initial={{ width: 0 }}
+                      animate={{ width: `${pct}%` }}
+                      transition={{
+                        duration: 0.75,
+                        delay: 0.15 + index * 0.1 + i * 0.06,
+                        ease: [0.22, 1, 0.36, 1],
+                      }}
+                      className={`h-full rounded-full ${m.bar}`}
+                    />
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+
+          {nut.keyMicronutrients.length > 0 && (
+            <div className="mt-3 flex flex-wrap gap-1.5">
+              {nut.keyMicronutrients.slice(0, 4).map((micro) => (
+                <span
+                  key={micro}
+                  className="rounded-md bg-white px-2 py-0.5 text-[11px] font-medium text-[#3E4C42] shadow-[0_1px_2px_rgba(0,0,0,0.04)]"
+                >
+                  {micro}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Body Health Benefits */}
+        {dish.healthBenefits.length > 0 && (
+          <div className="mt-4">
+            <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5A675D]">
+              <HeartPulse className="h-3.5 w-3.5 text-[#2F5238]" aria-hidden="true" />
+              <span>What Nutrition It Provides</span>
+            </p>
+            <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[#46534A]">
+              {dish.healthBenefits.slice(0, 2).map((benefit, i) => (
+                <li key={i} className="flex items-start gap-2">
+                  <span
+                    aria-hidden="true"
+                    className={`mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full ${
+                      isVeg ? 'bg-[#2E6B3E]' : 'bg-[#A3362F]'
+                    }`}
+                  />
+                  <span>{benefit}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
+
+        {/* Action Button Opening Full Recipe Modal */}
+        <div className="mt-auto pt-5">
+          <button
+            type="button"
+            onClick={onOpenRecipe}
+            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-semibold text-white transition-colors ${
+              isVeg
+                ? 'bg-[#2F5238] hover:bg-[#23402B]'
+                : 'bg-[#9C352D] hover:bg-[#822B24]'
+            }`}
+          >
+            <ChefHat className="h-4 w-4" aria-hidden="true" />
+            <span>View Full Recipe &amp; Steps</span>
+          </button>
+        </div>
+      </div>
+    </motion.article>
+  );
+}
+
+interface RecipeReaderModalProps {
+  dish: SuggestedDish;
+  imageSrc: string;
+  onClose: () => void;
+}
+
+function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) {
+  const isVeg = dish.diet === 'veg';
+  const [checkedItems, setCheckedItems] = useState<number[]>([]);
+  const [copied, setCopied] = useState(false);
+
+  useEffect(() => {
+    setCheckedItems([]);
+    setCopied(false);
+  }, [dish.name]);
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') onClose();
+    };
+    window.addEventListener('keydown', onKey);
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [onClose]);
+
+  const toggleCheck = (idx: number) => {
+    setCheckedItems((prev) =>
+      prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+    );
+  };
+
+  const handleCopyRecipe = async () => {
+    const lines = [
+      `${dish.name} (${dish.diet === 'veg' ? 'Vegetarian' : 'Non-Vegetarian'} · ${dish.type})`,
+      dish.tagline,
+      `Prep: ${dish.prepTime} | Cook: ${dish.cookTime} | Total: ${dish.totalTime} | Servings: ${dish.servings}`,
+      '',
+      'Ingredients:',
+      ...dish.fullIngredients.map(
+        (ing) => `- ${ing.amount} ${ing.item}${ing.note ? ` (${ing.note})` : ''}`
+      ),
+      '',
+      'Steps:',
+      ...dish.steps.map((step, i) => `${i + 1}. ${step}`),
+      '',
+      `Nutrition per serving: ${dish.nutrition.calories} kcal, Protein ${dish.nutrition.proteinGrams}g, Carbs ${dish.nutrition.carbsGrams}g, Fat ${dish.nutrition.fatGrams}g, Fiber ${dish.nutrition.fiberGrams}g`,
+    ];
+    try {
+      await navigator.clipboard.writeText(lines.join('\n'));
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      // ignore clipboard errors in restricted browsers
+    }
+  };
+
+  const ingredientRows =
+    dish.fullIngredients.length > 0
+      ? dish.fullIngredients
+      : [...dish.matchedIngredients, ...dish.extraIngredients].map((item) => ({
+          item,
+          amount: 'as needed',
+          note: '',
+        }));
+
+  return (
+    <motion.div
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.2 }}
+      onClick={onClose}
+      className="fixed inset-0 z-50 flex items-start justify-center overflow-y-auto bg-[#0D1610]/70 p-4 backdrop-blur-sm sm:p-6"
+    >
+      <motion.div
+        role="dialog"
+        aria-modal="true"
+        aria-label={dish.name}
+        initial={{ opacity: 0, y: 24, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 16, scale: 0.97 }}
+        transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+        className={`relative my-6 w-full max-w-3xl overflow-hidden rounded-3xl border bg-white shadow-2xl ${
+          isVeg ? 'border-[#C6DAC3]' : 'border-[#E2C2BB]'
+        }`}
+      >
+        {/* Top Hero Image */}
+        <div className="relative h-60 w-full overflow-hidden bg-[#1D2820] sm:h-72">
+          <img
+            src={imageSrc}
+            alt={dish.name}
+            referrerPolicy="no-referrer"
+            className="h-full w-full object-cover"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"
+          />
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close recipe"
+            className="absolute right-4 top-4 inline-flex h-9 w-9 items-center justify-center rounded-full bg-white/95 text-[#1B241E] shadow-md transition-transform hover:scale-105"
+          >
+            <X className="h-4 w-4" />
+          </button>
+
+          <div className="absolute left-4 top-4 flex items-center gap-2">
+            <DietBadge diet={dish.diet} size="sm" />
+            <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
+              {dish.type}
+            </span>
+          </div>
+
+          <div className="absolute bottom-5 left-5 right-5">
+            <h2 className="font-serif text-2xl font-bold leading-tight text-white sm:text-3xl">
+              {dish.name}
+            </h2>
+            <p className="mt-1 text-sm text-white/90">{dish.tagline}</p>
+          </div>
+        </div>
+
+        <div className="p-5 sm:p-7">
+          {/* Timing & Copy Action */}
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold">
+              {[
+                { label: 'Prep', val: dish.prepTime },
+                { label: 'Cook', val: dish.cookTime },
+                { label: 'Total', val: dish.totalTime },
+                { label: 'Servings', val: dish.servings },
+                { label: 'Level', val: dish.difficulty },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className={`rounded-xl px-3 py-1.5 ${
+                    isVeg ? 'bg-[#EFF5EE] text-[#26462F]' : 'bg-[#F9ECE9] text-[#7D2B25]'
+                  }`}
+                >
+                  <span className="opacity-70">{stat.label}: </span>
+                  <span>{stat.val}</span>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={handleCopyRecipe}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4DFD1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B3930] hover:bg-[#F3F7F2]"
+            >
+              {copied ? (
+                <>
+                  <Check className="h-3.5 w-3.5 text-[#2E6B3E]" aria-hidden="true" />
+                  <span>Copied!</span>
+                </>
+              ) : (
+                <>
+                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Copy Recipe</span>
+                </>
+              )}
+            </button>
+          </div>
+
+          {/* Two-column Ingredients + Steps */}
+          <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12">
+            {/* Measured Ingredients */}
+            <div
+              className={`rounded-2xl border p-4 md:col-span-5 ${
+                isVeg ? 'border-[#D5E3D2] bg-[#F5F9F4]' : 'border-[#EBD6D0] bg-[#FDF5F3]'
+              }`}
+            >
+              <h3
+                className={`text-sm font-bold uppercase tracking-wider ${
+                  isVeg ? 'text-[#26462F]' : 'text-[#7D2B25]'
+                }`}
+              >
+                Ingredients
+              </h3>
+              <p className="mt-0.5 text-[11px] text-[#606D64]">
+                Tap items to check them off while cooking.
+              </p>
+
+              <ul className="mt-3 space-y-2">
+                {ingredientRows.map((ing, idx) => {
+                  const checked = checkedItems.includes(idx);
+                  return (
+                    <li key={`${ing.item}-${idx}`}>
+                      <button
+                        type="button"
+                        onClick={() => toggleCheck(idx)}
+                        className={`flex w-full items-start gap-2.5 rounded-lg p-1.5 text-left text-sm transition-colors hover:bg-white/70 ${
+                          checked ? 'opacity-55' : ''
+                        }`}
+                      >
+                        <span
+                          className={`mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded border ${
+                            checked
+                              ? isVeg
+                                ? 'border-[#2F5238] bg-[#2F5238] text-white'
+                                : 'border-[#9C352D] bg-[#9C352D] text-white'
+                              : 'border-[#B6C4B8] bg-white'
+                          }`}
+                        >
+                          {checked && <Check className="h-3 w-3" />}
+                        </span>
+                        <span className={checked ? 'line-through' : ''}>
+                          <strong className="font-semibold text-[#1E2620]">{ing.amount}</strong>{' '}
+                          <span className="text-[#39453D]">{ing.item}</span>
+                          {ing.note && (
+                            <span className="text-xs text-[#6B766E]"> · {ing.note}</span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+
+            {/* Step-by-Step Instructions */}
+            <div className="md:col-span-7">
+              <h3
+                className={`text-sm font-bold uppercase tracking-wider ${
+                  isVeg ? 'text-[#26462F]' : 'text-[#7D2B25]'
+                }`}
+              >
+                Step-by-Step Method
+              </h3>
+
+              <ol className="mt-3 space-y-3.5">
+                {dish.steps.map((step, idx) => (
+                  <li key={idx} className="flex gap-3">
+                    <span
+                      className={`mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-xs font-bold text-white ${
+                        isVeg ? 'bg-[#2F5238]' : 'bg-[#9C352D]'
+                      }`}
+                    >
+                      {idx + 1}
+                    </span>
+                    <p className="text-sm leading-relaxed text-[#334037]">{step}</p>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+
+          {/* Complete Nutrition Summary & Body Health */}
+          <div className="mt-6 rounded-2xl border border-[#DCE4DA] bg-[#FAFBF9] p-4">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
+              Complete Nutrition Snapshot (Per Serving)
+            </h3>
+            <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
+              {[
+                { label: 'Calories', val: `${dish.nutrition.calories}`, unit: 'kcal' },
+                { label: 'Protein', val: `${dish.nutrition.proteinGrams}`, unit: 'g' },
+                { label: 'Carbs', val: `${dish.nutrition.carbsGrams}`, unit: 'g' },
+                { label: 'Fat', val: `${dish.nutrition.fatGrams}`, unit: 'g' },
+                { label: 'Fiber', val: `${dish.nutrition.fiberGrams}`, unit: 'g' },
+                { label: 'Sugar', val: `${dish.nutrition.sugarGrams}`, unit: 'g' },
+              ].map((tile) => (
+                <div
+                  key={tile.label}
+                  className="rounded-xl border border-[#E4EAE2] bg-white px-2.5 py-2 text-center"
+                >
+                  <p className="text-[10.5px] font-medium text-[#6B766E]">{tile.label}</p>
+                  <p className="mt-0.5 text-sm font-bold tabular-nums text-[#1E2620]">
+                    {tile.val}
+                    <span className="ml-0.5 text-[10px] font-medium text-[#6B766E]">
+                      {tile.unit}
+                    </span>
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {dish.healthBenefits.length > 0 && (
+              <ul className="mt-3 space-y-1.5 text-xs leading-relaxed text-[#46534A]">
+                {dish.healthBenefits.map((benefit, i) => (
+                  <li key={i} className="flex items-start gap-2">
+                    <HeartPulse
+                      className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${
+                        isVeg ? 'text-[#2E6B3E]' : 'text-[#A3362F]'
+                      }`}
+                      aria-hidden="true"
+                    />
+                    <span>{benefit}</span>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          {/* Serving & Smart Swap Tips */}
+          <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            {dish.servingSuggestion && (
+              <div className="rounded-xl border border-[#DCE6DA] bg-[#F4F8F3] p-3.5">
+                <p className="text-[11px] font-bold uppercase tracking-wider text-[#2F5238]">
+                  Serving Tip
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#3D4B41]">
+                  {dish.servingSuggestion}
+                </p>
+              </div>
+            )}
+            {dish.smartSwapTip && (
+              <div className="rounded-xl border border-[#E6DFC8] bg-[#FCF9F0] p-3.5">
+                <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#6E5623]">
+                  <Repeat2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Smart Ingredient Swap</span>
+                </p>
+                <p className="mt-1 text-xs leading-relaxed text-[#4E4226]">{dish.smartSwapTip}</p>
+              </div>
+            )}
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
+}

@@ -1,8 +1,17 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
+import {
+  motion,
+  AnimatePresence,
+  useMotionValue,
+  useSpring,
+  useScroll,
+  useTransform,
+  useReducedMotion,
+} from 'framer-motion';
 import {
   ArrowRight,
+  ChefHat,
   Clock,
   Flame,
   Repeat2,
@@ -17,7 +26,7 @@ import { resolveAssetUrl } from '../utils/assetUrl';
 
 const ALL_RECIPES = recipesData as Recipe[];
 
-const VEG_HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_recipes_veg_editorial_1798535849425.jpg');
+const VEG_HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_recipes_kitchen_dark_1798551566112.jpg');
 const NONVEG_HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_recipes_nonveg_editorial_1798535850897.jpg');
 
 const VEG_CATEGORIES: RecipeCategory[] = [
@@ -34,6 +43,33 @@ export default function Recipes() {
   const [dietFilter, setDietFilter] = useState<RecipeDiet | null>(null);
   const [selectedCategory, setSelectedCategory] = useState<RecipeCategory | 'All'>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const prefersReducedMotion = useReducedMotion();
+  const heroRef = useRef<HTMLElement | null>(null);
+
+  const mouseX = useMotionValue(0);
+  const mouseY = useMotionValue(0);
+  const smoothMouseX = useSpring(mouseX, { stiffness: 70, damping: 22, mass: 0.6 });
+  const smoothMouseY = useSpring(mouseY, { stiffness: 70, damping: 22, mass: 0.6 });
+
+  const { scrollYProgress } = useScroll({
+    target: heroRef,
+    offset: ['start start', 'end start'],
+  });
+  const heroParallaxY = useTransform(scrollYProgress, [0, 1], [0, 48]);
+
+  const handleHeroMouseMove = (event: React.MouseEvent<HTMLElement>) => {
+    if (prefersReducedMotion || !heroRef.current) return;
+    const rect = heroRef.current.getBoundingClientRect();
+    const nx = (event.clientX - rect.left) / rect.width - 0.5;
+    const ny = (event.clientY - rect.top) / rect.height - 0.5;
+    mouseX.set(nx * -26);
+    mouseY.set(ny * -14);
+  };
+
+  const handleHeroMouseLeave = () => {
+    mouseX.set(0);
+    mouseY.set(0);
+  };
 
   const isNonVegMode = dietFilter === 'non-veg';
   const isVegMode = dietFilter === 'veg';
@@ -88,17 +124,23 @@ export default function Recipes() {
     return dietScopedRecipes.filter((r) => r.category === cat).length;
   };
 
-  const heroTitle = isNonVegMode
-    ? 'Non-Vegetarian Kitchen'
+  const heroLineOne = isNonVegMode
+    ? 'Lean Non-Veg'
     : isVegMode
-      ? 'Vegetarian Kitchen'
-      : 'Healthy Home Recipes';
+      ? 'Fresh Vegetarian'
+      : 'Cook Fresh.';
+
+  const heroLineTwo = isNonVegMode
+    ? 'Kitchen.'
+    : isVegMode
+      ? 'Kitchen.'
+      : 'Eat Better.';
 
   const heroSubtitle = isNonVegMode
-    ? 'Grilled chicken tikka, zesty egg chaat, clear chicken soup, and steamed coastal fish—made clean with everyday spices and minimal oil.'
+    ? 'Grilled chicken tikka, egg chaat, chicken soup, and steamed coastal fish.'
     : isVegMode
-      ? 'Fresh juices, crisp homemade snacks, calming Satvik bowls, real-fruit ice cream, and dark chocolate bites—with smart ingredient swaps.'
-      : 'Sixteen honest kitchen recipes—12 fresh vegetarian and 4 lean non-vegetarian plates. Pick Veg or Non-Veg to focus, or browse everything together.';
+      ? 'Juices, snacks, Satvik bowls, fruit ice creams, and smart ingredient swaps.'
+      : '16 homemade Veg & Non-Veg recipes with smart ingredient substitutes.';
 
   return (
     <motion.div
@@ -112,144 +154,202 @@ export default function Recipes() {
           : 'bg-gradient-to-b from-[#E1ECE0] via-[#E8F1E6] to-[#DDE9DB]'
       }`}
     >
-      {/* Full-bleed Sunlit Editorial Food Photography Hero */}
-      <section className="relative h-[470px] w-full overflow-hidden bg-[#221D1A] sm:h-[500px] lg:h-[540px]">
-        <AnimatePresence mode="wait">
+      {/* Signature EatWise Editorial Hero matching Home look */}
+      <section
+        ref={heroRef}
+        onMouseMove={handleHeroMouseMove}
+        onMouseLeave={handleHeroMouseLeave}
+        className={`relative overflow-hidden transition-colors duration-500 ${
+          isNonVegMode ? 'bg-[#210D0B]' : 'bg-[#0F2117]'
+        }`}
+      >
+        {/* Scroll + Interactive Mouse Parallax Layers */}
+        <motion.div
+          style={prefersReducedMotion ? undefined : { y: heroParallaxY }}
+          className="absolute -inset-6 will-change-transform"
+        >
           <motion.div
-            key={isNonVegMode ? 'hero-nonveg-ed' : 'hero-veg-ed'}
-            initial={{ opacity: 0, scale: 1.04 }}
-            animate={{ opacity: 1, scale: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
-            className="absolute inset-0"
+            style={prefersReducedMotion ? undefined : { x: smoothMouseX, y: smoothMouseY }}
+            className="relative h-full w-full will-change-transform"
           >
-            <motion.img
-              src={isNonVegMode ? NONVEG_HERO_IMAGE : VEG_HERO_IMAGE}
-              alt={
-                isNonVegMode
-                  ? 'Warm wooden dining table with grilled chicken tikka, chicken vegetable soup, and steamed fish'
-                  : 'Sunlit stone kitchen table with beetroot juice, mango bowl, almonds, dates, citrus, and fresh herbs'
-              }
-              referrerPolicy="no-referrer"
-              animate={{ scale: [1, 1.045, 1] }}
-              transition={{ duration: 24, repeat: Infinity, ease: 'easeInOut' }}
-              className="h-full w-full object-cover object-center"
-            />
-          </motion.div>
-        </AnimatePresence>
-
-        {/* Natural bottom-left photographic scrim (keeps sunlit food crystal clear!) */}
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-colors duration-500 ${
-            isNonVegMode
-              ? 'bg-gradient-to-t from-[#241310]/88 via-[#241310]/38 to-transparent'
-              : 'bg-gradient-to-t from-[#162118]/86 via-[#162118]/36 to-transparent'
-          }`}
-        />
-        <div
-          aria-hidden="true"
-          className={`pointer-events-none absolute inset-0 transition-colors duration-500 ${
-            isNonVegMode
-              ? 'bg-gradient-to-r from-[#241310]/70 via-[#241310]/22 to-transparent'
-              : 'bg-gradient-to-r from-[#162118]/68 via-[#162118]/20 to-transparent'
-          }`}
-        />
-
-        {/* Grounded Typography & Toggle Controls */}
-        <div className="relative mx-auto flex h-full max-w-7xl flex-col justify-end px-5 pb-11 sm:px-6 lg:px-10 lg:pb-14">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={dietFilter ?? 'all'}
-              initial={{ opacity: 0, y: 14 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -8 }}
-              transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-              className="max-w-2xl"
-            >
-              <p
-                className={`text-xs font-semibold uppercase tracking-[0.16em] ${
-                  isNonVegMode ? 'text-[#F1CFC8]' : 'text-[#CDE2CE]'
-                }`}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={isNonVegMode ? 'hero-nonveg-ed' : 'hero-veg-ed'}
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                exit={{ opacity: 0 }}
+                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                className="absolute inset-0"
               >
-                EatWise Kitchen • {filteredRecipes.length} Recipes
-              </p>
-              <h1 className="mt-2.5 font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:text-[58px] lg:leading-[1.05]">
-                {heroTitle}
-              </h1>
-              <p className="mt-3 max-w-xl text-[15px] leading-relaxed text-white/90 sm:text-base">
-                {heroSubtitle}
-              </p>
-            </motion.div>
-          </AnimatePresence>
-
-          {/* Clean Solid Veg / Non-Veg Toggle Controls */}
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <motion.button
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleToggleDiet('veg')}
-              aria-pressed={isVegMode}
-              className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                isVegMode
-                  ? 'border-[#2F5238] bg-[#2F5238] text-white shadow-sm'
-                  : 'border-white/80 bg-white/95 text-[#1B2B1F] hover:bg-white'
-              }`}
-            >
-              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.75px] border-[#2E6B3E] bg-white">
-                <span className="h-2 w-2 rounded-full bg-[#2E6B3E]" />
-              </span>
-              <span>Vegetarian</span>
-              <span
-                className={`text-xs tabular-nums ${
-                  isVegMode ? 'text-white/80' : 'text-[#55665A]'
-                }`}
-              >
-                {vegCount}
-              </span>
-            </motion.button>
-
-            <motion.button
-              type="button"
-              whileHover={{ y: -1 }}
-              whileTap={{ scale: 0.98 }}
-              onClick={() => handleToggleDiet('non-veg')}
-              aria-pressed={isNonVegMode}
-              className={`inline-flex items-center gap-2.5 rounded-full border px-5 py-2.5 text-sm font-semibold transition-all duration-200 ${
-                isNonVegMode
-                  ? 'border-[#8B322C] bg-[#8B322C] text-white shadow-sm'
-                  : 'border-white/80 bg-white/95 text-[#2E1916] hover:bg-white'
-              }`}
-            >
-              <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.75px] border-[#A3362F] bg-white">
-                <span className="h-2 w-2 rounded-full bg-[#A3362F]" />
-              </span>
-              <span>Non-Vegetarian</span>
-              <span
-                className={`text-xs tabular-nums ${
-                  isNonVegMode ? 'text-white/80' : 'text-[#6D524E]'
-                }`}
-              >
-                {nonVegCount}
-              </span>
-            </motion.button>
-
-            <AnimatePresence>
-              {dietFilter !== null && (
-                <motion.button
-                  initial={{ opacity: 0, x: -6 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  exit={{ opacity: 0, x: -6 }}
-                  type="button"
-                  onClick={handleShowAll}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-white/40 bg-black/30 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-black/45"
-                >
-                  <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Show All {ALL_RECIPES.length}</span>
-                </motion.button>
-              )}
+                {/* One-shot smooth zoom-in with a subtle settle motion (no continuous loop) */}
+                <motion.img
+                  src={isNonVegMode ? NONVEG_HERO_IMAGE : VEG_HERO_IMAGE}
+                  alt={
+                    isNonVegMode
+                      ? 'Grilled chicken tikka skewers, chicken vegetable soup, and steamed fish on dark wood'
+                      : 'Golden moong dal khichdi, beetroot pomegranate juice, fresh mango, dates, and dark chocolate almonds on dark green slate'
+                  }
+                  referrerPolicy="no-referrer"
+                  initial={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          scale: 1.12,
+                          x: isNonVegMode ? '1.6%' : '-1.6%',
+                          y: '1%',
+                        }
+                  }
+                  animate={
+                    prefersReducedMotion
+                      ? undefined
+                      : {
+                          scale: [1.12, 1.05, 1.03],
+                          x: isNonVegMode ? ['1.6%', '-0.5%', '0%'] : ['-1.6%', '0.5%', '0%'],
+                          y: ['1%', '-0.4%', '0%'],
+                        }
+                  }
+                  transition={{
+                    duration: 2.2,
+                    times: [0, 0.65, 1],
+                    ease: [0.22, 1, 0.36, 1],
+                  }}
+                  className="h-full w-full object-cover object-right will-change-transform"
+                />
+              </motion.div>
             </AnimatePresence>
+          </motion.div>
+        </motion.div>
+
+        {/* Measured horizontal scrim matching Home Hero */}
+        <div
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-0 transition-all duration-500 ${
+            isNonVegMode
+              ? 'bg-gradient-to-r from-[#210C0A]/94 via-[#210C0A]/64 to-[#210C0A]/12 lg:via-[#210C0A]/46 lg:to-transparent'
+              : 'bg-gradient-to-r from-[#0C1D14]/94 via-[#0C1D14]/60 to-[#0C1D14]/10 lg:via-[#0C1D14]/42 lg:to-transparent'
+          }`}
+        />
+
+        <div className="relative mx-auto flex min-h-[380px] max-w-7xl items-center px-5 py-16 sm:px-6 lg:min-h-[430px] lg:px-10 lg:py-20">
+          <div className="w-full max-w-xl">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={dietFilter ?? 'all'}
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -8 }}
+                transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
+              >
+                <h1
+                  className="font-serif font-bold tracking-[-0.025em] text-white"
+                  style={{
+                    fontSize: 'clamp(2.5rem, 4.8vw, 4rem)',
+                    lineHeight: 1.05,
+                    textWrap: 'balance',
+                  }}
+                >
+                  {heroLineOne}{' '}
+                  <span className={isNonVegMode ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
+                    {heroLineTwo}
+                  </span>
+                </h1>
+
+                <p
+                  className={`mt-4 text-base font-medium sm:text-lg ${
+                    isNonVegMode ? 'text-[#F5E6E4]/90' : 'text-[#E6EFE8]/90'
+                  }`}
+                >
+                  {heroSubtitle}
+                </p>
+              </motion.div>
+            </AnimatePresence>
+
+            {/* Clean Veg / Non-Veg Toggle Controls */}
+            <div className="mt-7 flex flex-wrap items-center gap-3">
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => handleToggleDiet('veg')}
+                aria-pressed={isVegMode}
+                className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-150 ${
+                  isVegMode
+                    ? 'bg-[#16A34A] text-white shadow-[0_10px_24px_-12px_rgba(22,163,74,0.75)]'
+                    : 'bg-white/95 text-[#142018] hover:bg-white'
+                }`}
+              >
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.75px] border-[#2E6B3E] bg-white">
+                  <span className="h-2 w-2 rounded-full bg-[#2E6B3E]" />
+                </span>
+                <span>Vegetarian</span>
+                <span className={`text-xs tabular-nums ${isVegMode ? 'text-white/85' : 'text-[#55665A]'}`}>
+                  {vegCount}
+                </span>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileHover={{ y: -2 }}
+                whileTap={{ scale: 0.97 }}
+                onClick={() => handleToggleDiet('non-veg')}
+                aria-pressed={isNonVegMode}
+                className={`inline-flex items-center gap-2.5 whitespace-nowrap rounded-full px-6 py-3 text-sm font-semibold transition-all duration-150 ${
+                  isNonVegMode
+                    ? 'bg-[#B9382C] text-white shadow-[0_10px_24px_-12px_rgba(185,56,44,0.75)]'
+                    : 'bg-white/95 text-[#2E1916] hover:bg-white'
+                }`}
+              >
+                <span className="inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-[3px] border-[1.75px] border-[#A3362F] bg-white">
+                  <span className="h-2 w-2 rounded-full bg-[#A3362F]" />
+                </span>
+                <span>Non-Vegetarian</span>
+                <span className={`text-xs tabular-nums ${isNonVegMode ? 'text-white/85' : 'text-[#6D524E]'}`}>
+                  {nonVegCount}
+                </span>
+              </motion.button>
+
+              <motion.div whileHover={{ y: -2 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  to="/dish-suggester"
+                  className={`group inline-flex items-center gap-2.5 whitespace-nowrap rounded-full border py-1.5 pl-2 pr-4 text-sm font-bold shadow-[0_12px_26px_-12px_rgba(0,0,0,0.55)] transition-all duration-200 ${
+                    isNonVegMode
+                      ? 'border-[#FCE7BD]/60 bg-gradient-to-r from-[#F6E4BC] via-[#EED08E] to-[#E5C072] text-[#2B1813] hover:brightness-105'
+                      : 'border-[#FCE7BD]/55 bg-gradient-to-r from-[#F5E7C1] via-[#EBD293] to-[#E2C276] text-[#18291D] hover:brightness-105'
+                  }`}
+                >
+                  <span
+                    className={`inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full shadow-sm ${
+                      isNonVegMode
+                        ? 'bg-[#4B1D19] text-[#F7E6BE]'
+                        : 'bg-[#193823] text-[#F7E6BE]'
+                    }`}
+                  >
+                    <ChefHat className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <span>Dish Suggester</span>
+                  <ArrowRight
+                    className="h-4 w-4 shrink-0 transition-transform duration-200 group-hover:translate-x-0.5"
+                    aria-hidden="true"
+                  />
+                </Link>
+              </motion.div>
+
+              <AnimatePresence>
+                {dietFilter !== null && (
+                  <motion.button
+                    initial={{ opacity: 0, x: -6 }}
+                    animate={{ opacity: 1, x: 0 }}
+                    exit={{ opacity: 0, x: -6 }}
+                    type="button"
+                    onClick={handleShowAll}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-white/30 bg-white/10 px-4 py-2.5 text-xs font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/20"
+                  >
+                    <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>All ({ALL_RECIPES.length})</span>
+                  </motion.button>
+                )}
+              </AnimatePresence>
+            </div>
           </div>
         </div>
       </section>

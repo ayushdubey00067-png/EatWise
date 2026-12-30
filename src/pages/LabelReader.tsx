@@ -24,6 +24,7 @@ import {
   AlertTriangle,
   Users,
 } from 'lucide-react';
+import { resolveAssetUrl } from '../utils/assetUrl';
 
 interface ScannedIngredient {
   name: string;
@@ -284,19 +285,22 @@ export default function LabelReader() {
       exit={{ opacity: 0 }}
       transition={{ duration: 0.25 }}
     >
-      {/* Rich Dark Emerald Hero */}
+      {/* Signature Dark Botanical Label Reader Hero */}
       <section className="relative overflow-hidden bg-[#0A1C12] text-white">
-        <motion.div
-          aria-hidden="true"
-          animate={{ opacity: [0.22, 0.36, 0.22], scale: [1, 1.08, 1] }}
-          transition={{ duration: 9, repeat: Infinity, ease: 'easeInOut' }}
-          className="pointer-events-none absolute -right-24 -top-24 h-96 w-96 rounded-full bg-[#16A34A]/32 blur-3xl"
+        <motion.img
+          src={resolveAssetUrl('/src/assets/images/hero_label_reader_dark_1798638220785.jpg')}
+          alt="Brass magnifying glass beside a kraft food pouch, glass jar of whole rolled oats and almonds, basil, lemon, and wooden scoop of seeds on dark slate"
+          referrerPolicy="no-referrer"
+          initial={{ scale: 1.07, opacity: 0.72 }}
+          animate={{ scale: 1.01, opacity: 1 }}
+          transition={{ duration: 1.5, ease: [0.22, 1, 0.36, 1] }}
+          className="absolute inset-0 h-full w-full object-cover object-right"
         />
-        <motion.div
+
+        {/* Smooth horizontal scrim preserving dark contrast on text side */}
+        <div
           aria-hidden="true"
-          animate={{ opacity: [0.14, 0.24, 0.14], scale: [1, 1.1, 1] }}
-          transition={{ duration: 11, repeat: Infinity, ease: 'easeInOut', delay: 1 }}
-          className="pointer-events-none absolute -bottom-24 left-10 h-80 w-80 rounded-full bg-[#FBBF24]/20 blur-3xl"
+          className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#0A1C12]/95 via-[#0A1C12]/72 to-[#0A1C12]/18 lg:via-[#0A1C12]/50 lg:to-transparent"
         />
 
         <div className="relative mx-auto max-w-7xl px-5 py-12 sm:px-6 lg:px-10 lg:py-16">
@@ -318,7 +322,7 @@ export default function LabelReader() {
                 Read Any{' '}
                 <span className="text-[#86EFAC]">Ingredient Label</span>
               </h1>
-              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#D7E8DC] sm:text-base">
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#E4EFE7] sm:text-base">
                 Found a packaged product outside our 12? Upload a photo of its ingredients list to extract every word and get clear, plain-language explanations for each ingredient.
               </p>
             </motion.div>
@@ -334,11 +338,11 @@ export default function LabelReader() {
                   initial={{ opacity: 0, y: 14 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ duration: 0.4, delay: 0.08 + idx * 0.07 }}
-                  className="rounded-2xl border border-white/15 bg-white/[0.06] p-4 backdrop-blur-md"
+                  className="rounded-2xl border border-white/20 bg-[#0D2115]/70 p-4 backdrop-blur-md"
                 >
                   <p className="text-xs font-bold text-[#FCD34D] tabular-nums">{item.step}</p>
                   <p className="mt-1 font-display text-sm font-semibold text-white">{item.title}</p>
-                  <p className="mt-0.5 text-[11px] text-[#B8D4C0]">{item.desc}</p>
+                  <p className="mt-0.5 text-[11px] text-[#C8DEC9]">{item.desc}</p>
                 </motion.div>
               ))}
             </div>

@@ -8,11 +8,12 @@ import {
   ChefHat,
   Clock,
   Flame,
+  HeartPulse,
+  Leaf,
   Lightbulb,
   Repeat2,
   RotateCcw,
   Search,
-  Sparkles,
   Users,
   X,
 } from 'lucide-react';
@@ -31,6 +32,37 @@ function findSubstituteForIngredient(
   return substitutes.find((sub) =>
     sub.keywords.some((kw) => lower.includes(kw.toLowerCase()))
   );
+}
+
+function parseNumeric(val: string): number {
+  const cleaned = val.replace(/,/g, '');
+  const match = cleaned.match(/(\d+(?:\.\d+)?)/);
+  return match ? Number(match[1]) : 0;
+}
+
+function getNutrientBodyRole(label: string, numericVal: number, isVeg: boolean): string {
+  switch (label) {
+    case 'Protein':
+      return numericVal >= 12
+        ? 'Strong support for muscles, satiety, and steady daily energy'
+        : 'Light plant protein supporting everyday tissue repair';
+    case 'Carbs':
+      return 'Natural fuel for brain focus and physical activity';
+    case 'Fiber':
+      return numericVal >= 4
+        ? 'Aids smooth digestion, gut health, and lasting fullness'
+        : 'Gentle digestive support paired with hydration';
+    case 'Healthy Fat':
+      return isVeg
+        ? 'Helps absorb fat-soluble vitamins and keeps you satisfied'
+        : 'Provides essential fatty acids and sustained fullness';
+    case 'Sugar':
+      return numericVal <= 8
+        ? 'Naturally light in sugars for calmer blood-sugar balance'
+        : 'Whole-food natural sugars paired with nutrients—not refined syrup';
+    default:
+      return 'Balanced everyday energy portion for home-cooked meals';
+  }
 }
 
 export default function RecipeDetail() {
@@ -126,6 +158,44 @@ export default function RecipeDetail() {
     { label: 'Sugar', value: recipe.nutrition.sugar },
     { label: 'Healthy Fat', value: recipe.nutrition.fat },
     { label: 'Fiber', value: recipe.nutrition.fiber },
+  ];
+
+  const detailedMacroBars = [
+    {
+      label: 'Protein',
+      value: recipe.nutrition.protein,
+      num: parseNumeric(recipe.nutrition.protein),
+      max: 35,
+      bar: isVeg ? 'bg-[#2E6B3E]' : 'bg-[#A3362F]',
+    },
+    {
+      label: 'Carbs',
+      value: recipe.nutrition.carbs,
+      num: parseNumeric(recipe.nutrition.carbs),
+      max: 65,
+      bar: 'bg-[#3D6E70]',
+    },
+    {
+      label: 'Fiber',
+      value: recipe.nutrition.fiber,
+      num: parseNumeric(recipe.nutrition.fiber),
+      max: 12,
+      bar: 'bg-[#5A7A3A]',
+    },
+    {
+      label: 'Healthy Fat',
+      value: recipe.nutrition.fat,
+      num: parseNumeric(recipe.nutrition.fat),
+      max: 25,
+      bar: 'bg-[#B07A3A]',
+    },
+    {
+      label: 'Sugar',
+      value: recipe.nutrition.sugar,
+      num: parseNumeric(recipe.nutrition.sugar),
+      max: 30,
+      bar: 'bg-[#8F5B63]',
+    },
   ];
 
   const swappedCount = Object.keys(appliedSwaps).length;
@@ -226,43 +296,62 @@ export default function RecipeDetail() {
 
       {/* Main Content */}
       <section className="mx-auto max-w-7xl px-5 pb-20 pt-9 sm:px-6 lg:px-10">
-        {/* Nutrition Strip */}
+        {/* Nutrition Strip — Rich Warm Editorial Tint */}
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.35, delay: 0.06 }}
-          className={`rounded-2xl border bg-white p-5 sm:p-6 ${
-            isVeg ? 'border-[#D9E3D6]' : 'border-[#E8D2CD]'
+          className={`rounded-2xl border p-5 sm:p-6 ${
+            isVeg
+              ? 'border-[#B9D0BC] bg-gradient-to-r from-[#EEF5EE] via-[#F4F8F2] to-[#EAF3F0]'
+              : 'border-[#DFBCB4] bg-gradient-to-r from-[#FAF0ED] via-[#FCF4F1] to-[#F7ECE6]'
           }`}
         >
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2
               className={`text-xs font-bold uppercase tracking-[0.12em] ${
-                isVeg ? 'text-[#2F5238]' : 'text-[#8B322C]'
+                isVeg ? 'text-[#23472D]' : 'text-[#7F2A24]'
               }`}
             >
               Estimated Nutrition Per Serving
             </h2>
-            <span className="text-xs text-[#6B766E]">Illustrative home-cooked values</span>
+            <span className="text-xs font-medium text-[#5A675D]">
+              Illustrative home-cooked values
+            </span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
-            {nutritionTiles.map((tile) => (
-              <div
-                key={tile.label}
-                className={`rounded-xl border px-3.5 py-3 text-center ${
-                  isVeg
-                    ? 'border-[#E2EAE0] bg-[#F6F9F4]'
-                    : 'border-[#EEDDD8] bg-[#FBF6F4]'
-                }`}
-              >
-                <div className="text-[11px] font-semibold uppercase tracking-wide text-[#5F6C63]">
-                  {tile.label}
+            {nutritionTiles.map((tile, i) => {
+              const tileStyles = isVeg
+                ? [
+                    'border-[#C4DAC4] bg-[#E5F0E4]',
+                    'border-[#B9D4CA] bg-[#E3F0EC]',
+                    'border-[#DED5B9] bg-[#F7F1E2]',
+                    'border-[#DFC9CC] bg-[#F6ECEE]',
+                    'border-[#D9CEB8] bg-[#F5EFE3]',
+                    'border-[#C2D7C0] bg-[#E7F2E5]',
+                  ]
+                : [
+                    'border-[#E0BDB5] bg-[#F6E6E2]',
+                    'border-[#D9B8B2] bg-[#F4E2DE]',
+                    'border-[#DECBB5] bg-[#F7EDE2]',
+                    'border-[#DFC4C8] bg-[#F6E8EA]',
+                    'border-[#DDD0BC] bg-[#F5EFE5]',
+                    'border-[#C9D2C1] bg-[#EDF2E8]',
+                  ];
+              return (
+                <div
+                  key={tile.label}
+                  className={`rounded-xl border px-3.5 py-3 text-center ${tileStyles[i % tileStyles.length]}`}
+                >
+                  <div className="text-[11px] font-semibold uppercase tracking-wide text-[#505D54]">
+                    {tile.label}
+                  </div>
+                  <div className="mt-1 text-lg font-bold text-[#18241C] tabular-nums">
+                    {tile.value}
+                  </div>
                 </div>
-                <div className="mt-1 text-lg font-bold text-[#1B261E] tabular-nums">
-                  {tile.value}
-                </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         </motion.div>
 
@@ -276,8 +365,10 @@ export default function RecipeDetail() {
             className="lg:col-span-5"
           >
             <div
-              className={`rounded-2xl border bg-white p-5 sm:p-6 ${
-                isVeg ? 'border-[#D9E3D6]' : 'border-[#E8D2CD]'
+              className={`rounded-2xl border p-5 sm:p-6 ${
+                isVeg
+                  ? 'border-[#C5D8C3] bg-[#F3F8F1]'
+                  : 'border-[#E3C1BA] bg-[#FBF3F0]'
               }`}
             >
               <div className="flex items-start justify-between gap-3">
@@ -314,12 +405,12 @@ export default function RecipeDetail() {
                 )}
               </div>
 
-              {/* Smart Missing Ingredient Finder */}
+              {/* Smart Missing Ingredient Finder — Warm Honey-Cream Accent */}
               <div
                 className={`mt-4 rounded-xl border p-3.5 ${
                   isVeg
-                    ? 'border-[#DCE5DA] bg-[#F5F8F4]'
-                    : 'border-[#EEDCD7] bg-[#FAF4F2]'
+                    ? 'border-[#E3D4AE] bg-[#FCF7E9]'
+                    : 'border-[#E6CEB5] bg-[#FBF3E8]'
                 }`}
               >
                 <div className="flex items-center gap-1.5 text-xs font-bold text-[#2D3830]">
@@ -549,26 +640,27 @@ export default function RecipeDetail() {
               </ul>
             </div>
 
-            {/* Why It's Healthy */}
+            {/* Why It's Healthy — Deep Editorial Botanical / Terracotta Card */}
             <div
-              className={`mt-6 rounded-2xl border bg-white p-6 ${
-                isVeg ? 'border-[#D9E3D6]' : 'border-[#E8D2CD]'
+              className={`mt-6 rounded-2xl border p-6 shadow-[0_10px_28px_-14px_rgba(20,38,25,0.35)] ${
+                isVeg
+                  ? 'border-[#254A31] bg-gradient-to-br from-[#1C3B27] to-[#244A31] text-white'
+                  : 'border-[#5E241E] bg-gradient-to-br from-[#471C18] to-[#5D2520] text-white'
               }`}
             >
-              <div
-                className={`flex items-center gap-2 text-sm font-bold ${
-                  isVeg ? 'text-[#2F5238]' : 'text-[#8B322C]'
-                }`}
-              >
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
+              <div className="flex items-center gap-2 text-sm font-bold text-[#F5EFE0]">
+                <HeartPulse
+                  className={`h-4 w-4 ${isVeg ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}`}
+                  aria-hidden="true"
+                />
                 <span>Why EatWise Recommends This</span>
               </div>
-              <ul className="mt-3.5 space-y-2 text-sm leading-relaxed text-[#425046]">
+              <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-white/90">
                 {recipe.benefits.map((benefit) => (
                   <li key={benefit} className="flex items-start gap-2.5">
                     <span
                       className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
-                        isVeg ? 'bg-[#2F5238]' : 'bg-[#8B322C]'
+                        isVeg ? 'bg-[#86EFAC]' : 'bg-[#FCA5A5]'
                       }`}
                     />
                     <span>{benefit}</span>
@@ -578,16 +670,18 @@ export default function RecipeDetail() {
             </div>
           </motion.div>
 
-          {/* Right: Instructions + Kitchen Tip */}
+          {/* Right: Instructions + Kitchen Tip + Nutrition Breakdown Card */}
           <motion.div
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.4, delay: 0.16 }}
-            className="lg:col-span-7"
+            className="flex flex-col gap-6 lg:col-span-7"
           >
             <div
-              className={`rounded-2xl border bg-white p-6 sm:p-7 ${
-                isVeg ? 'border-[#D9E3D6]' : 'border-[#E8D2CD]'
+              className={`rounded-2xl border p-6 sm:p-7 ${
+                isVeg
+                  ? 'border-[#DFD8C8] bg-[#FCFBF6]'
+                  : 'border-[#E5CFC8] bg-[#FDF8F5]'
               }`}
             >
               <h2
@@ -601,7 +695,7 @@ export default function RecipeDetail() {
                 Simple home-kitchen steps designed for real flavor and balanced nutrition.
               </p>
 
-              <ol className="mt-6 space-y-4">
+              <ol className="mt-6 space-y-3.5">
                 {recipe.steps.map((step, idx) => (
                   <motion.li
                     key={step}
@@ -610,8 +704,8 @@ export default function RecipeDetail() {
                     transition={{ duration: 0.3, delay: 0.18 + idx * 0.05 }}
                     className={`flex gap-4 rounded-xl border p-4 ${
                       isVeg
-                        ? 'border-[#E2EAE0] bg-[#F8FAF7]'
-                        : 'border-[#EEDDD8] bg-[#FCF7F5]'
+                        ? 'border-[#E5E1D6] bg-white/90'
+                        : 'border-[#EBD9D2] bg-white/90'
                     }`}
                   >
                     <span
@@ -626,25 +720,81 @@ export default function RecipeDetail() {
                 ))}
               </ol>
 
-              {/* Kitchen Tip */}
-              <div
-                className={`mt-7 rounded-xl border p-5 ${
-                  isVeg
-                    ? 'border-[#CEDCCB] bg-[#EFF4EE]'
-                    : 'border-[#E7CCC5] bg-[#F8ECE8]'
-                }`}
-              >
-                <div
-                  className={`flex items-center gap-2 text-xs font-bold uppercase tracking-wider ${
-                    isVeg ? 'text-[#2F5238]' : 'text-[#8B322C]'
-                  }`}
-                >
-                  <Lightbulb className="h-4 w-4" aria-hidden="true" />
+              {/* Kitchen Tip — Warm Amber-Honey Card */}
+              <div className="mt-6 rounded-xl border border-[#E2CFA0] bg-[#FAF2DE] p-5">
+                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#805E1F]">
+                  <Lightbulb className="h-4 w-4 text-[#9B7326]" aria-hidden="true" />
                   <span>Kitchen Tip</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#2C362F]">{recipe.tip}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#3F3319]">{recipe.tip}</p>
               </div>
             </div>
+
+            {/* New Nutrition & Body Nourishment Card filling empty right-column space */}
+            <motion.div
+              initial={{ opacity: 0, y: 14 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.4, delay: 0.24 }}
+              className={`rounded-2xl border p-6 sm:p-7 ${
+                isVeg
+                  ? 'border-[#C1D8D1] bg-gradient-to-br from-[#ECF4F2] to-[#F4F9F7]'
+                  : 'border-[#DEC4B8] bg-gradient-to-br from-[#F8ECE6] to-[#FCF5F1]'
+              }`}
+            >
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Leaf
+                    className={`h-4 w-4 ${isVeg ? 'text-[#285E50]' : 'text-[#8B322C]'}`}
+                    aria-hidden="true"
+                  />
+                  <h3
+                    className={`text-lg font-bold tracking-tight ${
+                      isVeg ? 'text-[#183830]' : 'text-[#3D1E1B]'
+                    }`}
+                  >
+                    What Nutrition You Get
+                  </h3>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold tabular-nums ${
+                    isVeg
+                      ? 'bg-[#D7EBE4] text-[#1D4C40]'
+                      : 'bg-[#F0DBD2] text-[#7D2B25]'
+                  }`}
+                >
+                  {recipe.nutrition.calories} / serving
+                </span>
+              </div>
+
+              <div className="mt-5 space-y-3.5">
+                {detailedMacroBars.map((item, idx) => {
+                  const pct = Math.min(100, Math.max(8, (item.num / item.max) * 100));
+                  return (
+                    <div key={item.label} className="rounded-xl bg-white/75 p-3">
+                      <div className="flex items-center justify-between text-xs font-bold">
+                        <span className="text-[#213028]">{item.label}</span>
+                        <span className="tabular-nums text-[#15211B]">{item.value}</span>
+                      </div>
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-black/8">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${pct}%` }}
+                          transition={{
+                            duration: 0.75,
+                            delay: 0.25 + idx * 0.06,
+                            ease: [0.22, 1, 0.36, 1],
+                          }}
+                          className={`h-full rounded-full ${item.bar}`}
+                        />
+                      </div>
+                      <p className="mt-1.5 text-[11.5px] leading-snug text-[#536258]">
+                        {getNutrientBodyRole(item.label, item.num, isVeg)}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </motion.div>
           </motion.div>
         </div>
 
