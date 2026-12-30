@@ -15,3 +15,7 @@ services:
         value: https://ayushdubey00067-png.github.io
       - key: GEMINI_API_KEY
         sync: false
+      - key: CLOUDFLARE_ACCOUNT_ID
+        sync: false
+      - key: CLOUDFLARE_API_TOKEN
+        sync: false

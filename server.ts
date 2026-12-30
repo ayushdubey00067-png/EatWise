@@ -367,6 +367,9 @@ app.get('/api/health', (_req, res) => {
   res.json({
     status: 'ok',
     configured: Boolean(process.env.GEMINI_API_KEY),
+    imageGenerationConfigured: Boolean(
+      process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN
+    ),
   });
 });
 
@@ -967,6 +970,103 @@ app.post('/api/suggest-dishes', async (req, res) => {
     const { status, message } = getFriendlyApiError(err);
     res.status(status).json({ error: message.replace(/label read(?:er|ing)/gi, 'dish suggestion') });
   }
+});
+
+const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+
+async function generateCloudflareDishImage(prompt: string): Promise<string | null> {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (!accountId || !apiToken) return null;
+
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 22000);
+  try {
+    const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_IMAGE_MODEL}`;
+    const response = await fetch(url, {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiToken}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        prompt,
+        steps: 4,
+      }),
+      signal: controller.signal,
+    });
+
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      console.warn(`Cloudflare image generation failed (${response.status}): ${errText.slice(0, 240)}`);
+      return null;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (contentType.includes('application/json')) {
+      const data = (await response.json()) as { result?: { image?: string } };
+      const b64 = data?.result?.image?.trim();
+      if (!b64) return null;
+      const mime = b64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg';
+      return `data:${mime};base64,${b64}`;
+    }
+
+    const buf = Buffer.from(await response.arrayBuffer());
+    if (buf.length < 100) return null;
+    const mime = contentType.split(';')[0].trim() || 'image/png';
+    return `data:${mime};base64,${buf.toString('base64')}`;
+  } catch (err) {
+    console.warn('Cloudflare image generation error:', err instanceof Error ? err.message : String(err));
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+app.post('/api/generate-dish-image', async (req, res) => {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (!accountId || !apiToken) {
+    res.json({ imageDataUrl: null, configured: false });
+    return;
+  }
+
+  const body = req.body as
+    | {
+        name?: unknown;
+        diet?: unknown;
+        type?: unknown;
+        cuisineStyle?: unknown;
+        tagline?: unknown;
+        matchedIngredients?: unknown;
+      }
+    | undefined;
+
+  const name = typeof body?.name === 'string' ? body.name.replace(/\s+/g, ' ').trim().slice(0, 100) : '';
+  if (!name) {
+    res.status(400).json({ error: 'Dish name is required to generate an image.' });
+    return;
+  }
+
+  const diet = body?.diet === 'non-veg' ? 'non-vegetarian' : 'vegetarian';
+  const type = typeof body?.type === 'string' ? body.type.trim().slice(0, 24) : 'Meal';
+  const cuisineStyle =
+    typeof body?.cuisineStyle === 'string' ? body.cuisineStyle.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  const tagline =
+    typeof body?.tagline === 'string' ? body.tagline.replace(/\s+/g, ' ').trim().slice(0, 180) : '';
+  const ingredients = sanitizeStringList(body?.matchedIngredients, 8, 40).join(', ');
+
+  const prompt = [
+    `Professional editorial food photography of "${name}", a fresh homemade ${diet} ${cuisineStyle || 'healthy'} ${type.toLowerCase()}.`,
+    ingredients ? `Visibly featuring ${ingredients}.` : '',
+    tagline ? `Appearance cues: ${tagline}.` : '',
+    'Served cleanly in minimalist matte ceramic tableware on a warm natural stone or wood table, soft sunlit daylight, shallow depth of field, vibrant natural colors, appetizing restaurant-quality plating, realistic textures, no text, no watermark, no labels, no logos, no hands.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const imageDataUrl = await generateCloudflareDishImage(prompt);
+  res.json({ imageDataUrl, configured: true });
 });
 
 async function startServer() {

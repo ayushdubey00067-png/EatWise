@@ -96,10 +96,13 @@ export default function DishSuggester() {
   const [styleNote, setStyleNote] = useState('');
   const [dishes, setDishes] = useState<SuggestedDish[]>([]);
   const [dishImages, setDishImages] = useState<string[]>([]);
+  const [dishImageLoading, setDishImageLoading] = useState<boolean[]>([]);
+  const [dishImageIsAi, setDishImageIsAi] = useState<boolean[]>([]);
   const [historyNames, setHistoryNames] = useState<string[]>(() => readHistory());
   const [openRecipeIdx, setOpenRecipeIdx] = useState<number | null>(null);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const imageBatchIdRef = useRef(0);
   const isNonVegTheme = dietMode === 'non-veg';
 
   useEffect(() => {
@@ -213,7 +216,44 @@ export default function DishSuggester() {
       const resolvedImages = resolveDishImages(nextDishes);
       setDishes(nextDishes);
       setDishImages(resolvedImages);
+      setDishImageLoading(nextDishes.map(() => true));
+      setDishImageIsAi(nextDishes.map(() => false));
       setStyleNote(payload.styleNote || '');
+
+      // Kick off parallel Cloudflare Workers AI food photo generation
+      const batchId = imageBatchIdRef.current + 1;
+      imageBatchIdRef.current = batchId;
+
+      nextDishes.forEach((dish, idx) => {
+        fetch(`${API_BASE}/api/generate-dish-image`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            name: dish.name,
+            diet: dish.diet,
+            type: dish.type,
+            cuisineStyle: dish.cuisineStyle,
+            tagline: dish.tagline,
+            matchedIngredients: dish.matchedIngredients,
+          }),
+        })
+          .then((r) => (r.ok ? r.json() : null))
+          .then((imgData: { imageDataUrl?: string | null } | null) => {
+            if (imageBatchIdRef.current !== batchId) return;
+            const url = typeof imgData?.imageDataUrl === 'string' ? imgData.imageDataUrl : '';
+            if (url) {
+              setDishImages((prev) => prev.map((item, i) => (i === idx ? url : item)));
+              setDishImageIsAi((prev) => prev.map((item, i) => (i === idx ? true : item)));
+            }
+          })
+          .catch(() => {
+            // Keep fallback stock photo silently if image generation is unavailable
+          })
+          .finally(() => {
+            if (imageBatchIdRef.current !== batchId) return;
+            setDishImageLoading((prev) => prev.map((item, i) => (i === idx ? false : item)));
+          });
+      });
 
       const nextHistory = Array.from(
         new Set([...historyNames, ...nextDishes.map((d) => d.name)])
@@ -824,6 +864,8 @@ export default function DishSuggester() {
                       key={`${dish.name}-${idx}`}
                       dish={dish}
                       imageSrc={dishImages[idx] || HERO_VEG_IMAGE}
+                      isImageLoading={Boolean(dishImageLoading[idx])}
+                      isAiImage={Boolean(dishImageIsAi[idx])}
                       index={idx}
                       onOpenRecipe={() => setOpenRecipeIdx(idx)}
                     />
@@ -852,11 +894,20 @@ export default function DishSuggester() {
 interface SuggestedDishCardProps {
   dish: SuggestedDish;
   imageSrc: string;
+  isImageLoading?: boolean;
+  isAiImage?: boolean;
   index: number;
   onOpenRecipe: () => void;
 }
 
-function SuggestedDishCard({ dish, imageSrc, index, onOpenRecipe }: SuggestedDishCardProps) {
+function SuggestedDishCard({
+  dish,
+  imageSrc,
+  isImageLoading = false,
+  isAiImage = false,
+  index,
+  onOpenRecipe,
+}: SuggestedDishCardProps) {
   const isVeg = dish.diet === 'veg';
   const nut = dish.nutrition;
 
@@ -886,12 +937,13 @@ function SuggestedDishCard({ dish, imageSrc, index, onOpenRecipe }: SuggestedDis
       {/* Appetizing Food Image */}
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFE9]">
         <motion.img
+          key={isAiImage ? 'ai-photo' : 'fallback-photo'}
           src={imageSrc}
           alt={dish.name}
           referrerPolicy="no-referrer"
-          initial={{ scale: 1.07 }}
-          animate={{ scale: 1 }}
-          transition={{ duration: 0.8, delay: index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+          initial={{ opacity: isAiImage ? 0.35 : 1, scale: isAiImage ? 1.03 : 1.07 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.65, delay: isAiImage ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }}
           className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
         />
         <div className="absolute left-3.5 top-3.5">
@@ -904,6 +956,17 @@ function SuggestedDishCard({ dish, imageSrc, index, onOpenRecipe }: SuggestedDis
         >
           {dish.type}
         </span>
+        {isImageLoading && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
+            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+            <span>Generating photo…</span>
+          </span>
+        )}
+        {!isImageLoading && isAiImage && (
+          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-sm">
+            <span>AI Photo</span>
+          </span>
+        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
