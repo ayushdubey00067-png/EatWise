@@ -962,11 +962,6 @@ function SuggestedDishCard({
             <span>Generating photo…</span>
           </span>
         )}
-        {!isImageLoading && isAiImage && (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1 rounded-full bg-black/55 px-2.5 py-0.5 text-[10.5px] font-medium text-white/95 backdrop-blur-sm">
-            <span>AI Photo</span>
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
