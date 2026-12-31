@@ -11,7 +11,6 @@ import {
   FlaskConical,
   HeartPulse,
   Utensils,
-  Sparkles,
   RefreshCw,
   AlertCircle,
 } from 'lucide-react';
@@ -394,11 +393,7 @@ export default function ProductDetails() {
           <section id="alternatives-section" className="scroll-mt-28 pt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D]">
-                  <Sparkles className="h-4 w-4" aria-hidden="true" />
-                  <span>{t('AI-generated better alternatives', 'AI द्वारा सुझाए बेहतर विकल्प')}</span>
-                </p>
-                <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
+                <h2 className="font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
                   {t(
                     `Fresh Balanced Swaps for ${product.name}`,
                     `${product.name} के नए सेहतमंद विकल्प`
