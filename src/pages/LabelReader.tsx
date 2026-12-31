@@ -23,9 +23,12 @@ import {
   ThumbsUp,
   AlertTriangle,
   Users,
+  ArrowLeftRight,
+  X,
 } from 'lucide-react';
 import FamilyMemberSelector from '../components/FamilyMemberSelector';
 import ForYouCard from '../components/ForYouCard';
+import ComparePacketsPanel from '../components/ComparePacketsPanel';
 import { useLanguage } from '../context/LanguageContext';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import type { LabelMetricsForProfile } from '../types/healthProfile';
@@ -169,6 +172,11 @@ interface LastScanMemory {
   previewUrl: string;
   imageMime: string;
   fileName: string;
+  compareOpen?: boolean;
+  secondPreviewUrl?: string;
+  secondImageMime?: string;
+  secondFileName?: string;
+  secondScan?: LabelMetricsForProfile | null;
 }
 
 let lastScanMemory: LastScanMemory | null = null;
@@ -177,7 +185,10 @@ export default function LabelReader() {
   const { language, isHindi, t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
+  const secondFileInputRef = useRef<HTMLInputElement | null>(null);
+  const secondCameraInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
+  const compareSectionRef = useRef<HTMLDivElement | null>(null);
 
   const [previewUrl, setPreviewUrl] = useState<string>(() => lastScanMemory?.previewUrl ?? '');
   const [imageMime, setImageMime] = useState<string>(() => lastScanMemory?.imageMime ?? 'image/jpeg');
@@ -201,6 +212,23 @@ export default function LabelReader() {
   const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(() => loadFamilyProfiles());
   const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() =>
     loadFamilyProfiles().map((m) => m.id)
+  );
+
+  // Compare with a second packet state (local only; never sends profile to server/AI)
+  const [compareOpen, setCompareOpen] = useState<boolean>(() => lastScanMemory?.compareOpen ?? false);
+  const [secondPreviewUrl, setSecondPreviewUrl] = useState<string>(
+    () => lastScanMemory?.secondPreviewUrl ?? ''
+  );
+  const [secondImageMime, setSecondImageMime] = useState<string>(
+    () => lastScanMemory?.secondImageMime ?? 'image/jpeg'
+  );
+  const [secondFileName, setSecondFileName] = useState<string>(
+    () => lastScanMemory?.secondFileName ?? ''
+  );
+  const [secondScanning, setSecondScanning] = useState(false);
+  const [secondError, setSecondError] = useState('');
+  const [secondScan, setSecondScan] = useState<LabelMetricsForProfile | null>(
+    () => lastScanMemory?.secondScan ?? null
   );
 
   const result = resultCache[language] ?? resultCache[resultLang] ?? resultCache.en ?? resultCache.hi ?? null;
@@ -239,7 +267,7 @@ export default function LabelReader() {
     };
   }, [language, resultCache, resultLang, scanVersion]);
 
-  // Persist latest scan in module memory so /scan -> /profile -> /scan applies edits without re-scanning
+  // Persist latest scan (and optional 2nd comparison packet) in module memory so /scan -> /profile -> /scan applies edits without re-scanning
   useEffect(() => {
     if (previewUrl || resultCache.en || resultCache.hi || unreadableScan) {
       lastScanMemory = {
@@ -249,11 +277,28 @@ export default function LabelReader() {
         previewUrl,
         imageMime,
         fileName,
+        compareOpen,
+        secondPreviewUrl,
+        secondImageMime,
+        secondFileName,
+        secondScan,
       };
     } else {
       lastScanMemory = null;
     }
-  }, [resultCache, resultLang, unreadableScan, previewUrl, imageMime, fileName]);
+  }, [
+    resultCache,
+    resultLang,
+    unreadableScan,
+    previewUrl,
+    imageMime,
+    fileName,
+    compareOpen,
+    secondPreviewUrl,
+    secondImageMime,
+    secondFileName,
+    secondScan,
+  ]);
 
   // Re-sync family profiles when returning to /scan or editing in another tab (no re-scan needed)
   useEffect(() => {
@@ -294,15 +339,19 @@ export default function LabelReader() {
 
   const activeScanForProfile = canonicalResult ?? unreadableScan;
 
+  const selectedMembers = useMemo(
+    () => familyMembers.filter((m) => selectedMemberIds.includes(m.id)),
+    [familyMembers, selectedMemberIds]
+  );
+
   const memberEvaluations = useMemo(() => {
-    if (!activeScanForProfile || familyMembers.length === 0 || selectedMemberIds.length === 0) {
+    if (!activeScanForProfile || familyMembers.length === 0 || selectedMembers.length === 0) {
       return [];
     }
-    const selected = familyMembers.filter((m) => selectedMemberIds.includes(m.id));
-    return selected.map((member) =>
+    return selectedMembers.map((member) =>
       evaluateLabelForMember(member, activeScanForProfile, language)
     );
-  }, [activeScanForProfile, familyMembers, selectedMemberIds, language]);
+  }, [activeScanForProfile, familyMembers.length, selectedMembers, language]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
@@ -310,6 +359,11 @@ export default function LabelReader() {
     setResultCache({});
     setUnreadableScan(null);
     setLevelFilter('all');
+    setCompareOpen(false);
+    setSecondPreviewUrl('');
+    setSecondFileName('');
+    setSecondScan(null);
+    setSecondError('');
 
     const normalizedType = file.type.toLowerCase();
     if (normalizedType && !ACCEPTED_TYPES.includes(normalizedType)) {
@@ -425,8 +479,164 @@ export default function LabelReader() {
     setError('');
     setCopied(false);
     setLevelFilter('all');
+    setCompareOpen(false);
+    setSecondPreviewUrl('');
+    setSecondFileName('');
+    setSecondScan(null);
+    setSecondError('');
     if (fileInputRef.current) fileInputRef.current.value = '';
     if (cameraInputRef.current) cameraInputRef.current.value = '';
+    if (secondFileInputRef.current) secondFileInputRef.current.value = '';
+    if (secondCameraInputRef.current) secondCameraInputRef.current.value = '';
+  };
+
+  const handleOpenCompare = () => {
+    setCompareOpen(true);
+    setSecondError('');
+    setTimeout(() => {
+      compareSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 90);
+  };
+
+  const handleCloseCompare = () => {
+    setCompareOpen(false);
+    setSecondPreviewUrl('');
+    setSecondFileName('');
+    setSecondScan(null);
+    setSecondError('');
+    if (secondFileInputRef.current) secondFileInputRef.current.value = '';
+    if (secondCameraInputRef.current) secondCameraInputRef.current.value = '';
+  };
+
+  const handleReplaceSecond = () => {
+    setSecondPreviewUrl('');
+    setSecondFileName('');
+    setSecondScan(null);
+    setSecondError('');
+    if (secondFileInputRef.current) secondFileInputRef.current.value = '';
+    if (secondCameraInputRef.current) secondCameraInputRef.current.value = '';
+    setCompareOpen(true);
+    setTimeout(() => {
+      compareSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 60);
+  };
+
+  const handleSecondFile = async (file: File | undefined) => {
+    if (!file) return;
+    setSecondError('');
+    setSecondScan(null);
+
+    const normalizedType = file.type.toLowerCase();
+    if (normalizedType && !ACCEPTED_TYPES.includes(normalizedType)) {
+      setSecondError(
+        t(
+          'Please upload a JPG, PNG, WebP, or HEIC photo of the second label.',
+          'कृपया दूसरे लेबल की JPG, PNG, WebP या HEIC फ़ोटो अपलोड करें।'
+        )
+      );
+      return;
+    }
+    if (file.size > MAX_UPLOAD_BYTES) {
+      setSecondError(
+        t(
+          'Photo is larger than 8 MB. Please choose a smaller image.',
+          'फ़ोटो 8 MB से बड़ी है। कृपया छोटी इमेज चुनें।'
+        )
+      );
+      return;
+    }
+
+    try {
+      const processed = await compressImageIfNeeded(file);
+      setSecondPreviewUrl(processed.dataUrl);
+      setSecondImageMime(processed.mimeType);
+      setSecondFileName(file.name);
+    } catch (err) {
+      setSecondError(
+        err instanceof Error
+          ? err.message
+          : t('Could not load that photo.', 'यह फ़ोटो लोड नहीं हो सकी।')
+      );
+    }
+  };
+
+  const handleAnalyzeSecond = async () => {
+    if (!secondPreviewUrl) return;
+    setSecondScanning(true);
+    setSecondError('');
+    setSecondScan(null);
+
+    try {
+      const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+      const res = await fetch(`${apiBase}/api/read-label`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageBase64: secondPreviewUrl,
+          mimeType: secondImageMime,
+          language,
+        }),
+      });
+
+      const data = await res.json().catch(() => null);
+      if (!res.ok) {
+        setSecondError(
+          data?.error ||
+            t(
+              'Could not read the second label photo. Please try again.',
+              'दूसरे लेबल की फ़ोटो पढ़ी नहीं जा सकी। कृपया दोबारा प्रयास करें।'
+            )
+        );
+        return;
+      }
+
+      const parsed = data as LabelScanResult;
+      if (!parsed.readable) {
+        setSecondScan({
+          readable: false,
+          extractedText: '',
+          productGuess: secondFileName || t('Packet 2', 'पैकेट 2'),
+          allergens: [],
+          ingredients: [],
+          sugarPer100: null,
+          sodiumPer100: null,
+          productKind: null,
+          mayContain: null,
+        });
+        setSecondError(
+          parsed.unreadableReason ||
+            t(
+              'Second photo was not clearly readable — comparison shows “Cannot judge / No clear winner”.',
+              'दूसरी फ़ोटो स्पष्ट नहीं पढ़ी जा सकी — तुलना में “अंदाज़ा नहीं / कोई स्पष्ट विजेता नहीं” दिखाया जाएगा।'
+            )
+        );
+        return;
+      }
+
+      setSecondScan({
+        readable: true,
+        extractedText: parsed.extractedText,
+        productGuess: parsed.productGuess,
+        allergens: parsed.allergens,
+        ingredients: parsed.ingredients,
+        sugarPer100: parsed.sugarPer100 ?? null,
+        sodiumPer100: parsed.sodiumPer100 ?? null,
+        productKind: parsed.productKind ?? null,
+        mayContain: parsed.mayContain ?? null,
+      });
+      setTimeout(() => {
+        compareSectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }, 100);
+    } catch {
+      setSecondError(
+        t(
+          'Network error while reading the second label. Please try again.',
+          'दूसरा लेबल पढ़ते समय नेटवर्क त्रुटि हुई। कृपया दोबारा प्रयास करें।'
+        )
+      );
+    } finally {
+      setSecondScanning(false);
+    }
   };
 
   const handleCopyText = async () => {
@@ -820,6 +1030,187 @@ export default function LabelReader() {
                   {memberEvaluations.length > 0 && (
                     <ForYouCard evaluations={memberEvaluations} scan={result} />
                   )}
+
+                  {/* Compare with another packet trigger & side-by-side section */}
+                  <div ref={compareSectionRef} className="scroll-mt-24 space-y-5">
+                    {!compareOpen && !secondScan && (
+                      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#A5C6B8] bg-gradient-to-r from-[#D5EBE1]/90 via-[#E4F2EA]/85 to-[#F3ECD9]/80 px-5 py-3.5 shadow-sm backdrop-blur-md">
+                        <p className="text-xs font-medium text-[#214535] sm:text-sm">
+                          {t(
+                            'Want to compare this packet against another option?',
+                            'क्या इस पैकेट की तुलना किसी दूसरे पैकेट से करना चाहते हैं?'
+                          )}
+                        </p>
+                        <button
+                          type="button"
+                          onClick={handleOpenCompare}
+                          className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#0F766E] to-[#14532D] px-5 py-2.5 text-xs font-semibold text-white shadow-[0_10px_22px_-10px_rgba(15,118,110,0.55)] transition-all hover:-translate-y-0.5 hover:brightness-110 sm:text-sm"
+                        >
+                          <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                          <span>{t('Compare with another packet', 'दूसरे पैकेट से तुलना करें')}</span>
+                        </button>
+                      </div>
+                    )}
+
+                    {/* Hidden inputs for second packet */}
+                    <input
+                      ref={secondFileInputRef}
+                      type="file"
+                      accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+                      className="hidden"
+                      onChange={(e) => handleSecondFile(e.target.files?.[0])}
+                    />
+                    <input
+                      ref={secondCameraInputRef}
+                      type="file"
+                      accept="image/*"
+                      capture="environment"
+                      className="hidden"
+                      onChange={(e) => handleSecondFile(e.target.files?.[0])}
+                    />
+
+                    {/* Inline second-packet uploader */}
+                    <AnimatePresence>
+                      {compareOpen && !secondScan && (
+                        <motion.div
+                          initial={{ opacity: 0, y: 12 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          exit={{ opacity: 0, y: -8 }}
+                          className="relative overflow-hidden rounded-3xl border border-[#A2C6BA] bg-gradient-to-br from-[#D2E8DE]/94 via-[#E2F0E8]/90 to-[#F3ECD9]/88 p-5 shadow-[0_20px_48px_-24px_rgba(15,48,38,0.3)] backdrop-blur-xl sm:p-6"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#A8C9BC]/65 pb-3.5">
+                            <div className="flex items-center gap-2.5">
+                              <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#0F766E] to-[#14532D] text-white">
+                                <ArrowLeftRight className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                              <div>
+                                <h3 className="font-display text-base font-bold text-[#0F2418]">
+                                  {t('Scan 2nd Packet to Compare', 'तुलना के लिए दूसरा पैकेट स्कैन करें')}
+                                </h3>
+                                <p className="text-xs text-[#315443]">
+                                  {t(
+                                    'Food compares with food, and drink compares with drink.',
+                                    'खाद्य की तुलना खाद्य से और पेय की तुलना पेय से होती है।'
+                                  )}
+                                </p>
+                              </div>
+                            </div>
+                            <button
+                              type="button"
+                              onClick={handleCloseCompare}
+                              className="inline-flex items-center gap-1 rounded-full border border-[#A5C6B8] bg-white/80 px-3 py-1.5 text-xs font-semibold text-[#2E4A3D] hover:bg-white"
+                            >
+                              <X className="h-3.5 w-3.5" aria-hidden="true" />
+                              <span>{t('Cancel', 'रद्द करें')}</span>
+                            </button>
+                          </div>
+
+                          {!secondPreviewUrl ? (
+                            <div className="mt-4 flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#96BEAD] bg-[#ECF5F0]/75 px-5 py-8 text-center">
+                              <ImagePlus className="h-8 w-8 text-[#0F766E]" aria-hidden="true" />
+                              <p className="mt-2 text-sm font-semibold text-[#113124]">
+                                {t(
+                                  'Upload or take a photo of the second label',
+                                  'दूसरे लेबल की फ़ोटो अपलोड करें या खींचें'
+                                )}
+                              </p>
+                              <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+                                <button
+                                  type="button"
+                                  onClick={() => secondFileInputRef.current?.click()}
+                                  className="inline-flex items-center gap-1.5 rounded-full bg-gradient-to-r from-[#0F766E] to-[#14532D] px-5 py-2.5 text-xs font-semibold text-white hover:brightness-110"
+                                >
+                                  <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                                  <span>{t('Upload 2nd Photo', 'दूसरी फ़ोटो अपलोड करें')}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => secondCameraInputRef.current?.click()}
+                                  className="inline-flex items-center gap-1.5 rounded-full border border-[#92BAAB] bg-white/85 px-4 py-2.5 text-xs font-semibold text-[#113628] hover:bg-white"
+                                >
+                                  <Camera className="h-3.5 w-3.5 text-[#0F766E]" aria-hidden="true" />
+                                  <span>{t('Take Photo', 'फ़ोटो लें')}</span>
+                                </button>
+                              </div>
+                            </div>
+                          ) : (
+                            <div className="mt-4 flex flex-col items-center gap-4 sm:flex-row">
+                              <img
+                                src={secondPreviewUrl}
+                                alt={t('Second packet preview', 'दूसरे पैकेट की झलक')}
+                                className="h-32 w-32 shrink-0 rounded-2xl border border-[#A8C9B8] bg-[#0B1C13] object-contain"
+                              />
+                              <div className="flex-1 text-center sm:text-left">
+                                <p className="truncate text-sm font-semibold text-[#10291D]">
+                                  {secondFileName || t('2nd label photo ready', 'दूसरी लेबल फ़ोटो तैयार है')}
+                                </p>
+                                <div className="mt-3 flex flex-wrap justify-center gap-2.5 sm:justify-start">
+                                  <button
+                                    type="button"
+                                    onClick={handleAnalyzeSecond}
+                                    disabled={secondScanning}
+                                    className="inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-[#0F766E] to-[#14532D] px-5 py-2.5 text-xs font-semibold text-white hover:brightness-110 disabled:opacity-65"
+                                  >
+                                    {secondScanning ? (
+                                      <>
+                                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                                        <span>{t('Scanning 2nd packet…', 'दूसरा पैकेट स्कैन हो रहा है…')}</span>
+                                      </>
+                                    ) : (
+                                      <>
+                                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <span>{t('Scan & Compare', 'स्कैन और तुलना करें')}</span>
+                                      </>
+                                    )}
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => secondFileInputRef.current?.click()}
+                                    disabled={secondScanning}
+                                    className="rounded-full border border-[#92BAAB] bg-white/85 px-4 py-2.5 text-xs font-semibold text-[#113628] hover:bg-white disabled:opacity-60"
+                                  >
+                                    {t('Change Photo', 'फ़ोटो बदलें')}
+                                  </button>
+                                </div>
+                              </div>
+                            </div>
+                          )}
+
+                          {secondError && (
+                            <p
+                              role="alert"
+                              className="mt-3 rounded-xl border border-[#E5B3AC] bg-[#FEE2E2]/80 px-3.5 py-2 text-xs font-semibold text-[#991B1B]"
+                            >
+                              {secondError}
+                            </p>
+                          )}
+                        </motion.div>
+                      )}
+                    </AnimatePresence>
+
+                    {/* Side-by-side Comparison Results */}
+                    {secondScan && canonicalResult && (
+                      <ComparePacketsPanel
+                        packetA={{
+                          scan: {
+                            ...canonicalResult,
+                            productGuess: result.productGuess || canonicalResult.productGuess,
+                          },
+                          label: fileName || t('Packet 1', 'पैकेट 1'),
+                          previewUrl,
+                        }}
+                        packetB={{
+                          scan: secondScan,
+                          label: secondFileName || t('Packet 2', 'पैकेट 2'),
+                          previewUrl: secondPreviewUrl,
+                        }}
+                        selectedMembers={selectedMembers}
+                        totalMemberCount={familyMembers.length}
+                        onReplaceSecond={handleReplaceSecond}
+                        onClose={handleCloseCompare}
+                      />
+                    )}
+                  </div>
 
                   {/* Summary & Balance Score Card */}
                   <motion.div

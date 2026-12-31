@@ -863,6 +863,66 @@ async function createDishSuggestionInteraction(
   throw lastError;
 }
 
+async function createDirectDishRecipeInteraction(dishName: string, language: 'en' | 'hi') {
+  const languageLine =
+    language === 'hi'
+      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
+      : 'Write all user-facing text in clear, warm, plain English.';
+
+  const prompt = [
+    `Direct Dish Recipe & Nutrition Request.`,
+    `The user explicitly asked for the EXACT dish: "${dishName}".`,
+    `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" (a healthy, authentic, home-cookable version of that exact dish). Do NOT substitute a different dish.`,
+    `Classify its diet accurately: "veg" if strictly vegetarian (including paneer, dal, vegetables, dairy, milk drinks, veg desserts), or "non-veg" if it contains meat, chicken, fish, seafood, or eggs.`,
+    `Classify its type accurately: "Meal", "Snack", "Drink", or "Dessert".`,
+    `Pick the closest matching visualKey from the allowed enum list. STRICT RULE: Vegetarian dishes must NEVER use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Non-vegetarian dishes should use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Drink recipes should use beet_juice, orange_juice, almond_milk, banana_shake, coconut_drink, lemon_cooler, or hibiscus_tea.`,
+    `Provide a complete cookable recipe: exact measured fullIngredients (8-12 items with amounts and short prep notes), realistic prep/cook/total time, difficulty, servings, 5-7 clear step-by-step instructions with heat and timing cues, and a short servingSuggestion + smartSwapTip.`,
+    `Put the main defining ingredients in matchedIngredients and minor pantry/spice items in extraIngredients.`,
+    `Give honest, realistic approximate nutrition numbers per serving (calories, proteinGrams, carbsGrams, fatGrams, fiberGrams, sugarGrams, keyMicronutrients) and 3-4 clear plain-language healthBenefits explaining what this nutrition does for the body.`,
+    `Write a concise, helpful 1-sentence styleNote introducing this dish recipe.`,
+    languageLine,
+  ].join('\n');
+
+  const systemInstruction =
+    language === 'hi'
+      ? 'You are EatWise\'s nutrition-aware Indian home chef. When a user names a specific dish (like Paneer Tikka, Dal Tadka, or Chicken Biryani), return the exact authentic, healthier home-style recipe and honest per-serving nutrition in warm, simple Hindi (Devanagari).'
+      : 'You are EatWise\'s nutrition-aware home chef. When a user names a specific dish (like Paneer Tikka, Dal Tadka, or Chicken Biryani), return the exact authentic, healthier home-style recipe and honest per-serving nutrition in clear, plain English.';
+
+  let lastError: unknown;
+  for (const model of LABEL_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        return {
+          model,
+          interaction: await ai.interactions.create({
+            model,
+            system_instruction: systemInstruction,
+            input: prompt,
+            response_format: {
+              type: 'text',
+              mime_type: 'application/json',
+              schema: SUGGEST_DISHES_SCHEMA,
+            },
+            store: false,
+          }),
+        };
+      } catch (err) {
+        lastError = err;
+        if (isRateLimitError(err)) {
+          break;
+        }
+        if (attempt < 2 && isRetryableError(err)) {
+          await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
+          continue;
+        }
+        throw err;
+      }
+    }
+  }
+
+  throw lastError;
+}
+
 app.post('/api/suggest-dishes', async (req, res) => {
   if (!process.env.GEMINI_API_KEY) {
     res.status(503).json({
@@ -879,16 +939,27 @@ app.post('/api/suggest-dishes', async (req, res) => {
         excludeDishes?: unknown;
         count?: unknown;
         language?: unknown;
+        dishName?: unknown;
       }
     | undefined;
 
+  const rawDiet = typeof body?.dietMode === 'string' ? body.dietMode.trim().toLowerCase() : 'both';
+  const rawDishName =
+    typeof body?.dishName === 'string'
+      ? body.dishName.replace(/[\r\n\t]+/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 80)
+      : '';
+  const isByNameMode = rawDiet === 'by-name' || rawDishName.length > 0;
+
   const ingredients = sanitizeStringList(body?.ingredients, 25, 48);
-  if (ingredients.length === 0) {
+  if (isByNameMode && !rawDishName) {
+    res.status(400).json({ error: 'Please enter a dish name (for example, Paneer Tikka).' });
+    return;
+  }
+  if (!isByNameMode && ingredients.length === 0) {
     res.status(400).json({ error: 'Please select or add at least one ingredient first.' });
     return;
   }
 
-  const rawDiet = typeof body?.dietMode === 'string' ? body.dietMode.trim().toLowerCase() : 'both';
   const dietMode: 'both' | 'veg' | 'non-veg' | 'drink' =
     rawDiet === 'veg' || rawDiet === 'non-veg' || rawDiet === 'drink' ? rawDiet : 'both';
 
@@ -903,14 +974,16 @@ app.post('/api/suggest-dishes', async (req, res) => {
   const targetCount = Number.isFinite(requestedCount) ? Math.min(3, Math.max(2, Math.round(requestedCount))) : 3;
 
   try {
-    const { model, interaction } = await createDishSuggestionInteraction(
-      ingredients,
-      dietMode,
-      region,
-      excludeDishes,
-      targetCount,
-      language
-    );
+    const { model, interaction } = isByNameMode
+      ? await createDirectDishRecipeInteraction(rawDishName, language)
+      : await createDishSuggestionInteraction(
+          ingredients,
+          dietMode,
+          region,
+          excludeDishes,
+          targetCount,
+          language
+        );
 
     const outputText = interaction?.output_text?.trim();
     if (!outputText) {
@@ -935,12 +1008,15 @@ app.post('/api/suggest-dishes', async (req, res) => {
 
     const dishes = rawDishes
       .filter((d): d is Record<string, unknown> => Boolean(d && typeof d === 'object'))
-      .slice(0, 3)
+      .slice(0, isByNameMode ? 1 : 3)
       .map((d) => {
         const rawNut =
           d.nutrition && typeof d.nutrition === 'object' ? (d.nutrition as Record<string, unknown>) : {};
-        const diet: 'veg' | 'non-veg' =
-          dietMode === 'veg'
+        const diet: 'veg' | 'non-veg' = isByNameMode
+          ? d.diet === 'non-veg'
+            ? 'non-veg'
+            : 'veg'
+          : dietMode === 'veg'
             ? 'veg'
             : dietMode === 'non-veg'
               ? 'non-veg'
@@ -948,7 +1024,7 @@ app.post('/api/suggest-dishes', async (req, res) => {
                 ? 'non-veg'
                 : 'veg';
         const type =
-          dietMode === 'drink'
+          !isByNameMode && dietMode === 'drink'
             ? 'Drink'
             : typeof d.type === 'string' && validTypes.has(d.type)
               ? d.type
@@ -1577,6 +1653,27 @@ app.post('/api/generate-dish-image', async (req, res) => {
 
   const imageDataUrl = await generateCloudflareDishImage(prompt);
   res.json({ imageDataUrl, configured: true });
+});
+
+app.get('/EatWise_Complete_Summary.docx', (_req, res) => {
+  const candidates = [
+    path.resolve(__dirname, 'public', 'EatWise_Complete_Summary.docx'),
+    path.resolve(__dirname, 'dist', 'EatWise_Complete_Summary.docx'),
+  ];
+  const filePath = candidates.find((p) => fs.existsSync(p));
+  if (!filePath) {
+    res.status(404).send('Summary document not found.');
+    return;
+  }
+  res.setHeader(
+    'Content-Type',
+    'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+  );
+  res.setHeader(
+    'Content-Disposition',
+    'attachment; filename="EatWise_Complete_Summary.docx"'
+  );
+  res.sendFile(filePath);
 });
 
 async function startServer() {

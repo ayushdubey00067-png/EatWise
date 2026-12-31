@@ -1,4 +1,4 @@
-export type SuggesterDietMode = 'both' | 'veg' | 'non-veg' | 'drink';
+export type SuggesterDietMode = 'both' | 'veg' | 'non-veg' | 'drink' | 'by-name';
 
 export type CuisineRegion =
   | 'any'

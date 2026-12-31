@@ -5,6 +5,7 @@ export const MODE_OPTIONS_HI: Record<SuggesterDietMode, { label: string; short: 
   veg: { label: 'शाकाहारी (वेज)', short: 'वेज' },
   'non-veg': { label: 'मांसाहारी (नॉन-वेज)', short: 'नॉन-वेज' },
   drink: { label: 'ड्रिंक्स और स्मूदी', short: 'ड्रिंक्स' },
+  'by-name': { label: 'नाम से खोजें', short: 'नाम से' },
 };
 
 export const REGION_LABEL_HI: Record<CuisineRegion, string> = {
