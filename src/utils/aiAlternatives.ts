@@ -150,8 +150,8 @@ export async function fetchAiAlternatives(
     throw new Error(
       payload.error ||
         (language === 'hi'
-          ? 'इस समय AI विकल्प तैयार नहीं हो सके। कृपया दोबारा कोशिश करें।'
-          : 'Could not generate AI alternatives right now. Please try again.')
+          ? 'इस समय बेहतर विकल्प लोड नहीं हो सके। कृपया दोबारा कोशिश करें।'
+          : 'Could not load healthier alternatives right now. Please try again.')
     );
   }
 

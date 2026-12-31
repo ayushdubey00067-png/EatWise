@@ -118,7 +118,7 @@ export default function ProductDetails() {
         hydrateAltImages(target.id, items, seq, langKey);
       } catch (err) {
         if (altReqSeqRef.current !== seq) return;
-        setAltsError(err instanceof Error ? err.message : 'Could not load AI alternatives.');
+        setAltsError(err instanceof Error ? err.message : 'Could not load healthier alternatives right now.');
         setAiAlternatives([]);
         setSelectedAltId('');
       } finally {

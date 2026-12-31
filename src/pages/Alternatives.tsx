@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Sparkles, RefreshCw, AlertCircle } from 'lucide-react';
+import { ArrowLeft, RefreshCw, AlertCircle } from 'lucide-react';
 import AlternativeCard from '../components/AlternativeCard';
 import AlternativeSkeleton from '../components/AlternativeSkeleton';
 import ProductComparison from '../components/ProductComparison';
@@ -95,8 +95,8 @@ export default function Alternatives() {
           err instanceof Error
             ? err.message
             : t(
-                'Could not generate AI alternatives right now.',
-                'इस समय AI विकल्प तैयार नहीं हो सके।'
+                'Could not load healthier alternatives right now.',
+                'इस समय बेहतर विकल्प लोड नहीं हो सके।'
               )
         );
         setAiAlternatives([]);
@@ -143,17 +143,13 @@ export default function Alternatives() {
               )}
             </span>
           </Link>
-          <p className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{t('AI-Generated Fresh Swaps', 'AI द्वारा तैयार नए विकल्प')}</span>
-          </p>
-          <h1 className="mt-1 font-display text-3xl font-bold tracking-tight text-[#142018] sm:text-4xl">
+          <h1 className="mt-3 font-display text-3xl font-bold tracking-tight text-[#142018] sm:text-4xl">
             {t('Better Alternatives & Comparison', 'बेहतर विकल्प और तुलना')}
           </h1>
           <p className="mt-2.5 text-base leading-relaxed text-[#4A5A4F]">
             {t(
-              'Pick any packaged product and let AI suggest fresh, practical everyday swaps with side-by-side nutrition, custom AI food photos, and homemade recipes.',
-              'कोई भी पैकेट वाला प्रोडक्ट चुनें और AI से नए, आसान और सेहतमंद विकल्प, पोषण तुलना, AI फ़ोटो व रेसिपी पाएँ।'
+              'Pick any packaged product to discover fresh, practical everyday swaps with side-by-side nutrition and homemade recipes.',
+              'कोई भी पैकेट वाला प्रोडक्ट चुनें और नए, आसान व सेहतमंद विकल्प, पोषण तुलना और घर की रेसिपी पाएँ।'
             )}
           </p>
         </div>
@@ -201,8 +197,8 @@ export default function Alternatives() {
         <div className="mb-6">
           <h2 className="font-display text-2xl font-semibold text-[#142018]">
             {t(
-              `AI-Suggested Swaps for ${activeProduct.name}`,
-              `${activeProduct.name} के लिए AI के बेहतर विकल्प`
+              `Balanced Swaps for ${activeProduct.name}`,
+              `${activeProduct.name} के बेहतर और सेहतमंद विकल्प`
             )}
           </h2>
           <p className="mt-1 text-sm text-[#6B7C70]">
