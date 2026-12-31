@@ -1,5 +1,6 @@
 import type { LabelMetricsForProfile } from '../types/healthProfile';
 import type { FamilyMember, MemberEvaluation } from '../types/familyProfiles';
+import { getExtraHealthIssueLabel } from './healthProfile';
 import { evaluateLabelForMember, hasMemberRuleChecks } from './familyProfiles';
 
 export type CompareWinner = 'a' | 'b' | 'none';
@@ -156,6 +157,34 @@ export function comparePacketsForMembers(
         const rankB = fB.status === 'no-concern' ? 1 : 0;
         if (rankA > rankB) aBetterCount += 1;
         else if (rankB > rankA) bBetterCount += 1;
+      }
+    }
+
+    // 5. Additional health checks
+    const issueIdMap: Record<string, string> = {
+      cholesterol: 'issue-cholesterol',
+      thyroid: 'issue-thyroid',
+      pcos: 'issue-pcos',
+      kidney: 'issue-kidney',
+      acidity: 'issue-acidity',
+      uricAcid: 'issue-uric-acid',
+      anemia: 'issue-anemia',
+      weightLoss: 'issue-weight',
+    };
+    const extraIssues = Array.isArray(member.healthIssues) ? member.healthIssues : [];
+    for (const issue of extraIssues) {
+      const fid = issueIdMap[issue];
+      if (!fid) continue;
+      const fA = evalA.evaluation?.findings.find((f) => f.id === fid);
+      const fB = evalB.evaluation?.findings.find((f) => f.id === fid);
+      if (!fA || !fB || fA.status === 'cannot-judge' || fB.status === 'cannot-judge') {
+        missingChecks.push(getExtraHealthIssueLabel(issue, language));
+      } else {
+        const rank = (s: string) => (s === 'no-concern' ? 2 : s === 'occasionally' ? 1 : 0);
+        const rA = rank(fA.status);
+        const rB = rank(fB.status);
+        if (rA > rB) aBetterCount += 1;
+        else if (rB > rA) bBetterCount += 1;
       }
     }
 

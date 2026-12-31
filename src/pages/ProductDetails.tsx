@@ -1,7 +1,20 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback, useRef } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, ArrowRight, Scale, ShieldCheck, Globe2, BarChart3, FlaskConical, HeartPulse, Utensils } from 'lucide-react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Scale,
+  ShieldCheck,
+  Globe2,
+  BarChart3,
+  FlaskConical,
+  HeartPulse,
+  Utensils,
+  Sparkles,
+  RefreshCw,
+  AlertCircle,
+} from 'lucide-react';
 import ProductArtwork from '../components/ProductArtwork';
 import NutritionCard from '../components/NutritionCard';
 import IngredientAnalysis from '../components/IngredientAnalysis';
@@ -9,13 +22,20 @@ import HealthConsiderations from '../components/HealthConsiderations';
 import BodySafetyCard from '../components/BodySafetyCard';
 import CountryRestrictionsCard from '../components/CountryRestrictionsCard';
 import AlternativeCard from '../components/AlternativeCard';
+import AlternativeSkeleton from '../components/AlternativeSkeleton';
 import ProductComparison from '../components/ProductComparison';
 import AlternativeRecipeCard from '../components/AlternativeRecipeCard';
 import SimpleVisualGuide from '../components/SimpleVisualGuide';
 import { useLanguage } from '../context/LanguageContext';
 import { PRODUCT_CATEGORY_HI, PRODUCTS_HI } from '../data/translations/productsHi';
+import {
+  fetchAiAlternatives,
+  generateAlternativeImage,
+  getCachedAiAlternatives,
+  updateCachedAiAlternativeImage,
+} from '../utils/aiAlternatives';
 import productsData from '../data/products.json';
-import type { Product } from '../types/product';
+import type { AlternativeItem, Product } from '../types/product';
 
 const products = productsData as Product[];
 
@@ -35,13 +55,91 @@ export default function ProductDetails() {
   const product = products.find((p) => p.id === id);
   const hiProduct = product ? PRODUCTS_HI[product.id] : undefined;
   const [selectedAltId, setSelectedAltId] = useState<string>('');
+  const [aiAlternatives, setAiAlternatives] = useState<AlternativeItem[]>([]);
+  const [altsLoading, setAltsLoading] = useState<boolean>(false);
+  const [altsError, setAltsError] = useState<string>('');
+  const [altImageLoadingById, setAltImageLoadingById] = useState<Record<string, boolean>>({});
+  const altReqSeqRef = useRef(0);
+  const langKey: 'en' | 'hi' = isHindi ? 'hi' : 'en';
+
+  const hydrateAltImages = useCallback(
+    (targetProductId: string, items: AlternativeItem[], seq: number, lang: 'en' | 'hi') => {
+      const pending = items.filter((item) => !item.image);
+      if (pending.length === 0) {
+        setAltImageLoadingById({});
+        return;
+      }
+
+      const initialLoading: Record<string, boolean> = {};
+      for (const item of pending) initialLoading[item.id] = true;
+      setAltImageLoadingById(initialLoading);
+
+      pending.forEach((item) => {
+        void generateAlternativeImage(item)
+          .then((imageUrl) => {
+            if (altReqSeqRef.current !== seq || !imageUrl) return;
+            updateCachedAiAlternativeImage(targetProductId, lang, item.id, imageUrl);
+            setAiAlternatives((prev) =>
+              prev.map((alt) => (alt.id === item.id ? { ...alt, image: imageUrl } : alt))
+            );
+          })
+          .finally(() => {
+            if (altReqSeqRef.current !== seq) return;
+            setAltImageLoadingById((prev) => ({ ...prev, [item.id]: false }));
+          });
+      });
+    },
+    []
+  );
+
+  const loadAiAlternatives = useCallback(
+    async (target: Product, forceRefresh = false, prevNames: string[] = []) => {
+      const seq = ++altReqSeqRef.current;
+
+      if (!forceRefresh) {
+        const cached = getCachedAiAlternatives(target.id, langKey);
+        if (cached && cached.length > 0) {
+          setAiAlternatives(cached);
+          setSelectedAltId(cached[0].id);
+          setAltsError('');
+          setAltsLoading(false);
+          hydrateAltImages(target.id, cached, seq, langKey);
+          return;
+        }
+      }
+
+      setAltsLoading(true);
+      setAltsError('');
+      setAltImageLoadingById({});
+      try {
+        const items = await fetchAiAlternatives(target, langKey, prevNames);
+        if (altReqSeqRef.current !== seq) return;
+        setAiAlternatives(items);
+        setSelectedAltId(items[0]?.id ?? '');
+        hydrateAltImages(target.id, items, seq, langKey);
+      } catch (err) {
+        if (altReqSeqRef.current !== seq) return;
+        setAltsError(err instanceof Error ? err.message : 'Could not load AI alternatives.');
+        setAiAlternatives([]);
+        setSelectedAltId('');
+      } finally {
+        if (altReqSeqRef.current === seq) {
+          setAltsLoading(false);
+        }
+      }
+    },
+    [langKey, hydrateAltImages]
+  );
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
-    if (product?.alternatives[0]) {
-      setSelectedAltId(product.alternatives[0].id);
+    if (product) {
+      void loadAiAlternatives(product, false);
     }
-  }, [id, product]);
+    return () => {
+      altReqSeqRef.current += 1;
+    };
+  }, [id, product, loadAiAlternatives]);
 
   if (!product) {
     return (
@@ -62,7 +160,7 @@ export default function ProductDetails() {
   }
 
   const activeAlternative =
-    product.alternatives.find((alt) => alt.id === selectedAltId) || product.alternatives[0];
+    aiAlternatives.find((alt) => alt.id === selectedAltId) || aiAlternatives[0];
 
   const scrollToSection = (sectionId: string) => {
     const el = document.getElementById(sectionId);
@@ -292,52 +390,101 @@ export default function ProductDetails() {
 
           <HealthConsiderations data={product.healthConsiderations} />
 
-          {/* Better Alternatives & Side-by-Side Comparison */}
+          {/* Better Alternatives & Side-by-Side Comparison (AI-Generated) */}
           <section id="alternatives-section" className="scroll-mt-28 pt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-[#15803D]">
-                  {t('Better alternatives', 'बेहतर विकल्प')}
+                <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D]">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                  <span>{t('AI-generated better alternatives', 'AI द्वारा सुझाए बेहतर विकल्प')}</span>
                 </p>
                 <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
                   {t(
-                    `Balanced Swaps for ${product.name}`,
-                    `${product.name} के बेहतर और सेहतमंद विकल्प`
+                    `Fresh Balanced Swaps for ${product.name}`,
+                    `${product.name} के नए सेहतमंद विकल्प`
                   )}
                 </h2>
               </div>
-              <Link
-                to={`/alternatives/${product.id}`}
-                className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
-              >
-                <span>{t('Open dedicated comparison', 'पूरी तुलना खोलें')}</span>
-                <ArrowRight className="h-4 w-4" />
-              </Link>
-            </div>
-
-            <div className="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
-              {product.alternatives.map((alt, idx) => (
-                <AlternativeCard
-                  key={alt.id}
-                  productId={product.id}
-                  alternative={alt}
-                  originalNutrition={product.nutrition}
-                  selected={alt.id === activeAlternative.id}
-                  onSelect={() => setSelectedAltId(alt.id)}
-                  index={idx}
-                />
-              ))}
-            </div>
-
-            <div className="mt-10 space-y-8">
-              <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8">
-                <h3 className="mb-5 font-display text-xl font-bold text-[#0F2418] sm:text-2xl">
-                  {t('Side-by-Side Nutritional Comparison', 'आमने-सामने पोषण की तुलना')}
-                </h3>
-                <ProductComparison product={product} alternative={activeAlternative} />
+              <div className="flex flex-wrap items-center gap-3">
+                <button
+                  type="button"
+                  disabled={altsLoading}
+                  onClick={() =>
+                    void loadAiAlternatives(
+                      product,
+                      true,
+                      aiAlternatives.map((a) => a.name)
+                    )
+                  }
+                  className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-[#15803D]/35 bg-white/90 px-4 py-2 text-xs font-semibold text-[#14532D] shadow-sm transition-all hover:border-[#15803D] hover:bg-[#F0FDF4] disabled:cursor-not-allowed disabled:opacity-60"
+                >
+                  <RefreshCw
+                    className={`h-3.5 w-3.5 ${altsLoading ? 'animate-spin' : ''}`}
+                    aria-hidden="true"
+                  />
+                  <span>{t('Generate fresh swaps', 'नए विकल्प लाएँ')}</span>
+                </button>
+                <Link
+                  to={`/alternatives/${product.id}`}
+                  className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
+                >
+                  <span>{t('Open dedicated comparison', 'पूरी तुलना खोलें')}</span>
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
               </div>
+            </div>
 
-              <AlternativeRecipeCard alternative={activeAlternative} />
+            <div className="mt-8">
+              {altsLoading ? (
+                <AlternativeSkeleton />
+              ) : altsError ? (
+                <div className="flex flex-col items-center justify-center rounded-2xl border border-[#FCD34D]/60 bg-[#FFFBEB] px-6 py-10 text-center">
+                  <AlertCircle className="h-7 w-7 text-[#B45309]" aria-hidden="true" />
+                  <p className="mt-3 max-w-md text-sm font-medium text-[#78350F]">{altsError}</p>
+                  <button
+                    type="button"
+                    onClick={() => void loadAiAlternatives(product, true)}
+                    className="mt-4 inline-flex items-center gap-2 rounded-full bg-[#14532D] px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-[#15803D]"
+                  >
+                    <RefreshCw className="h-4 w-4" aria-hidden="true" />
+                    <span>{t('Try again', 'दोबारा कोशिश करें')}</span>
+                  </button>
+                </div>
+              ) : (
+                <>
+                  <div className="grid grid-cols-1 gap-6 md:grid-cols-3">
+                    {aiAlternatives.map((alt, idx) => (
+                      <AlternativeCard
+                        key={alt.id}
+                        productId={product.id}
+                        alternative={alt}
+                        originalNutrition={product.nutrition}
+                        selected={alt.id === activeAlternative?.id}
+                        imageLoading={Boolean(altImageLoadingById[alt.id])}
+                        onSelect={() => setSelectedAltId(alt.id)}
+                        index={idx}
+                      />
+                    ))}
+                  </div>
+
+                  {activeAlternative && (
+                    <div className="mt-10 space-y-8">
+                      <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8">
+                        <h3 className="mb-5 font-display text-xl font-bold text-[#0F2418] sm:text-2xl">
+                          {t('Side-by-Side Nutritional Comparison', 'आमने-सामने पोषण की तुलना')}
+                        </h3>
+                        <ProductComparison
+                          product={product}
+                          alternative={activeAlternative}
+                          alternativeImageLoading={Boolean(altImageLoadingById[activeAlternative.id])}
+                        />
+                      </div>
+
+                      <AlternativeRecipeCard alternative={activeAlternative} />
+                    </div>
+                  )}
+                </>
+              )}
             </div>
           </section>
         </div>

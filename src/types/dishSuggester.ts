@@ -72,6 +72,12 @@ export interface SuggestedDishNutrition {
   keyMicronutrients: string[];
 }
 
+export interface DishHealthContext {
+  healthIssues: string[];
+  allergies: string[];
+  diet: 'none' | 'veg' | 'non-veg';
+}
+
 export interface SuggestedDish {
   name: string;
   diet: 'veg' | 'non-veg';
@@ -92,6 +98,8 @@ export interface SuggestedDish {
   healthBenefits: string[];
   servingSuggestion: string;
   smartSwapTip: string;
+  tailoredNote?: string;
+  watchOutNote?: string;
 }
 
 export interface SuggestDishesResponse {

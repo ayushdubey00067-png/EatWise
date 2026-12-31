@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowRight, Check } from 'lucide-react';
+import { ArrowRight, Check, Loader2 } from 'lucide-react';
+import { useLanguage } from '../context/LanguageContext';
 import type { AlternativeItem, NutritionFacts } from '../types/product';
 import { AlternativeArtwork } from './ProductArtwork';
 
@@ -9,6 +10,7 @@ interface AlternativeCardProps {
   alternative: AlternativeItem;
   originalNutrition: NutritionFacts;
   selected?: boolean;
+  imageLoading?: boolean;
   onSelect?: () => void;
   index?: number;
 }
@@ -18,8 +20,11 @@ export default function AlternativeCard({
   alternative,
   originalNutrition,
   selected = false,
+  imageLoading = false,
+  onSelect,
   index = 0,
 }: AlternativeCardProps) {
+  const { t } = useLanguage();
   const calDiff = alternative.nutrition.calories - originalNutrition.calories;
   const sugarDiff = Number((alternative.nutrition.sugar - originalNutrition.sugar).toFixed(1));
   const sodiumDiff = alternative.nutrition.sodium - originalNutrition.sodium;
@@ -39,16 +44,26 @@ export default function AlternativeCard({
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, amount: 0.15 }}
       transition={{ duration: 0.4, delay: index * 0.06, ease: [0.16, 1, 0.3, 1] }}
-      className={`flex h-full flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-22px_rgba(20,40,26,0.22)] ${
-        selected ? 'border-[#15803D]' : 'border-[#DFE6DC] hover:border-[#B9CCB8]'
+      onClick={() => onSelect?.()}
+      className={`flex h-full cursor-pointer flex-col overflow-hidden rounded-2xl border bg-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-[0_14px_34px_-22px_rgba(20,40,26,0.22)] ${
+        selected ? 'border-[#15803D] ring-1 ring-[#15803D]/30' : 'border-[#DFE6DC] hover:border-[#B9CCB8]'
       }`}
     >
-      <Link to={compareUrl} className="block aspect-[4/3] overflow-hidden bg-[#F4F6F3]">
-        <AlternativeArtwork
-          type={alternative.artworkType}
-          image={alternative.image}
-          alt={alternative.name}
-        />
+      <Link to={compareUrl} className="relative block aspect-[4/3] overflow-hidden bg-[#F4F6F3]">
+        {imageLoading && !alternative.image ? (
+          <div className="flex h-full w-full animate-pulse flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#E7EFE5] via-[#EFF5EC] to-[#E2ECDF] text-[#15803D]">
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            <span className="text-xs font-medium">
+              {t('Generating photo…', 'फ़ोटो बन रही है…')}
+            </span>
+          </div>
+        ) : (
+          <AlternativeArtwork
+            type={alternative.artworkType}
+            image={alternative.image}
+            alt={alternative.name}
+          />
+        )}
       </Link>
 
       <div className="flex flex-1 flex-col p-5">
@@ -89,7 +104,9 @@ export default function AlternativeCard({
           {alternative.recipe && (
             <p className="mb-2.5 text-xs text-[#6B7C70]">
               Recipe included · {alternative.recipe.prepTime} prep
-              {alternative.recipe.cookTime !== '0 min' ? ` · ${alternative.recipe.cookTime} cook` : ' · No cooking'}
+              {!/^0\s*(min|mins|minute|minutes|मिनट)/i.test(alternative.recipe.cookTime.trim())
+                ? ` · ${alternative.recipe.cookTime} cook`
+                : ' · No cooking'}
             </p>
           )}
           <Link

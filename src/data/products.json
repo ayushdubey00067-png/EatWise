@@ -2758,5 +2758,1398 @@
         }
       ]
     }
+  },
+  {
+    "id": "sting-energy",
+    "name": "Sting Energy Drink",
+    "brand": "PepsiCo",
+    "category": "Beverages",
+    "shortDescription": "Bright red carbonated energy drink formulated with sugar, caffeine, taurine, and B-vitamins.",
+    "image": "/src/assets/images/sting_energy_orig_1798734863026.jpg",
+    "artworkKey": "sting-energy",
+    "servingSize": "1 bottle (250 ml)",
+    "servingGrams": 250,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values representing a standard 250 ml bottle sold in India. Regional formulations and caffeine levels vary by country.",
+    "primaryLabels": [
+      "High in Sugar",
+      "High Caffeine"
+    ],
+    "nutrition": {
+      "calories": 70,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 17.5,
+      "sugar": 17.5,
+      "protein": 0,
+      "sodium": 95
+    },
+    "ingredients": [
+      {
+        "name": "Carbonated Water",
+        "purpose": "Hydrating fizzy base of the drink.",
+        "note": "Adds zero calories or sodium on its own.",
+        "level": "neutral"
+      },
+      {
+        "name": "Sugar (Sucrose)",
+        "purpose": "Primary sweetener providing quick energy.",
+        "note": "Supplies around 4+ teaspoons of free sugar per 250 ml bottle.",
+        "level": "limit"
+      },
+      {
+        "name": "Caffeine (~72 mg / bottle)",
+        "purpose": "Stimulant that temporarily boosts alertness.",
+        "note": "Roughly comparable to a strong cup of tea or small coffee; not advised for children.",
+        "level": "limit"
+      },
+      {
+        "name": "Taurine & Inositol",
+        "purpose": "Amino acid and carbohydrate-like compounds common in energy drinks.",
+        "note": "Included for alertness blends; evidence for everyday fatigue benefits is limited.",
+        "level": "moderate"
+      },
+      {
+        "name": "Acidity Regulators (INS 330, INS 331)",
+        "purpose": "Citric acid and sodium citrate for tartness and fizz stability.",
+        "note": "Frequent acidic drinks can wear down tooth enamel over time.",
+        "level": "moderate"
+      },
+      {
+        "name": "Synthetic Food Colour (INS 129 – Allura Red)",
+        "purpose": "Creates the signature bright red appearance.",
+        "note": "Strictly cosmetic; required warning labels exist in several countries.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Offers a temporary caffeine-and-sugar lift, but regular intake can disturb sleep, raise blood pressure briefly, and add empty liquid calories.",
+      "points": [
+        {
+          "label": "Stimulant Load",
+          "level": "high",
+          "explanation": "72 mg caffeine in a small 250 ml bottle can cause jitteriness, fast heartbeat, or sleep trouble when taken late or on an empty stomach."
+        },
+        {
+          "label": "Added Sugar",
+          "level": "high",
+          "explanation": "17.5 g of free sugar per bottle is about one-third of a standard daily sugar ceiling without any fiber or protein."
+        },
+        {
+          "label": "Tooth Enamel Risk",
+          "level": "moderate",
+          "explanation": "Combination of citric acid, carbonation, and sugar increases acidity in the mouth."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Check the exact bottle label in your region."
+    },
+    "bodySafety": {
+      "level": "Limit Frequent Use",
+      "ratingOutOf10": 3,
+      "summary": "Intended as an occasional stimulant drink for healthy adults only. Not suitable as an everyday thirst quencher, study habit, or drink for children and teens.",
+      "recommendedFrequency": "Avoid daily use — occasional for healthy adults only",
+      "whoShouldLimit": [
+        "Children and teenagers under 18",
+        "People with high blood pressure, heart rhythm concerns, or anxiety",
+        "Anyone managing diabetes, acidity, or poor sleep"
+      ],
+      "saferWayToEat": "Avoid on an empty stomach or after late afternoon, never mix with alcohol, and rinse your mouth with plain water afterwards."
+    },
+    "countryRestrictions": {
+      "status": "restricted",
+      "headline": "Energy drink age and caffeine limits apply in several countries",
+      "summary": "While widely sold across India and South Asia, high-caffeine energy drinks with synthetic red dyes carry mandatory warning notices, age limits, or marketing restrictions in several global markets.",
+      "countries": [
+        {
+          "country": "India (FSSAI)",
+          "status": "Warning Label Required",
+          "year": "Ongoing",
+          "reason": "Caffeinated beverages must state \"Not recommended for children, pregnant or lactating women\" and cap daily servings."
+        },
+        {
+          "country": "United Kingdom & EU",
+          "status": "Mandatory Dye & Caffeine Notice",
+          "year": "Ongoing",
+          "reason": "High-caffeine drinks require advisory warnings; Allura Red (E129) carries a child activity warning label."
+        },
+        {
+          "country": "Lithuania & Latvia",
+          "status": "Age-Restricted Sale",
+          "year": "2014–2016",
+          "reason": "Sales of high-caffeine energy drinks to minors under 18 are prohibited."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "sting-alt-sparkling-lime",
+        "name": "Sparkling Lime & Mint Cooler",
+        "category": "Refresher",
+        "servingSize": "1 tall glass (300 ml)",
+        "shortDescription": "Crisp soda water muddled with fresh lime juice, mint leaves, and a pinch of roasted cumin.",
+        "whyBetter": [
+          "Zero caffeine and near-zero added sugar",
+          "No synthetic dyes or preservatives",
+          "Refreshing fizz without energy crashes"
+        ],
+        "artworkType": "sparkling-water",
+        "nutrition": {
+          "calories": 14,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 3.5,
+          "sugar": 1,
+          "protein": 0.2,
+          "sodium": 45
+        },
+        "image": "/src/assets/images/alt_sparkling_lime_1798455372084.jpg",
+        "recipe": {
+          "prepTime": "3 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "250 ml chilled plain sparkling water",
+            "1 tbsp fresh lime juice",
+            "5–6 fresh mint leaves",
+            "A pinch of black salt & ice cubes"
+          ],
+          "steps": [
+            "Lightly crush mint leaves at the bottom of a tall glass.",
+            "Add ice cubes, fresh lime juice, and a pinch of black salt.",
+            "Top with chilled sparkling water and stir gently once."
+          ],
+          "tip": "Add 2 sliced strawberries for a natural berry tint without artificial food colour."
+        }
+      },
+      {
+        "id": "sting-alt-lemon-water",
+        "name": "Fresh Lemon Water (Nimbu Pani)",
+        "category": "Homemade Drink",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Classic homemade hydration with vitamin C from fresh lemon and gentle electrolytes.",
+        "whyBetter": [
+          "Delivers natural vitamin C and hydration",
+          "You control the sugar and salt completely",
+          "Gentle on sleep and heart rate"
+        ],
+        "artworkType": "lemon-water",
+        "nutrition": {
+          "calories": 22,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 5.5,
+          "sugar": 4,
+          "protein": 0.1,
+          "sodium": 85
+        },
+        "image": "/src/assets/images/alt_lemon_water_1798388631721.jpg",
+        "recipe": {
+          "prepTime": "3 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "250 ml chilled water",
+            "Juice of 1/2 fresh lemon",
+            "1 tsp honey or sugar (optional)",
+            "Pinch of rock salt and roasted jeera powder"
+          ],
+          "steps": [
+            "Squeeze lemon juice into chilled water.",
+            "Stir in rock salt, roasted jeera, and optional sweetener until dissolved.",
+            "Serve cold immediately."
+          ],
+          "tip": "Skip the sweetener for a crisp zero-sugar afternoon pick-me-up."
+        }
+      },
+      {
+        "id": "sting-alt-hibiscus-tea",
+        "name": "Chilled Hibiscus Iced Tea",
+        "category": "Herbal Beverage",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Naturally ruby-red caffeine-free herbal infusion served cold with a squeeze of lemon.",
+        "whyBetter": [
+          "Naturally vibrant red colour without INS 129",
+          "Rich in plant antioxidants with zero caffeine",
+          "Light, tart flavor that cuts sugar cravings"
+        ],
+        "artworkType": "herbal-iced-tea",
+        "nutrition": {
+          "calories": 18,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 4.2,
+          "sugar": 2,
+          "protein": 0,
+          "sodium": 8
+        },
+        "image": "/src/assets/images/alt_iced_hibiscus_tea_1798455416073.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "5 mins",
+          "servings": "2 glasses",
+          "ingredients": [
+            "2 hibiscus tea bags (or 2 tbsp dried petals)",
+            "500 ml hot water",
+            "1 tbsp lemon juice",
+            "Ice cubes and mint garnish"
+          ],
+          "steps": [
+            "Steep hibiscus petals in hot water for 5 minutes until deep ruby red.",
+            "Strain, let cool, and chill in the fridge.",
+            "Pour over ice with fresh lemon juice and mint."
+          ],
+          "tip": "Brew a small pitcher overnight in the fridge for a smoother, sweeter taste."
+        }
+      }
+    ]
+  },
+  {
+    "id": "dabur-chyawanprash",
+    "name": "Dabur Chyawanprash",
+    "brand": "Dabur",
+    "category": "Health & Immunity",
+    "shortDescription": "Traditional Ayurvedic herbal jam made from Indian gooseberry (amla), spices, ghee, and a sugar base.",
+    "image": "/src/assets/images/dabur_chyawanprash_orig_1798734861960.jpg",
+    "artworkKey": "dabur-chyawanprash",
+    "servingSize": "1 tbsp (12 g)",
+    "servingGrams": 12,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values per 12 g tablespoon based on typical retail Chyawanprash labels. Herbal blends vary by variant.",
+    "primaryLabels": [
+      "High Sugar Base",
+      "Amla & Herbs"
+    ],
+    "nutrition": {
+      "calories": 38,
+      "totalFat": 0.2,
+      "saturatedFat": 0.1,
+      "carbohydrates": 8.8,
+      "sugar": 7.4,
+      "protein": 0.1,
+      "sodium": 12
+    },
+    "ingredients": [
+      {
+        "name": "Sugar (Sharkara)",
+        "purpose": "Preserves the herbal paste and provides the thick jam-like base.",
+        "note": "Makes up roughly 60% of the jar by weight (~7.4 g sugar per tablespoon).",
+        "level": "limit"
+      },
+      {
+        "name": "Amla (Indian Gooseberry Pulp)",
+        "purpose": "Core traditional ingredient supplying vitamin C and polyphenols.",
+        "note": "Valued in Ayurveda for seasonal wellness support.",
+        "level": "neutral"
+      },
+      {
+        "name": "Ayurvedic Herbs & Spices (Ashwagandha, Giloy, Pippali, Cardamom)",
+        "purpose": "Traditional botanical blend contributing warming aroma and flavor.",
+        "note": "Used historically in small daily spoonfuls.",
+        "level": "neutral"
+      },
+      {
+        "name": "Ghee & Sesame Oil",
+        "purpose": "Helps bind fat-soluble botanical compounds and smooths the texture.",
+        "note": "Present in very small quantities per single spoonful.",
+        "level": "neutral"
+      },
+      {
+        "name": "Honey",
+        "purpose": "Added sweetness and traditional soothing base.",
+        "note": "Counts as added/free sugar alongside cane sugar.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A cultural staple featuring vitamin-C-rich amla and classic herbs, balanced against a fairly high sugar content (~60% sugar by weight).",
+      "points": [
+        {
+          "label": "Sugar Density",
+          "level": "high",
+          "explanation": "One tablespoon delivers roughly 7.4 g sugar — fine within a balanced diet, but easy to overshoot if you take multiple spoons."
+        },
+        {
+          "label": "Botanical & Vitamin C Content",
+          "level": "balanced",
+          "explanation": "Amla naturally contains vitamin C and antioxidants, though cooking reduces a portion of heat-sensitive vitamins."
+        },
+        {
+          "label": "Not a Complete Immunity Shield",
+          "level": "moderate",
+          "explanation": "Works best as a small complement to whole fruits, vegetables, protein, and sleep — not a substitute."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Consult a doctor before use if you have diabetes or take daily medicines."
+    },
+    "bodySafety": {
+      "level": "Occasional Treat",
+      "ratingOutOf10": 5.8,
+      "summary": "Generally fine in its intended measured dose (1 spoonful) for healthy people, thanks to traditional amla and spices — just treat the sugar base honestly.",
+      "recommendedFrequency": "Up to 1 measured tablespoon daily if sugar fits your diet",
+      "whoShouldLimit": [
+        "People with diabetes or elevated blood sugar (check sugar-free variants with a doctor)",
+        "Anyone strictly reducing daily added sugars",
+        "Infants under 1 year (contains honey)"
+      ],
+      "saferWayToEat": "Stick strictly to 1 measured spoonful with warm plain or lightly sweetened milk — skip adding extra sugar."
+    },
+    "countryRestrictions": {
+      "status": "import-alerts",
+      "headline": "Widely sold in India; strict heavy-metal testing applies to exports",
+      "summary": "Regulated as a traditional Ayurvedic medicine in India. Several Western countries apply strict testing limits on imported herbal formulations for lead, mercury, or arsenic compliance.",
+      "countries": [
+        {
+          "country": "India (AYUSH)",
+          "status": "Approved Traditional Product",
+          "year": "Ongoing",
+          "reason": "Sold widely over-the-counter under classical Ayurvedic formulation standards."
+        },
+        {
+          "country": "EU & Canada",
+          "status": "Regulated Herbal Import",
+          "year": "Ongoing",
+          "reason": "Requires compliance with strict contaminant limits and health-claim restrictions before retail import."
+        },
+        {
+          "country": "United States",
+          "status": "Dietary Supplement Rules",
+          "year": "Ongoing",
+          "reason": "Sold as a supplement; cannot make disease-cure claims and undergoes FDA import screening."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "chyawanprash-alt-dates-almonds",
+        "name": "Dates & Almonds Energy Bite",
+        "category": "Whole-Food Bite",
+        "servingSize": "2 dates + 6 almonds (~35 g)",
+        "shortDescription": "Naturally sweet dates paired with crunchy soaked almonds for fiber, vitamin E, and steady energy.",
+        "whyBetter": [
+          "Zero refined cane sugar or preservatives",
+          "Includes whole fiber, healthy fats, and magnesium",
+          "Easy natural swap for a morning spoonful"
+        ],
+        "artworkType": "dates-almonds",
+        "nutrition": {
+          "calories": 120,
+          "totalFat": 4.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 18,
+          "sugar": 14,
+          "protein": 2.5,
+          "sodium": 2
+        },
+        "image": "/src/assets/images/alt_dates_walnuts_1798455417755.jpg",
+        "recipe": {
+          "prepTime": "3 mins",
+          "cookTime": "0 mins",
+          "servings": "1 serving",
+          "ingredients": [
+            "2 soft pitted dates",
+            "6 almonds or walnut halves",
+            "Pinch of ground cardamom (elaichi)"
+          ],
+          "steps": [
+            "Slice each date lengthwise without cutting all the way through.",
+            "Tuck 1–2 almonds or walnut pieces inside with a pinch of cardamom.",
+            "Enjoy alongside warm milk or herbal tea."
+          ],
+          "tip": "Soak the almonds overnight for easier digestion and a creamier bite."
+        }
+      },
+      {
+        "id": "chyawanprash-alt-trail-mix",
+        "name": "Mixed Nut & Seed Trail Mix",
+        "category": "Daily Wellness Snack",
+        "servingSize": "1 small handful (25 g)",
+        "shortDescription": "Unroasted or dry-roasted almonds, pumpkin seeds, flax, and raisins for everyday micronutrients.",
+        "whyBetter": [
+          "Rich in zinc, healthy fats, and plant protein",
+          "Far lower glycemic spike than sugar-based pastes",
+          "Portable and easy to portion"
+        ],
+        "artworkType": "trail-mix",
+        "nutrition": {
+          "calories": 138,
+          "totalFat": 10.5,
+          "saturatedFat": 1.4,
+          "carbohydrates": 7,
+          "sugar": 3,
+          "protein": 4.8,
+          "sodium": 5
+        },
+        "image": "/src/assets/images/alt_nut_seed_mix_1798455417645.jpg",
+        "recipe": {
+          "prepTime": "5 mins",
+          "cookTime": "3 mins",
+          "servings": "4 portions",
+          "ingredients": [
+            "1/2 cup raw almonds",
+            "1/4 cup pumpkin seeds",
+            "2 tbsp sunflower seeds",
+            "2 tbsp black raisins"
+          ],
+          "steps": [
+            "Lightly dry-roast almonds and seeds in a pan for 2–3 minutes.",
+            "Cool completely, then toss in the black raisins.",
+            "Store in an airtight glass jar for daily handful portions."
+          ],
+          "tip": "Adding a few crushed fennel seeds gives a fresh traditional aroma."
+        }
+      },
+      {
+        "id": "chyawanprash-alt-coconut-water",
+        "name": "Fresh Tender Coconut Water",
+        "category": "Natural Hydrator",
+        "servingSize": "1 glass (240 ml)",
+        "shortDescription": "Pure, unprocessed coconut water naturally loaded with potassium and refreshing light sweetness.",
+        "whyBetter": [
+          "Natural electrolytes with zero added sugar",
+          "Hydrating and light on digestion",
+          "Single whole ingredient"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 46,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 9,
+          "sugar": 6,
+          "protein": 1.7,
+          "sodium": 60
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 chilled fresh green coconut",
+            "Optional squeeze of lime juice"
+          ],
+          "steps": [
+            "Crack open the chilled coconut and pour water into a glass.",
+            "Add a few drops of lime juice if desired and drink fresh."
+          ],
+          "tip": "Scoop out the tender malai inside for extra healthy fiber."
+        }
+      }
+    ]
+  },
+  {
+    "id": "kissan-jam",
+    "name": "Kissan Mixed Fruit Jam",
+    "brand": "Kissan (HUL)",
+    "category": "Spreads & Jams",
+    "shortDescription": "Sweet glossy fruit spread made with mixed fruit pulp, cane sugar, pectin, and food colour.",
+    "image": "/src/assets/images/kissan_jam_orig_1798734863033.jpg",
+    "artworkKey": "kissan-jam",
+    "servingSize": "1 tbsp (20 g)",
+    "servingGrams": 20,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values per 20 g serving reflecting standard mixed fruit jam labels sold in India.",
+    "primaryLabels": [
+      "Very High Sugar",
+      "Low Fiber"
+    ],
+    "nutrition": {
+      "calories": 55,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 13.8,
+      "sugar": 13.6,
+      "protein": 0.1,
+      "sodium": 10
+    },
+    "ingredients": [
+      {
+        "name": "Sugar (Sucrose)",
+        "purpose": "Sweetens, thickens, and acts as the primary preservative.",
+        "note": "Accounts for roughly 68% of the jar — over 3 tsp sugar per tablespoon.",
+        "level": "limit"
+      },
+      {
+        "name": "Mixed Fruit Pulp (45%)",
+        "purpose": "Banana, papaya, apple, pear, pineapple, mango, and grape blend.",
+        "note": "Gives natural fruity taste, though processing strips most whole-fruit fiber.",
+        "level": "neutral"
+      },
+      {
+        "name": "Thickener (INS 440 – Pectin)",
+        "purpose": "Plant-derived gelling agent creating the spreadable texture.",
+        "note": "Widely used and generally well tolerated.",
+        "level": "neutral"
+      },
+      {
+        "name": "Acidity Regulator (INS 330 – Citric Acid)",
+        "purpose": "Balances intense sweetness and helps pectin set.",
+        "note": "Standard jam ingredient.",
+        "level": "neutral"
+      },
+      {
+        "name": "Preservative (INS 211 – Sodium Benzoate)",
+        "purpose": "Extends shelf life after opening.",
+        "note": "Approved within legal limits; minimal in one small spoonful.",
+        "level": "moderate"
+      },
+      {
+        "name": "Added Colour & Flavour",
+        "purpose": "Keeps the deep ruby-red colour uniform across batches.",
+        "note": "Purely cosmetic appearance.",
+        "level": "moderate"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Contains real fruit pulp, yet nutritionally behaves mostly like a concentrated sugar spread — especially when paired with white bread.",
+      "points": [
+        {
+          "label": "Rapid Sugar Spike",
+          "level": "high",
+          "explanation": "13.6 g sugar per tablespoon digests quickly, especially on refined toast without protein or fat."
+        },
+        {
+          "label": "Minimal Fiber & Protein",
+          "level": "moderate",
+          "explanation": "Does not keep children or adults full for long compared with peanut butter, curd, or whole fruit."
+        },
+        {
+          "label": "Dental Health",
+          "level": "moderate",
+          "explanation": "Sticky sweet spreads cling between teeth and increase cavity risk if eaten frequently."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Always verify the exact jar label."
+    },
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 4.2,
+      "summary": "Harmless as a light weekend treat, but spreading thick layers daily on white bread adds a surprising dose of free sugar first thing in the morning.",
+      "recommendedFrequency": "Occasional thin layer (1–2 times per week)",
+      "whoShouldLimit": [
+        "People managing diabetes or insulin resistance",
+        "Anyone aiming for weight loss or lower sugar breakfasts",
+        "Children prone to dental cavities"
+      ],
+      "saferWayToEat": "Spread a very thin layer on multigrain toast and pair with protein (boiled egg, paneer, peanut butter) or sliced fresh fruit."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No bans — standard fruit jam subject to sugar labeling laws",
+      "summary": "Commercial fruit jams meet standard food safety regulations globally, though several countries now highlight their high free-sugar content on front-of-pack warning labels.",
+      "countries": [
+        {
+          "country": "India (FSSAI)",
+          "status": "Compliant",
+          "year": "Ongoing",
+          "reason": "Meets standard fruit-jam rules (minimum 45% fruit pulp in fruit jams)."
+        },
+        {
+          "country": "United Kingdom",
+          "status": "Red Sugar Traffic Light",
+          "year": "Ongoing",
+          "reason": "High total sugar per 100 g triggers red nutritional guidance tags."
+        },
+        {
+          "country": "Global Markets",
+          "status": "Available Widely",
+          "year": "Ongoing",
+          "reason": "Sold widely with recipe tweaks depending on regional dye and preservative rules."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "jam-alt-apple-pb",
+        "name": "Apple Slices with Peanut Butter",
+        "category": "Breakfast Swap",
+        "servingSize": "1 small apple + 1 tbsp PB",
+        "shortDescription": "Crisp sweet apple slices dipped in creamy unsweetened peanut butter for lasting fullness.",
+        "whyBetter": [
+          "Whole-fruit fiber slows down sugar absorption",
+          "Healthy fats and protein keep you full longer",
+          "Zero refined cane sugar or artificial colours"
+        ],
+        "artworkType": "banana-peanut",
+        "nutrition": {
+          "calories": 165,
+          "totalFat": 8,
+          "saturatedFat": 1.5,
+          "carbohydrates": 21,
+          "sugar": 14,
+          "protein": 4.5,
+          "sodium": 45
+        },
+        "image": "/src/assets/images/alt_apple_peanut_butter_1798455373611.jpg",
+        "recipe": {
+          "prepTime": "3 mins",
+          "cookTime": "0 mins",
+          "servings": "1 serving",
+          "ingredients": [
+            "1 crisp red apple, thinly sliced",
+            "1 tbsp unsweetened roasted peanut butter",
+            "Pinch of cinnamon powder"
+          ],
+          "steps": [
+            "Wash and slice the apple into neat wedges.",
+            "Spread a thin layer of peanut butter on each slice.",
+            "Dust lightly with cinnamon and serve."
+          ],
+          "tip": "You can mash 1/2 ripe banana with cinnamon directly onto warm toast as a sweet jam swap."
+        }
+      },
+      {
+        "id": "jam-alt-stuffed-dates",
+        "name": "Stuffed Dates with Nut Crunch",
+        "category": "Sweet Spread Swap",
+        "servingSize": "2 stuffed dates",
+        "shortDescription": "Naturally caramel-like dates filled with crushed nuts — rich sweetness straight from whole fruit.",
+        "whyBetter": [
+          "Whole-fruit fiber, potassium, and iron",
+          "Zero added refined sugar or food dyes",
+          "Satisfies sweet toast cravings quickly"
+        ],
+        "artworkType": "dates-almonds",
+        "nutrition": {
+          "calories": 115,
+          "totalFat": 3.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 20,
+          "sugar": 16,
+          "protein": 1.8,
+          "sodium": 2
+        },
+        "image": "/src/assets/images/alt_stuffed_dates_1798455372828.jpg",
+        "recipe": {
+          "prepTime": "4 mins",
+          "cookTime": "0 mins",
+          "servings": "1 serving",
+          "ingredients": [
+            "2 soft Medjool or Kimia dates",
+            "2 tsp finely chopped almonds or cashews",
+            "Pinch of crushed fennel or cardamom"
+          ],
+          "steps": [
+            "Remove seeds from dates and mash lightly on toast or keep whole.",
+            "Press chopped nuts into the center of each date.",
+            "Serve fresh with warm milk or tea."
+          ],
+          "tip": "Warm dates in a spoon of water for 30 seconds and mash into a quick homemade 1-ingredient spread!"
+        }
+      },
+      {
+        "id": "jam-alt-oats-bites",
+        "name": "Baked Oats & Fruit Cookies",
+        "category": "Morning Bite",
+        "servingSize": "2 small cookies (~35 g)",
+        "shortDescription": "Chewy rolled-oat cookies naturally sweetened with banana and berries instead of thick syrup.",
+        "whyBetter": [
+          "Higher whole-grain fiber than white bread + jam",
+          "Far lower added sugar per bite",
+          "Make-ahead option for busy mornings"
+        ],
+        "artworkType": "oats-cookies",
+        "nutrition": {
+          "calories": 132,
+          "totalFat": 4,
+          "saturatedFat": 0.8,
+          "carbohydrates": 21,
+          "sugar": 6,
+          "protein": 3.5,
+          "sodium": 55
+        },
+        "image": "/src/assets/images/alt_oats_cookies_1798455373332.jpg",
+        "recipe": {
+          "prepTime": "8 mins",
+          "cookTime": "14 mins",
+          "servings": "6 cookies",
+          "ingredients": [
+            "1 cup rolled oats",
+            "1 ripe mashed banana",
+            "2 tbsp chopped dried berries or raisins",
+            "1/2 tsp cinnamon"
+          ],
+          "steps": [
+            "Mix mashed banana, oats, cinnamon, and dried berries into a soft dough.",
+            "Shape into 6 small flattened cookies on parchment paper.",
+            "Bake at 180°C for 12–14 minutes until edges turn lightly golden."
+          ],
+          "tip": "Store in an airtight box for up to 3 days for instant grab-and-go school or office snacks."
+        }
+      }
+    ]
+  },
+  {
+    "id": "real-fruit-power",
+    "name": "Real Fruit Power Mixed Fruit",
+    "brand": "Dabur",
+    "category": "Beverages",
+    "shortDescription": "Packaged tetra-pack mixed fruit beverage made from concentrated fruit juices, water, and added sugar.",
+    "image": "/src/assets/images/real_fruit_orig_1798734863317.jpg",
+    "artworkKey": "real-fruit-power",
+    "servingSize": "1 glass (200 ml)",
+    "servingGrams": 200,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values per 200 ml serving based on typical Indian packaged mixed-fruit juice cartons.",
+    "primaryLabels": [
+      "High in Sugar",
+      "Low Whole Fiber"
+    ],
+    "nutrition": {
+      "calories": 114,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 28,
+      "sugar": 25,
+      "protein": 0.4,
+      "sodium": 20
+    },
+    "ingredients": [
+      {
+        "name": "Water & Fruit Juice Concentrates",
+        "purpose": "Reconstituted apple, orange, pineapple, mango, and guava juices.",
+        "note": "Provides fruity flavor and vitamin C, but loses natural fruit pulp fiber.",
+        "level": "neutral"
+      },
+      {
+        "name": "Sugar (Sucrose)",
+        "purpose": "Standardizes sweetness across seasonal fruit batches.",
+        "note": "Combined with natural fruit sugars, a 200 ml glass hits ~25 g (~6 tsp) total sugar.",
+        "level": "limit"
+      },
+      {
+        "name": "Acidity Regulator (INS 330 – Citric Acid)",
+        "purpose": "Gives crisp tangy fruit balance and shelf stability.",
+        "note": "Standard in ambient tetra-pack beverages.",
+        "level": "neutral"
+      },
+      {
+        "name": "Stabilizer (INS 440 – Pectin)",
+        "purpose": "Helps keep fruit solids suspended smoothly.",
+        "note": "Plant-derived additive; minimal concern.",
+        "level": "neutral"
+      },
+      {
+        "name": "Natural & Nature-Identical Flavours",
+        "purpose": "Keeps the signature mixed-fruit aroma consistent.",
+        "note": "No significant calorie impact.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "Feels healthier than cola, yet one 200 ml glass packs nearly 6 teaspoons of fast-absorbing liquid sugar with almost no fiber.",
+      "points": [
+        {
+          "label": "Free Liquid Sugar",
+          "level": "high",
+          "explanation": "Both added sugar and concentrated juice sugars digest rapidly, spiking blood glucose far faster than eating a whole apple or orange."
+        },
+        {
+          "label": "Missing Fiber",
+          "level": "high",
+          "explanation": "Whole fruits take chewing and keep you full; packaged juice offers almost zero dietary fiber."
+        },
+        {
+          "label": "Vitamin C Presence",
+          "level": "balanced",
+          "explanation": "Supplies modest vitamin C per glass, though fresh seasonal fruit delivers far more overall nutrition."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Check the carton back panel for added-sugar grams."
+    },
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 4.5,
+      "summary": "A convenient occasional beverage, not a replacement for eating fresh whole fruits or drinking plain water.",
+      "recommendedFrequency": "Occasional small glass — prioritize whole fruits daily",
+      "whoShouldLimit": [
+        "People with diabetes or prediabetes",
+        "Anyone watching weight or triglyceride levels",
+        "Children drinking juice boxes daily instead of water"
+      ],
+      "saferWayToEat": "Dilute half a glass of juice with half chilled plain water, drink with a balanced meal rather than alone, and swap most days for whole seasonal fruit."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No bans — high-sugar juice labeling rules are tightening globally",
+      "summary": "Sold broadly across India and export markets. Public health bodies in India, the UK, and the US all recommend limiting fruit juice servings to small portions because free sugars add up quickly.",
+      "countries": [
+        {
+          "country": "India (FSSAI)",
+          "status": "Compliant — Sugar Disclosure",
+          "year": "Ongoing",
+          "reason": "Cartons must clearly differentiate 100% juice from reconstituted beverages with added sugar."
+        },
+        {
+          "country": "United Kingdom (NHS)",
+          "status": "Portion Guidance (150 ml max)",
+          "year": "Ongoing",
+          "reason": "Advises capping fruit juice at one 150 ml glass per day due to free sugars."
+        },
+        {
+          "country": "United States (AAP)",
+          "status": "Child Serving Caps",
+          "year": "Ongoing",
+          "reason": "Recommends zero juice for babies under 1 year and limited small portions for older children."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "juice-alt-coconut-water",
+        "name": "Fresh Tender Coconut Water",
+        "category": "Natural Hydrator",
+        "servingSize": "1 glass (240 ml)",
+        "shortDescription": "Unprocessed coconut water packed with potassium and roughly one-fourth the sugar of packaged juice.",
+        "whyBetter": [
+          "75% less sugar than a 200 ml mixed fruit juice glass",
+          "Naturally rich in hydrating potassium",
+          "Zero concentrates or added sugar"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 46,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 9,
+          "sugar": 6,
+          "protein": 1.7,
+          "sodium": 60
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 chilled tender coconut",
+            "Fresh mint sprig (optional)"
+          ],
+          "steps": [
+            "Pour fresh chilled coconut water straight into a glass.",
+            "Garnish with mint if desired and enjoy immediately."
+          ],
+          "tip": "Eat a whole orange or guava alongside instead of drinking sweet juice."
+        }
+      },
+      {
+        "id": "juice-alt-lemon-water",
+        "name": "Classic Fresh Nimbu Pani",
+        "category": "Vitamin C Drink",
+        "servingSize": "1 glass (250 ml)",
+        "shortDescription": "Bright, tangy freshly squeezed lemon water customized to your preferred sweetness.",
+        "whyBetter": [
+          "Fractional sugar and calories compared to tetra packs",
+          "Freshly pressed vitamin C right before drinking",
+          "Refreshes effectively on hot days"
+        ],
+        "artworkType": "lemon-water",
+        "nutrition": {
+          "calories": 22,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 5.5,
+          "sugar": 4,
+          "protein": 0.1,
+          "sodium": 85
+        },
+        "image": "/src/assets/images/alt_lemon_water_1798388631721.jpg",
+        "recipe": {
+          "prepTime": "3 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "250 ml chilled filtered water",
+            "Juice of 1/2 lemon",
+            "1 tsp jaggery or honey (optional)",
+            "Pinch of black salt"
+          ],
+          "steps": [
+            "Combine chilled water, fresh lemon juice, and black salt.",
+            "Dissolve optional sweetener well and serve cold."
+          ],
+          "tip": "Drop in fresh cucumber or orange slices for subtle fruit aroma."
+        }
+      },
+      {
+        "id": "juice-alt-sparkling-lime",
+        "name": "Sparkling Lime Splash",
+        "category": "Low-Sugar Cooler",
+        "servingSize": "1 tall glass (250 ml)",
+        "shortDescription": "Light sparkling water infused with fresh lime zest and crushed ice for zero-guilt fizz.",
+        "whyBetter": [
+          "Over 90% less sugar than packaged fruit juice",
+          "Zero juice concentrates or added flavours",
+          "Crisp, satisfying beverage alongside meals"
+        ],
+        "artworkType": "sparkling-water",
+        "nutrition": {
+          "calories": 10,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 2.5,
+          "sugar": 0.8,
+          "protein": 0,
+          "sodium": 20
+        },
+        "image": "/src/assets/images/alt_sparkling_lime_1798455372084.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "250 ml chilled soda/sparkling water",
+            "1 tbsp fresh lime juice",
+            "4 crushed mint leaves and ice"
+          ],
+          "steps": [
+            "Place ice and mint leaves in a tall glass.",
+            "Pour sparkling water and squeeze fresh lime on top.",
+            "Stir gently once and drink fresh."
+          ],
+          "tip": "Freeze leftover pomegranate seeds into ice cubes for a festive fruit twist."
+        }
+      }
+    ]
+  },
+  {
+    "id": "nescafe-classic",
+    "name": "Nescafé Classic Instant Coffee",
+    "brand": "Nestlé",
+    "category": "Beverages",
+    "shortDescription": "100% pure soluble coffee granules with zero added sugar or fat when prepared black.",
+    "image": "/src/assets/images/nescafe_classic_orig_1798734863891.jpg",
+    "artworkKey": "nescafe-classic",
+    "servingSize": "1 cup black (1.8 g in 150 ml water)",
+    "servingGrams": 150,
+    "isPopular": true,
+    "sampleDataNote": "Values represent 1 cup prepared black with hot water only (no milk or sugar). Adding milk and sugar raises calories significantly.",
+    "primaryLabels": [
+      "0g Sugar (Black)",
+      "Contains Caffeine"
+    ],
+    "nutrition": {
+      "calories": 2,
+      "totalFat": 0,
+      "saturatedFat": 0,
+      "carbohydrates": 0.3,
+      "sugar": 0,
+      "protein": 0.1,
+      "sodium": 2
+    },
+    "ingredients": [
+      {
+        "name": "100% Pure Soluble Coffee (Robusta & Arabica Blend)",
+        "purpose": "Roasted and spray-dried coffee extract providing aroma and caffeine.",
+        "note": "Naturally free from added sugar, oil, or preservatives; ~55–65 mg caffeine per cup.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A clean single-ingredient beverage when enjoyed black in moderation. The main watch-outs are excessive caffeine timing and heavy added sugar or cream.",
+      "points": [
+        {
+          "label": "Zero Sugar & Low Calorie (Black)",
+          "level": "balanced",
+          "explanation": "On its own, pure coffee adds virtually zero calories, carbs, or fat, and supplies beneficial polyphenol antioxidants."
+        },
+        {
+          "label": "Caffeine Sensitivity",
+          "level": "moderate",
+          "explanation": "Each 1.8 g cup gives roughly 55–65 mg caffeine — excessive cups can trigger acidity, jitteriness, or poor sleep."
+        },
+        {
+          "label": "Hidden Sugar When Mixed",
+          "level": "moderate",
+          "explanation": "Adding 2 spoons of sugar plus full-cream milk turns a 2 kcal cup into a 120+ kcal sweet beverage."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Monitor caffeine intake during pregnancy or with hypertension."
+    },
+    "bodySafety": {
+      "level": "Occasional Treat",
+      "ratingOutOf10": 7.2,
+      "summary": "One of the cleaner packaged items on the shelf since it is 100% pure coffee with zero additives. Keep it to 1–2 mindful cups daily without overloading sugar.",
+      "recommendedFrequency": "1–2 cups per day for healthy adults",
+      "whoShouldLimit": [
+        "People with acidity, GERD, ulcers, or sleep issues",
+        "People with uncontrolled high blood pressure or heart palpitations",
+        "Children, teenagers, and pregnant women (cap caffeine closely)"
+      ],
+      "saferWayToEat": "Drink after breakfast rather than on an empty stomach, skip heavy sugar, and avoid caffeine after 4 PM for deeper sleep."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No bans — sold globally under standard coffee purity laws",
+      "summary": "Pure soluble coffee is widely permitted worldwide. Standard food safety laws mainly regulate maximum allowable caffeine disclosures and acrylamide limits in roasting.",
+      "countries": [
+        {
+          "country": "India (FSSAI)",
+          "status": "Compliant",
+          "year": "Ongoing",
+          "reason": "Must be 100% pure coffee extract without chicory to carry the \"Classic / Pure\" designation."
+        },
+        {
+          "country": "European Union",
+          "status": "Compliant",
+          "year": "Ongoing",
+          "reason": "Monitored under EU benchmark levels for roasting byproducts like acrylamide."
+        },
+        {
+          "country": "United States",
+          "status": "Compliant",
+          "year": "Ongoing",
+          "reason": "Sold widely; standard adult guidance caps total daily caffeine around 400 mg from all sources."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "coffee-alt-hibiscus-tea",
+        "name": "Chilled Herbal Hibiscus Tea",
+        "category": "Caffeine-Free Swap",
+        "servingSize": "1 cup (240 ml)",
+        "shortDescription": "Antioxidant-rich tart herbal infusion ideal for late afternoon breaks without caffeine jitters.",
+        "whyBetter": [
+          "100% caffeine-free for calm evening sipping",
+          "Gentle on acid reflux and sleep cycles",
+          "Naturally bright flavor needing little to no sugar"
+        ],
+        "artworkType": "herbal-iced-tea",
+        "nutrition": {
+          "calories": 12,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 3,
+          "sugar": 1,
+          "protein": 0,
+          "sodium": 5
+        },
+        "image": "/src/assets/images/alt_iced_hibiscus_tea_1798455416073.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "5 mins",
+          "servings": "1 cup",
+          "ingredients": [
+            "1 hibiscus tea bag",
+            "240 ml hot water",
+            "Slice of ginger or lemon (optional)"
+          ],
+          "steps": [
+            "Steep hibiscus bag in hot water for 4–5 minutes.",
+            "Serve warm with a slice of ginger, or chill over ice for summer afternoons."
+          ],
+          "tip": "A pinch of cinnamon naturally softens the tartness without adding sugar."
+        }
+      },
+      {
+        "id": "coffee-alt-warm-lemon",
+        "name": "Warm Ginger Lemon Water",
+        "category": "Morning Wake-Up",
+        "servingSize": "1 mug (250 ml)",
+        "shortDescription": "Soothing caffeine-free morning drink that wakes up hydration gently before breakfast.",
+        "whyBetter": [
+          "Zero caffeine and helps morning rehydration",
+          "Gentle boost of vitamin C and aroma",
+          "No sleep disruption or afternoon crash"
+        ],
+        "artworkType": "lemon-water",
+        "nutrition": {
+          "calories": 15,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 4,
+          "sugar": 1,
+          "protein": 0.1,
+          "sodium": 5
+        },
+        "image": "/src/assets/images/alt_lemon_water_1798388631721.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "2 mins",
+          "servings": "1 mug",
+          "ingredients": [
+            "250 ml warm (not boiling) water",
+            "1 tbsp fresh lemon juice",
+            "2 thin slices of fresh ginger"
+          ],
+          "steps": [
+            "Steep ginger slices in warm water for 2 minutes.",
+            "Add fresh lemon juice just before sipping."
+          ],
+          "tip": "Keep water lukewarm so delicate vitamin C is preserved."
+        }
+      },
+      {
+        "id": "coffee-alt-coconut-water",
+        "name": "Fresh Tender Coconut Water",
+        "category": "Natural Energy",
+        "servingSize": "1 glass (240 ml)",
+        "shortDescription": "Naturally refreshing electrolyte drink that relieves afternoon sluggishness caused by dehydration.",
+        "whyBetter": [
+          "Hydrates instead of acting as a mild stimulant",
+          "Rich in natural potassium without caffeine",
+          "Refreshing whole-food drink"
+        ],
+        "artworkType": "coconut-water",
+        "nutrition": {
+          "calories": 46,
+          "totalFat": 0,
+          "saturatedFat": 0,
+          "carbohydrates": 9,
+          "sugar": 6,
+          "protein": 1.7,
+          "sodium": 60
+        },
+        "image": "/src/assets/images/alt_coconut_water_1798388632669.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "0 mins",
+          "servings": "1 glass",
+          "ingredients": [
+            "1 fresh chilled green coconut"
+          ],
+          "steps": [
+            "Crack open fresh coconut and pour straight into a clean glass.",
+            "Sip chilled during mid-day slumps."
+          ],
+          "tip": "Often afternoon tiredness is mild dehydration rather than needing more coffee."
+        }
+      }
+    ]
+  },
+  {
+    "id": "amul-cheese",
+    "name": "Amul Processed Cheese",
+    "brand": "Amul",
+    "category": "Dairy & Cheese",
+    "shortDescription": "Classic Indian processed cheddar cheese cubes providing protein and calcium alongside high sodium and saturated fat.",
+    "image": "/src/assets/images/amul_cheese_orig_1798734865284.jpg",
+    "artworkKey": "amul-cheese",
+    "servingSize": "1 cube (25 g)",
+    "servingGrams": 25,
+    "isPopular": true,
+    "sampleDataNote": "Illustrative sample values per 25 g processed cheese cube based on typical retail nutrition labels.",
+    "primaryLabels": [
+      "High Sodium",
+      "High Saturated Fat"
+    ],
+    "nutrition": {
+      "calories": 78,
+      "totalFat": 6.2,
+      "saturatedFat": 4,
+      "carbohydrates": 0.4,
+      "sugar": 0,
+      "protein": 5,
+      "sodium": 300
+    },
+    "ingredients": [
+      {
+        "name": "Cheese (Milk Solids, Bacterial Culture, Veg Rennet)",
+        "purpose": "Base dairy ingredient supplying protein, calcium, and savory flavor.",
+        "note": "Naturally rich in calcium and zero added sugar.",
+        "level": "neutral"
+      },
+      {
+        "name": "Butter / Milk Fat",
+        "purpose": "Adds creamy melt and rich mouthfeel.",
+        "note": "Raises saturated fat to about 4 g per small cube.",
+        "level": "moderate"
+      },
+      {
+        "name": "Emulsifying Salts (Sodium Citrate / Phosphates)",
+        "purpose": "Prevents oil separation so the cheese melts evenly and keeps shelf life.",
+        "note": "Major contributor to the elevated sodium (~300 mg per cube).",
+        "level": "limit"
+      },
+      {
+        "name": "Common Salt",
+        "purpose": "Seasoning and preservation.",
+        "note": "Stacks quickly when added on top of salted bread, Maggi, or parathas.",
+        "level": "limit"
+      },
+      {
+        "name": "Preservative (INS 200 – Sorbic Acid)",
+        "purpose": "Prevents mold growth inside individually wrapped cubes.",
+        "note": "Approved in small dairy concentrations.",
+        "level": "neutral"
+      }
+    ],
+    "healthConsiderations": {
+      "summary": "A convenient protein and calcium boost in a tiny cube — balanced against noticeably high sodium and saturated fat from butterfat and emulsifying salts.",
+      "points": [
+        {
+          "label": "High Sodium Density",
+          "level": "high",
+          "explanation": "One 25 g cube packs ~300 mg sodium (15% of an adult daily limit) — two cubes on salted snacks add up rapidly."
+        },
+        {
+          "label": "Saturated Fat Content",
+          "level": "high",
+          "explanation": "4 g saturated fat per small cube requires portion balance for heart and cholesterol health."
+        },
+        {
+          "label": "Protein & Calcium Source",
+          "level": "balanced",
+          "explanation": "5 g complete dairy protein and solid calcium with zero sugar make it filling in small amounts."
+        }
+      ],
+      "disclaimer": "General nutrition information only — not medical advice. Avoid if you have a milk allergy."
+    },
+    "bodySafety": {
+      "level": "Moderate Caution",
+      "ratingOutOf10": 5.4,
+      "summary": "Nutritiously useful in small measured amounts for growing children and healthy adults, provided you account for its salt and saturated fat elsewhere in the meal.",
+      "recommendedFrequency": "1 cube occasionally (2–3 times per week)",
+      "whoShouldLimit": [
+        "People with high blood pressure or kidney concerns (high sodium & phosphates)",
+        "People managing high LDL cholesterol",
+        "Anyone with a milk allergy or strong lactose sensitivity"
+      ],
+      "saferWayToEat": "Grate 1 cube over veggie sandwiches, omelettes, or salads for flavor coverage — and skip sprinkling extra salt on that dish."
+    },
+    "countryRestrictions": {
+      "status": "no-blanket-ban",
+      "headline": "No bans — processed cheese carries sodium/phosphate advisories globally",
+      "summary": "Permitted worldwide, though nutrition guidelines typically distinguish natural fermented cheeses or low-salt paneer from processed cheeses containing emulsifying sodium salts.",
+      "countries": [
+        {
+          "country": "India (FSSAI)",
+          "status": "Compliant",
+          "year": "Ongoing",
+          "reason": "Clearly labeled as \"Processed Cheese\" under dairy composition standards."
+        },
+        {
+          "country": "United Kingdom & EU",
+          "status": "Amber/Red Salt & Fat Label",
+          "year": "Ongoing",
+          "reason": "High saturated fat and sodium per 100 g display warning traffic-light scores."
+        },
+        {
+          "country": "Global Nutrition Bodies",
+          "status": "Moderation Advised",
+          "year": "Ongoing",
+          "reason": "Whole low-salt dairy (curd, paneer, cottage cheese) is favored for daily use."
+        }
+      ]
+    },
+    "alternatives": [
+      {
+        "id": "cheese-alt-makhana",
+        "name": "Roasted Makhana (Fox Nuts)",
+        "category": "Light Savory Snack",
+        "servingSize": "1 large bowl (25 g)",
+        "shortDescription": "Airy fox nuts dry-roasted with a light spray of ghee, pepper, and turmeric for crunch without heavy sodium.",
+        "whyBetter": [
+          "Over 70% less sodium and saturated fat than processed cheese",
+          "Naturally gluten-free and dairy-free",
+          "Larger, more filling portion for fewer calories"
+        ],
+        "artworkType": "roasted-makhana",
+        "nutrition": {
+          "calories": 88,
+          "totalFat": 1.5,
+          "saturatedFat": 0.4,
+          "carbohydrates": 16,
+          "sugar": 0.2,
+          "protein": 2.6,
+          "sodium": 65
+        },
+        "image": "/src/assets/images/alt_roasted_makhana_1798388632721.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "6 mins",
+          "servings": "1 bowl",
+          "ingredients": [
+            "1 cup plain makhana (fox nuts)",
+            "1/2 tsp ghee or olive oil",
+            "Pinch of turmeric, black pepper, and light salt"
+          ],
+          "steps": [
+            "Dry-roast makhana on low heat for 5–6 minutes until crisp.",
+            "Drizzle ghee, toss with turmeric and black pepper, and serve warm."
+          ],
+          "tip": "Nutritional yeast gives a delicious cheesy flavor without dairy or excess salt."
+        }
+      },
+      {
+        "id": "cheese-alt-crackers",
+        "name": "Multigrain Seeded Crackers",
+        "category": "Savory Bite",
+        "servingSize": "4 crackers (~28 g)",
+        "shortDescription": "Crisp whole-grain crackers baked with flax, sesame, and herbs for fiber-rich snacking.",
+        "whyBetter": [
+          "Lower saturated fat and sodium per serving",
+          "Supplies whole-grain fiber and omega-3 seeds",
+          "Great base for fresh hummus or hung curd dip"
+        ],
+        "artworkType": "multigrain-crackers",
+        "nutrition": {
+          "calories": 118,
+          "totalFat": 4.5,
+          "saturatedFat": 0.6,
+          "carbohydrates": 16,
+          "sugar": 1,
+          "protein": 3.4,
+          "sodium": 130
+        },
+        "image": "/src/assets/images/alt_multigrain_crackers_1798455418988.jpg",
+        "recipe": {
+          "prepTime": "8 mins",
+          "cookTime": "15 mins",
+          "servings": "12 crackers",
+          "ingredients": [
+            "1 cup whole wheat flour",
+            "2 tbsp mixed flax & sesame seeds",
+            "2 tbsp olive oil, pinch of ajwain & light salt",
+            "Water as needed"
+          ],
+          "steps": [
+            "Mix dry ingredients and olive oil, then knead into a firm dough with water.",
+            "Roll thin, prick lightly with a fork, and cut into squares.",
+            "Bake at 180°C for 12–15 minutes until golden and crisp."
+          ],
+          "tip": "Top with homemade unsalted paneer mash and cracked pepper for a fresh cheese swap."
+        }
+      },
+      {
+        "id": "cheese-alt-roasted-chana",
+        "name": "Roasted Chana (Dry Chickpeas)",
+        "category": "High-Protein Swap",
+        "servingSize": "1 handful (30 g)",
+        "shortDescription": "Crunchy protein-and-fiber-packed roasted chickpeas for savory cravings without saturated fat.",
+        "whyBetter": [
+          "Nearly zero saturated fat and very low sodium",
+          "High plant protein + fiber keeps blood sugar steady",
+          "Dairy-free and inexpensive everyday staple"
+        ],
+        "artworkType": "roasted-chana",
+        "nutrition": {
+          "calories": 108,
+          "totalFat": 1.8,
+          "saturatedFat": 0.2,
+          "carbohydrates": 18,
+          "sugar": 1.5,
+          "protein": 5.8,
+          "sodium": 25
+        },
+        "image": "/src/assets/images/alt_roasted_chana_1798388633420.jpg",
+        "recipe": {
+          "prepTime": "2 mins",
+          "cookTime": "5 mins",
+          "servings": "1 serving",
+          "ingredients": [
+            "1/4 cup unsalted roasted chana",
+            "Pinch of chaat masala or roasted cumin",
+            "Squeeze of lime with chopped onion & tomato (optional)"
+          ],
+          "steps": [
+            "Toss roasted chana lightly with roasted cumin and black pepper.",
+            "Add finely chopped cucumber, tomato, and lime juice for a quick chaat bowl."
+          ],
+          "tip": "Pair with a spoonful of fresh unsalted hung curd for calcium and creamy texture."
+        }
+      }
+    ]
   }
 ]

@@ -1,5 +1,5 @@
 import { motion, AnimatePresence } from 'framer-motion';
-import { ArrowDownRight, ArrowUpRight, Minus } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Loader2, Minus } from 'lucide-react';
 import type { AlternativeItem, Product } from '../types/product';
 import { NUTRIENT_META } from '../utils/nutrition';
 import ProductArtwork, { AlternativeArtwork } from './ProductArtwork';
@@ -7,9 +7,14 @@ import ProductArtwork, { AlternativeArtwork } from './ProductArtwork';
 interface ProductComparisonProps {
   product: Product;
   alternative: AlternativeItem;
+  alternativeImageLoading?: boolean;
 }
 
-export default function ProductComparison({ product, alternative }: ProductComparisonProps) {
+export default function ProductComparison({
+  product,
+  alternative,
+  alternativeImageLoading = false,
+}: ProductComparisonProps) {
   return (
     <AnimatePresence mode="wait">
       <motion.div
@@ -42,11 +47,17 @@ export default function ProductComparison({ product, alternative }: ProductCompa
 
           <div className="flex items-center gap-3 bg-[#F6FAF6] p-4 sm:gap-4 sm:p-6">
             <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F4F6F3] sm:h-20 sm:w-24">
-              <AlternativeArtwork
-                type={alternative.artworkType}
-                image={alternative.image}
-                alt={alternative.name}
-              />
+              {alternativeImageLoading && !alternative.image ? (
+                <div className="flex h-full w-full animate-pulse items-center justify-center bg-[#E7EFE5] text-[#15803D]">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                </div>
+              ) : (
+                <AlternativeArtwork
+                  type={alternative.artworkType}
+                  image={alternative.image}
+                  alt={alternative.name}
+                />
+              )}
             </div>
             <div className="min-w-0">
               <p className="text-xs font-medium text-[#15803D]">Better alternative</p>

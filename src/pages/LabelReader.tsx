@@ -728,8 +728,8 @@ export default function LabelReader() {
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#E4EFE7] sm:text-base">
                 {t(
-                  'Found a packaged product outside our 12? Upload a photo of its ingredients list to extract every word and get clear, plain-language explanations for each ingredient.',
-                  'हमारे 12 उत्पादों के अलावा कोई पैकेट बंद खाने की चीज़ मिली? उसकी सामग्री सूची की फ़ोटो अपलोड करें और हर शब्द व सामग्री का आसान हिंदी में मतलब जानें।'
+                  'Found a packaged product outside our 18? Upload a photo of its ingredients list to extract every word and get clear, plain-language explanations for each ingredient.',
+                  'हमारे 18 उत्पादों के अलावा कोई पैकेट बंद खाने की चीज़ मिली? उसकी सामग्री सूची की फ़ोटो अपलोड करें और हर शब्द व सामग्री का आसान हिंदी में मतलब जानें।'
                 )}
               </p>
             </motion.div>

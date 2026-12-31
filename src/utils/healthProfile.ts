@@ -1,5 +1,6 @@
 import type {
   AllergyKey,
+  ExtraHealthIssueKey,
   ForYouEvaluation,
   ForYouFinding,
   HealthProfile,
@@ -12,9 +13,99 @@ export const HEALTH_PROFILE_STORAGE_KEY = 'eatwise_health_profile_v1';
 export const EMPTY_HEALTH_PROFILE: HealthProfile = {
   diabetes: false,
   highBp: false,
+  healthIssues: [],
   allergies: [],
   diet: 'none',
 };
+
+export const EXTRA_HEALTH_ISSUE_OPTIONS: Array<{
+  key: ExtraHealthIssueKey;
+  label: string;
+  hi: string;
+  shortDesc: string;
+  shortDescHi: string;
+}> = [
+  {
+    key: 'cholesterol',
+    label: 'High Cholesterol',
+    hi: 'हाई कोलेस्ट्रॉल',
+    shortDesc: 'Flags trans fats & heavy saturated oils',
+    shortDescHi: 'ट्रांस फैट व भारी संतृप्त तेल की जांच',
+  },
+  {
+    key: 'thyroid',
+    label: 'Thyroid',
+    hi: 'थायरॉइड',
+    shortDesc: 'Watches concentrated soy & medicine spacing',
+    shortDescHi: 'सोया व दवा के अंतराल का ध्यान',
+  },
+  {
+    key: 'pcos',
+    label: 'PCOS',
+    hi: 'पीसीओएस (PCOS)',
+    shortDesc: 'Checks sugar, maida & refined carbs',
+    shortDescHi: 'चीनी, मैदा व रिफाइंड कार्ब्स की जांच',
+  },
+  {
+    key: 'kidney',
+    label: 'Kidney Care',
+    hi: 'किडनी केयर',
+    shortDesc: 'Watches sodium & phosphate additives',
+    shortDescHi: 'सोडियम व फॉस्फेट एडिटिव्स की जांच',
+  },
+  {
+    key: 'acidity',
+    label: 'Acidity / GERD',
+    hi: 'एसिडिटी / गैस',
+    shortDesc: 'Notes spicy, acidic or caffeinated cues',
+    shortDescHi: 'तीखे, खट्टे व कैफ़ीन तत्वों की जांच',
+  },
+  {
+    key: 'uricAcid',
+    label: 'Uric Acid',
+    hi: 'यूरिक एसिड',
+    shortDesc: 'Flags high-purine & excess fructose items',
+    shortDescHi: 'हाई-प्यूरिन व अधिक फ्रक्टोज़ की जांच',
+  },
+  {
+    key: 'anemia',
+    label: 'Low Iron',
+    hi: 'आयरन की कमी',
+    shortDesc: 'Notes tea/coffee blockers & iron cues',
+    shortDescHi: 'चाय/कॉफ़ी अवरोधक व आयरन संकेत',
+  },
+  {
+    key: 'weightLoss',
+    label: 'Weight Control',
+    hi: 'वज़न नियंत्रण',
+    shortDesc: 'Watches added sugar, maida & heavy oils',
+    shortDescHi: 'चीनी, मैदा व भारी तेल पर नज़र',
+  },
+];
+
+export const VALID_EXTRA_HEALTH_ISSUES = new Set<ExtraHealthIssueKey>(
+  EXTRA_HEALTH_ISSUE_OPTIONS.map((item) => item.key)
+);
+
+const TRANS_FAT_RE =
+  /\b(trans\s*fat|partially\s+hydrogenated|hydrogenated\s+(?:vegetable\s+)?oil|vanaspati|margarine)\b/i;
+const SAT_FAT_OIL_RE =
+  /\b(palm\s+oil|palm\s+kernel|palmolein|coconut\s+oil|shortening|butter|ghee|cream|lard|tallow|milk\s+fat)\b/i;
+const THYROID_SOY_RE =
+  /\b(soy\s+protein|soya\s+protein|soy\s+isolate|soybean|soyabean|soya\s+flour|soy\s+flour|tofu|soya\s+chunks?|soy\s+sauce|soy\s+lecithin|soya\s+lecithin)\b/i;
+const REFINED_CARB_RE =
+  /\b(maida|refined\s+wheat\s+flour|refined\s+flour|all[\s-]?purpose\s+flour|high[\s-]?fructose\s+corn\s+syrup|hfcs|corn\s+syrup|glucose\s+syrup|invert\s+sugar|maltodextrin|dextrose)\b/i;
+const KIDNEY_ADDITIVE_RE =
+  /\b(phosphoric\s+acid|sodium\s+phosphate|potassium\s+chloride|potassium\s+phosphate|disodium\s+phosphate|trisodium\s+phosphate|monosodium\s+phosphate|calcium\s+phosphate|e338|e339|e340|e341|e450|e451|e452)\b/i;
+const ACIDITY_TRIGGER_RE =
+  /\b(red\s+chilli|red\s+chili|chilli\s+powder|chili\s+powder|cayenne|capsaicin|citric\s+acid|vinegar|acetic\s+acid|caffeine|coffee|carbonated|cola|black\s+pepper|garlic\s+powder|tamarind|jalapeno)\b/i;
+const HIGH_PURINE_RE =
+  /\b(organ\s+meat|liver|kidney|sweetbread|anchov(?:y|ies)|sardines?|mackerel|herring|shellfish|shrimp|prawns?|mussels?|scallops?|yeast\s+extract|beer|high[\s-]?fructose\s+corn\s+syrup|hfcs)\b/i;
+const MODERATE_PURINE_RE =
+  /\b(beef|pork|mutton|lamb|veal|bacon|sausage|salami|fructose|corn\s+syrup)\b/i;
+const IRON_BLOCKER_RE = /\b(black\s+tea|tea\s+extract|green\s+tea|coffee|caffeine|tannin)\b/i;
+const WEIGHT_HEAVY_RE =
+  /\b(palm\s+oil|palmolein|shortening|vanaspati|maida|refined\s+wheat\s+flour|refined\s+flour|high[\s-]?fructose\s+corn\s+syrup|corn\s+syrup|glucose\s+syrup|liquid\s+glucose|maltodextrin)\b/i;
 
 export const ALLERGY_OPTIONS: Array<{ key: AllergyKey; label: string; hi: string }> = [
   { key: 'milk', label: 'Milk', hi: 'दूध' },
@@ -123,11 +214,21 @@ export function loadHealthProfile(): HealthProfile {
     const allergies = Array.isArray(parsed.allergies)
       ? parsed.allergies.filter((k): k is AllergyKey => VALID_ALLERGIES.has(k as AllergyKey))
       : [];
+    const healthIssues = Array.isArray(parsed.healthIssues)
+      ? Array.from(
+          new Set(
+            parsed.healthIssues.filter((k): k is ExtraHealthIssueKey =>
+              VALID_EXTRA_HEALTH_ISSUES.has(k as ExtraHealthIssueKey)
+            )
+          )
+        )
+      : [];
     const diet =
       parsed.diet === 'veg' || parsed.diet === 'non-veg' ? parsed.diet : 'none';
     return {
       diabetes: Boolean(parsed.diabetes),
       highBp: Boolean(parsed.highBp),
+      healthIssues,
       allergies: Array.from(new Set(allergies)),
       diet,
     };
@@ -158,6 +259,7 @@ export function hasActiveHealthProfile(profile: HealthProfile): boolean {
   return (
     profile.diabetes ||
     profile.highBp ||
+    (profile.healthIssues?.length ?? 0) > 0 ||
     profile.allergies.length > 0 ||
     profile.diet !== 'none'
   );
@@ -167,9 +269,19 @@ export function countActiveProfileItems(profile: HealthProfile): number {
   return (
     (profile.diabetes ? 1 : 0) +
     (profile.highBp ? 1 : 0) +
+    (profile.healthIssues?.length ?? 0) +
     profile.allergies.length +
     (profile.diet !== 'none' ? 1 : 0)
   );
+}
+
+export function getExtraHealthIssueLabel(
+  key: ExtraHealthIssueKey,
+  language: 'en' | 'hi' = 'en'
+): string {
+  const found = EXTRA_HEALTH_ISSUE_OPTIONS.find((item) => item.key === key);
+  if (!found) return key;
+  return language === 'hi' ? found.hi : found.label;
 }
 
 function getAllergyLabel(key: AllergyKey, language: 'en' | 'hi' = 'en'): string {
@@ -486,6 +598,374 @@ export function evaluateLabelForProfile(
           ? 'शाकाहारी और मांसाहारी दोनों तरह की सामग्री आपकी चुनी हुई सेटिंग के अनुकूल हैं।'
           : 'Both vegetarian and non-vegetarian ingredients fit your selected diet setting.',
       });
+    }
+  }
+
+  // 5. Additional Health Checks (Cholesterol, Thyroid, PCOS, Kidney, Acidity, Uric Acid, Low Iron, Weight Control)
+  const extraIssues = Array.isArray(profile.healthIssues) ? profile.healthIssues : [];
+  for (const issue of extraIssues) {
+    if (issue === 'cholesterol') {
+      const label = hi ? 'हाई कोलेस्ट्रॉल' : 'High Cholesterol';
+      if (!hasIngredientText) {
+        findings.push({
+          id: 'issue-cholesterol',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — तेल व वसा की जानकारी साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — oil and fat ingredients were not clearly readable.',
+        });
+      } else {
+        const transHit = directText.match(TRANS_FAT_RE);
+        const satHit = directText.match(SAT_FAT_OIL_RE);
+        if (transHit) {
+          findings.push({
+            id: 'issue-cholesterol',
+            label,
+            status: 'avoid',
+            reason: hi
+              ? `हाइड्रोजनेटेड/ट्रांस फैट संकेत मिला: “${transHit[0]}”।`
+              : `Hydrogenated / trans-fat ingredient spotted: “${transHit[0]}”.`,
+          });
+        } else if (satHit) {
+          findings.push({
+            id: 'issue-cholesterol',
+            label,
+            status: 'occasionally',
+            reason: hi
+              ? `भारी वसा/तेल मिला: “${satHit[0]}” — मात्रा कम और कभी-कभार रखें।`
+              : `Saturated-fat source spotted: “${satHit[0]}” — keep portions small and occasional.`,
+          });
+        } else {
+          findings.push({
+            id: 'issue-cholesterol',
+            label,
+            status: 'no-concern',
+            reason: hi
+              ? 'पढ़े गए टेक्स्ट में ट्रांस फैट या पाम तेल नहीं मिला — पैकेट पर संतृप्त वसा जांचें।'
+              : 'No trans-fat or heavy saturated-oil words spotted — verify saturated fat on the packet.',
+          });
+        }
+      }
+    } else if (issue === 'thyroid') {
+      const label = hi ? 'थायरॉइड' : 'Thyroid';
+      if (!hasIngredientText) {
+        findings.push({
+          id: 'issue-thyroid',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — सामग्री सूची साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — ingredients list was not clearly readable.',
+        });
+      } else {
+        const soyHit = directText.match(THYROID_SOY_RE);
+        if (soyHit) {
+          findings.push({
+            id: 'issue-thyroid',
+            label,
+            status: 'occasionally',
+            reason: hi
+              ? `सोया सामग्री मिली: “${soyHit[0]}” — थायरॉइड की दवा के तुरंत बाद लेने से बचें।`
+              : `Soy ingredient spotted: “${soyHit[0]}” — avoid right around thyroid medicine timing.`,
+          });
+        } else {
+          findings.push({
+            id: 'issue-thyroid',
+            label,
+            status: 'no-concern',
+            reason: hi
+              ? 'सामग्री में सोया स्रोत नहीं मिला — पैकेट जांचते रहें।'
+              : 'No soy-based trigger words were spotted — continue double-checking the packet.',
+          });
+        }
+      }
+    } else if (issue === 'pcos') {
+      const label = hi ? 'पीसीओएस (PCOS)' : 'PCOS';
+      const highSugar =
+        sugar !== null && kind !== null && (kind === 'drink' ? sugar > 11.25 : sugar > 22.5);
+      const modSugar =
+        sugar !== null && kind !== null && (kind === 'drink' ? sugar > 2.5 : sugar > 5);
+      const refinedHit = hasIngredientText ? directText.match(REFINED_CARB_RE) : null;
+      if (sugar === null && !hasIngredientText) {
+        findings.push({
+          id: 'issue-pcos',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — चीनी या सामग्री सूची साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — sugar value and ingredients were not clearly readable.',
+        });
+      } else if (highSugar) {
+        findings.push({
+          id: 'issue-pcos',
+          label,
+          status: 'avoid',
+          reason: hi
+            ? `चीनी का स्तर ज़्यादा है (${sugar} ग्रा./100 ${kind === 'drink' ? 'मि.ली.' : 'ग्रा.'})।`
+            : `High sugar level (${sugar} g/100 ${kind === 'drink' ? 'ml' : 'g'}).`,
+        });
+      } else if (modSugar || refinedHit) {
+        findings.push({
+          id: 'issue-pcos',
+          label,
+          status: 'occasionally',
+          reason: hi
+            ? refinedHit
+              ? `रिफाइंड कार्ब/सिरप मिला: “${refinedHit[0]}”${modSugar ? ` और चीनी ${sugar} ग्रा.` : ''}।`
+              : `मध्यम चीनी स्तर (${sugar} ग्रा.) — प्रोटीन व फाइबर के साथ कभी-कभार लें।`
+            : refinedHit
+              ? `Refined carb/syrup spotted: “${refinedHit[0]}”${modSugar ? ` and sugar is ${sugar} g` : ''}.`
+              : `Moderate sugar (${sugar} g) — keep occasional and pair with protein/fiber.`,
+        });
+      } else if (sugar === null || kind === null) {
+        findings.push({
+          id: 'issue-pcos',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'रिफाइंड कार्ब नहीं मिले, लेकिन चीनी की मात्रा साफ़ नहीं पढ़ी गई — पैकेट जांचें।'
+            : 'No refined-carb words spotted, but sugar per 100 g/ml was unreadable — check the packet.',
+        });
+      } else {
+        findings.push({
+          id: 'issue-pcos',
+          label,
+          status: 'no-concern',
+          reason: hi
+            ? `चीनी कम (${sugar} ग्रा.) है और मुख्य रिफाइंड कार्ब नहीं मिले — कुल कार्ब्स भी देखें।`
+            : `Low sugar (${sugar} g) and no refined-carb triggers spotted — also check total carbs.`,
+        });
+      }
+    } else if (issue === 'kidney') {
+      const label = hi ? 'किडनी केयर' : 'Kidney Care';
+      const highSodium =
+        sodium !== null && kind !== null && (kind === 'drink' ? sodium > 300 : sodium > 600);
+      const modSodium =
+        sodium !== null && kind !== null && (kind === 'drink' ? sodium > 120 : sodium > 120);
+      const additiveHit = hasIngredientText ? directText.match(KIDNEY_ADDITIVE_RE) : null;
+      if (sodium === null && !hasIngredientText) {
+        findings.push({
+          id: 'issue-kidney',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — सोडियम व सामग्री साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — sodium and ingredients were not clearly readable.',
+        });
+      } else if (additiveHit || highSodium) {
+        findings.push({
+          id: 'issue-kidney',
+          label,
+          status: 'avoid',
+          reason: hi
+            ? additiveHit
+              ? `फॉस्फेट/पोटेशियम एडिटिव मिला: “${additiveHit[0]}”${highSodium ? ` और सोडियम ज़्यादा (${sodium} मि.ग्रा.)` : ''}।`
+              : `सोडियम ज़्यादा है (${sodium} मि.ग्रा./100 ${kind === 'drink' ? 'मि.ली.' : 'ग्रा.'})।`
+            : additiveHit
+              ? `Phosphate/potassium additive spotted: “${additiveHit[0]}”${highSodium ? ` and high sodium (${sodium} mg)` : ''}.`
+              : `High sodium for kidney care (${sodium} mg/100 ${kind === 'drink' ? 'ml' : 'g'}).`,
+        });
+      } else if (modSodium) {
+        findings.push({
+          id: 'issue-kidney',
+          label,
+          status: 'occasionally',
+          reason: hi
+            ? `मध्यम सोडियम है (${sodium} मि.ग्रा.) — डॉक्टर की बताई सीमा में ही लें।`
+            : `Moderate sodium (${sodium} mg) — keep portions within your doctor’s guidance.`,
+        });
+      } else if (sodium === null || kind === null) {
+        findings.push({
+          id: 'issue-kidney',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'फॉस्फेट एडिटिव नहीं मिले, लेकिन सोडियम साफ़ नहीं पढ़ा गया — पैकेट जांचें।'
+            : 'No phosphate additives spotted, but sodium per 100 g/ml was unreadable — check the packet.',
+        });
+      } else {
+        findings.push({
+          id: 'issue-kidney',
+          label,
+          status: 'no-concern',
+          reason: hi
+            ? `कम सोडियम (${sodium} मि.ग्रा.) और कोई फॉस्फेट एडिटिव नहीं दिखा — पैकेट जांचें।`
+            : `Low sodium (${sodium} mg) and no phosphate additives spotted — verify the packet.`,
+        });
+      }
+    } else if (issue === 'acidity') {
+      const label = hi ? 'एसिडिटी / गैस' : 'Acidity / GERD';
+      if (!hasIngredientText) {
+        findings.push({
+          id: 'issue-acidity',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — सामग्री सूची साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — ingredients text was not clearly readable.',
+        });
+      } else {
+        const hit = directText.match(ACIDITY_TRIGGER_RE);
+        if (hit) {
+          findings.push({
+            id: 'issue-acidity',
+            label,
+            status: 'occasionally',
+            reason: hi
+              ? `एसिडिटी बढ़ाने वाला तत्व मिल सकता है: “${hit[0]}” — खाली पेट लेने से बचें।`
+              : `Possible acidity trigger spotted: “${hit[0]}” — avoid on an empty stomach.`,
+          });
+        } else {
+          findings.push({
+            id: 'issue-acidity',
+            label,
+            status: 'no-concern',
+            reason: hi
+              ? 'पढ़े गए टेक्स्ट में सामान्य तीखे/एसिडिक ट्रिगर नहीं मिले।'
+              : 'No common spicy, acidic, or caffeinated triggers spotted in the readable text.',
+          });
+        }
+      }
+    } else if (issue === 'uricAcid') {
+      const label = hi ? 'यूरिक एसिड' : 'Uric Acid';
+      if (!hasIngredientText && sugar === null) {
+        findings.push({
+          id: 'issue-uric-acid',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — सामग्री और चीनी की जानकारी साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — ingredients and sugar text were not clearly readable.',
+        });
+      } else {
+        const highHit = hasIngredientText ? directText.match(HIGH_PURINE_RE) : null;
+        const modHit = hasIngredientText ? directText.match(MODERATE_PURINE_RE) : null;
+        const highSugar =
+          sugar !== null && kind !== null && (kind === 'drink' ? sugar > 11.25 : sugar > 22.5);
+        if (highHit) {
+          findings.push({
+            id: 'issue-uric-acid',
+            label,
+            status: 'avoid',
+            reason: hi
+              ? `हाई-प्यूरिन या HFCS तत्व मिला: “${highHit[0]}”।`
+              : `High-purine or HFCS ingredient spotted: “${highHit[0]}”.`,
+          });
+        } else if (modHit || highSugar) {
+          findings.push({
+            id: 'issue-uric-acid',
+            label,
+            status: 'occasionally',
+            reason: hi
+              ? modHit
+                ? `मध्यम जोखिम तत्व मिला: “${modHit[0]}” — मात्रा सीमित रखें।`
+                : `चीनी काफ़ी ज़्यादा है (${sugar} ग्रा.) — पानी ज़्यादा पिएं और कम लें।`
+              : modHit
+                ? `Moderate-risk trigger spotted: “${modHit[0]}” — keep portions limited.`
+                : `High sugar (${sugar} g) — limit frequent intake and stay hydrated.`,
+          });
+        } else {
+          findings.push({
+            id: 'issue-uric-acid',
+            label,
+            status: 'no-concern',
+            reason: hi
+              ? 'पढ़े गए टेक्स्ट में हाई-प्यूरिन या HFCS शब्द नहीं मिले।'
+              : 'No high-purine or HFCS trigger words spotted in the readable text.',
+          });
+        }
+      }
+    } else if (issue === 'anemia') {
+      const label = hi ? 'आयरन की कमी' : 'Low Iron';
+      if (!hasIngredientText) {
+        findings.push({
+          id: 'issue-anemia',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — सामग्री सूची साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — ingredients text was not clearly readable.',
+        });
+      } else {
+        const blocker = directText.match(IRON_BLOCKER_RE);
+        if (blocker) {
+          findings.push({
+            id: 'issue-anemia',
+            label,
+            status: 'occasionally',
+            reason: hi
+              ? `आयरन अवशोषण कम करने वाला तत्व मिला: “${blocker[0]}” — आयरन-युक्त खाने के साथ न लें।`
+              : `Iron-absorption blocker spotted: “${blocker[0]}” — avoid right alongside iron-rich meals.`,
+          });
+        } else {
+          findings.push({
+            id: 'issue-anemia',
+            label,
+            status: 'no-concern',
+            reason: hi
+              ? 'चाय/कॉफ़ी अवरोधक नहीं मिले — पैकेट पर आयरन % भी जांच सकते हैं।'
+              : 'No tea/coffee blockers spotted — check % Iron on the packet if available.',
+          });
+        }
+      }
+    } else if (issue === 'weightLoss') {
+      const label = hi ? 'वज़न नियंत्रण' : 'Weight Control';
+      const highSugar =
+        sugar !== null && kind !== null && (kind === 'drink' ? sugar > 11.25 : sugar > 22.5);
+      const modSugar =
+        sugar !== null && kind !== null && (kind === 'drink' ? sugar > 2.5 : sugar > 5);
+      const heavyHit = hasIngredientText ? directText.match(WEIGHT_HEAVY_RE) : null;
+      if (sugar === null && !hasIngredientText) {
+        findings.push({
+          id: 'issue-weight',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'अंदाज़ा नहीं लग सका — चीनी व सामग्री साफ़ नहीं पढ़ी गई।'
+            : 'Cannot judge, check the packet — sugar and ingredients were not clearly readable.',
+        });
+      } else if (highSugar) {
+        findings.push({
+          id: 'issue-weight',
+          label,
+          status: 'avoid',
+          reason: hi
+            ? `चीनी काफ़ी ज़्यादा है (${sugar} ग्रा./100 ${kind === 'drink' ? 'मि.ली.' : 'ग्रा.'})।`
+            : `High sugar (${sugar} g/100 ${kind === 'drink' ? 'ml' : 'g'}).`,
+        });
+      } else if (modSugar || heavyHit) {
+        findings.push({
+          id: 'issue-weight',
+          label,
+          status: 'occasionally',
+          reason: hi
+            ? heavyHit
+              ? `कैलोरी-घन / रिफाइंड तत्व मिला: “${heavyHit[0]}”${modSugar ? ` व चीनी ${sugar} ग्रा.` : ''}।`
+              : `मध्यम चीनी (${sugar} ग्रा.) — छोटी मात्रा में कभी-कभार लें।`
+            : heavyHit
+              ? `Calorie-dense / refined ingredient spotted: “${heavyHit[0]}”${modSugar ? ` and sugar ${sugar} g` : ''}.`
+              : `Moderate sugar (${sugar} g) — keep portions small and occasional.`,
+        });
+      } else if (sugar === null || kind === null) {
+        findings.push({
+          id: 'issue-weight',
+          label,
+          status: 'cannot-judge',
+          reason: hi
+            ? 'चीनी प्रति 100 ग्रा./मि.ली. साफ़ नहीं पढ़ी गई — पैकेट पर कैलोरी व चीनी जांचें।'
+            : 'Sugar per 100 g/ml was unreadable — check calories and sugar on the packet.',
+        });
+      } else {
+        findings.push({
+          id: 'issue-weight',
+          label,
+          status: 'no-concern',
+          reason: hi
+            ? `कम चीनी (${sugar} ग्रा.) है और मुख्य भारी तेल/मैदा नहीं मिले — कैलोरी प्रति सर्विंग जांचें।`
+            : `Low sugar (${sugar} g) and no refined/heavy-oil cues spotted — verify calories per serving.`,
+        });
+      }
     }
   }
 

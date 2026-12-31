@@ -1,10 +1,15 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useNavigate } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ArrowLeft, Check } from 'lucide-react';
+import { ArrowLeft, Check, Loader2 } from 'lucide-react';
 import ProductComparison from '../components/ProductComparison';
 import AlternativeRecipeCard from '../components/AlternativeRecipeCard';
 import ProductArtwork, { AlternativeArtwork } from '../components/ProductArtwork';
+import {
+  generateAlternativeImage,
+  getCachedAiAlternativeById,
+  updateCachedAiAlternativeImage,
+} from '../utils/aiAlternatives';
 import productsData from '../data/products.json';
 import type { Product } from '../types/product';
 
@@ -18,11 +23,45 @@ export default function CompareAndRecipe() {
   const navigate = useNavigate();
 
   const product = products.find((p) => p.id === productId);
-  const alternative = product?.alternatives.find((a) => a.id === alternativeId) || product?.alternatives[0];
+  const cachedMatch =
+    product && alternativeId ? getCachedAiAlternativeById(product.id, alternativeId) : null;
+  const swapList = cachedMatch?.list ?? product?.alternatives ?? [];
+  const baseAlternative =
+    cachedMatch?.item ??
+    product?.alternatives.find((a) => a.id === alternativeId) ??
+    product?.alternatives[0];
+
+  const [generatedImageUrl, setGeneratedImageUrl] = useState<string | null>(null);
+  const [imageLoading, setImageLoading] = useState(false);
+
+  const alternative = baseAlternative
+    ? { ...baseAlternative, image: baseAlternative.image || generatedImageUrl }
+    : undefined;
 
   useEffect(() => {
     window.scrollTo({ top: 0, behavior: 'auto' });
-  }, [productId, alternativeId]);
+    setGeneratedImageUrl(null);
+    if (!product || !cachedMatch || cachedMatch.item.image) {
+      setImageLoading(false);
+      return;
+    }
+
+    let cancelled = false;
+    setImageLoading(true);
+    void generateAlternativeImage(cachedMatch.item)
+      .then((url) => {
+        if (cancelled || !url) return;
+        updateCachedAiAlternativeImage(product.id, cachedMatch.language, cachedMatch.item.id, url);
+        setGeneratedImageUrl(url);
+      })
+      .finally(() => {
+        if (!cancelled) setImageLoading(false);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [productId, alternativeId, product?.id, cachedMatch?.item.id, cachedMatch?.item.image, cachedMatch?.language]);
 
   if (!product || !alternative) {
     return (
@@ -111,11 +150,17 @@ export default function CompareAndRecipe() {
           </div>
           <div className="overflow-hidden rounded-xl border border-[#BBF7D0] bg-[#F4F6F3]">
             <div className="aspect-[4/3]">
-              <AlternativeArtwork
-                type={alternative.artworkType}
-                image={alternative.image}
-                alt={alternative.name}
-              />
+              {imageLoading && !alternative.image ? (
+                <div className="flex h-full w-full animate-pulse items-center justify-center bg-[#E7EFE5] text-[#15803D]">
+                  <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+                </div>
+              ) : (
+                <AlternativeArtwork
+                  type={alternative.artworkType}
+                  image={alternative.image}
+                  alt={alternative.name}
+                />
+              )}
             </div>
             <p className="truncate px-3 py-2 text-xs font-semibold text-[#15803D]">
               Better swap
@@ -126,7 +171,7 @@ export default function CompareAndRecipe() {
 
       {/* Quick switch tabs between all 3 alternatives for this product */}
       <div className="mt-8 flex flex-wrap items-center gap-1.5 rounded-xl bg-[#EDF2EB] p-1.5">
-        {product.alternatives.map((alt) => {
+        {swapList.map((alt) => {
           const isCurrent = alt.id === alternative.id;
           return (
             <button
@@ -153,7 +198,11 @@ export default function CompareAndRecipe() {
           <h2 className="mb-4 font-display text-2xl font-semibold text-[#142018]">
             Side-by-Side Nutritional Comparison
           </h2>
-          <ProductComparison product={product} alternative={alternative} />
+          <ProductComparison
+            product={product}
+            alternative={alternative}
+            alternativeImageLoading={imageLoading}
+          />
         </section>
       </div>
     </motion.div>

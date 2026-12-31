@@ -704,6 +704,16 @@ const SUGGEST_DISHES_SCHEMA = {
             type: 'string',
             description: 'One short practical ingredient swap idea if something is missing.',
           },
+          tailoredNote: {
+            type: 'string',
+            description:
+              'When health conditions or allergies are provided, write 1 clear sentence explaining how this recipe was adapted for those needs. Empty string for general recipes.',
+          },
+          watchOutNote: {
+            type: 'string',
+            description:
+              'When health conditions or allergies are provided, write 1 short practical caution (e.g. portion limit, avoid right with medicine, or verify swap). Empty string if general or none.',
+          },
         },
         required: [
           'name',
@@ -775,13 +785,90 @@ const REGION_DIRECTIVES: Record<string, string> = {
   continental: 'Light healthy Continental / Café cuisine (grilled plates, warm grain bowls, herb dressings, crisp refreshing drinks).',
 };
 
+interface DishHealthProfilePayload {
+  healthIssues: string[];
+  allergies: string[];
+  diet: 'none' | 'veg' | 'non-veg';
+}
+
+const HEALTH_ISSUE_RECIPE_RULES: Record<string, string> = {
+  diabetes: 'Diabetes (keep added sugar zero/minimal, prefer low-GI high-fiber carbs, pair carbs with protein and healthy fats)',
+  highBp: 'High BP (strictly low sodium/salt, boost natural flavour with lemon, herbs, roasted cumin, ginger, and garlic)',
+  cholesterol: 'High Cholesterol (no trans fats, butter, cream, palm oil, or deep-frying; use minimal heart-healthy oil, oats, fiber, nuts/seeds, or lean proteins)',
+  thyroid: 'Thyroid (avoid concentrated/excess soy; cook cruciferous veggies like cabbage/broccoli/cauliflower well rather than raw; keep iodine/selenium-rich balance)',
+  pcos: 'PCOS (low-GI, avoid refined flour/maida and added sugar; emphasize protein, fiber, and anti-inflammatory spices like turmeric/cinnamon)',
+  kidney: 'Kidney Care (low sodium, avoid heavy phosphate additives and high-potassium excesses like concentrated tomato paste/spinach/banana unless moderate; keep portions sensible and remind to follow doctor guidance)',
+  acidity: 'Acidity / GERD (mild, soothing, low-oil, non-spicy; avoid heavy red chilli, excess raw onion/garlic, deep-frying, strong citrus, vinegar, and caffeine)',
+  uricAcid: 'Uric Acid / Gout (avoid organ meats, red meat, shellfish, high-purine seafood, beer/yeast extract, and high fructose; keep hydrating and moderate lentils/spinach)',
+  anemia: 'Low Iron / Anemia (boost iron-rich ingredients like spinach, dals, chana, amaranth, sesame, or lean meat paired with Vitamin C like lemon/bell pepper; avoid tea/coffee during meals)',
+  weightLoss: 'Weight Control (lighter calorie profile, minimal oil/sugar/maida, high protein and fiber for lasting fullness)',
+};
+
+function sanitizeHealthProfilePayload(raw: unknown): DishHealthProfilePayload | null {
+  if (!raw || typeof raw !== 'object') return null;
+  const obj = raw as Record<string, unknown>;
+  const validAllergies = new Set([
+    'milk',
+    'gluten',
+    'peanut',
+    'tree nuts',
+    'soy',
+    'egg',
+    'fish',
+    'shellfish',
+    'sesame',
+  ]);
+  const healthIssues = sanitizeStringList(obj.healthIssues, 12, 32).filter((k) =>
+    Object.prototype.hasOwnProperty.call(HEALTH_ISSUE_RECIPE_RULES, k)
+  );
+  const allergies = sanitizeStringList(obj.allergies, 12, 24)
+    .map((k) => k.toLowerCase())
+    .filter((k) => validAllergies.has(k));
+  const diet: 'none' | 'veg' | 'non-veg' =
+    obj.diet === 'veg' || obj.diet === 'non-veg' ? obj.diet : 'none';
+
+  if (healthIssues.length === 0 && allergies.length === 0 && diet === 'none') {
+    return null;
+  }
+  return { healthIssues, allergies, diet };
+}
+
+function buildHealthTailoringDirective(profile: DishHealthProfilePayload | null): string {
+  if (!profile) {
+    return 'Audience: GENERAL balanced home recipe. Leave tailoredNote and watchOutNote as empty strings "".';
+  }
+  const lines: string[] = [
+    'IMPORTANT PERSONALIZED HEALTH ADAPTATION (NEVER include any person name; talk only about the health needs):',
+  ];
+  if (profile.diet === 'veg') {
+    lines.push('- STRICT DIET: Must be 100% Vegetarian (no meat, chicken, fish, seafood, or eggs). Replace non-veg items with veg alternatives (e.g., tofu/paneer/chickpeas/mushrooms) if adapting a classic non-veg dish.');
+  }
+  if (profile.allergies.length > 0) {
+    lines.push(`- STRICT ALLERGY EXCLUSION: Completely AVOID these allergens in every ingredient, garnish, oil, and marinade: ${profile.allergies.join(', ')}. Substitute safely (for example, if milk-allergic, NEVER use curd/yogurt/paneer/butter/ghee/cream — swap with tofu, coconut yogurt, or chickpea/oat options).`);
+  }
+  if (profile.healthIssues.length > 0) {
+    lines.push('- HEALTH CONDITION ADJUSTMENTS:');
+    for (const issue of profile.healthIssues) {
+      lines.push(`  • ${HEALTH_ISSUE_RECIPE_RULES[issue]}`);
+    }
+  }
+  lines.push(
+    '- Fill tailoredNote with 1 warm, specific sentence explaining how this recipe was adapted (e.g., "Low-salt, no-sugar recipe using oats and gentle spices for Diabetes & High BP").'
+  );
+  lines.push(
+    '- Fill watchOutNote with 1 brief honest reminder/caution (never claim 100% safe or medical cure; remind to follow doctor advice for serious conditions).'
+  );
+  return lines.join('\n');
+}
+
 async function createDishSuggestionInteraction(
   ingredients: string[],
   dietMode: 'both' | 'veg' | 'non-veg' | 'drink',
   region: string,
   excludeDishes: string[],
   targetCount: number,
-  language: 'en' | 'hi'
+  language: 'en' | 'hi',
+  healthProfile: DishHealthProfilePayload | null = null
 ) {
   const shuffled = [...CULINARY_DIRECTIONS].sort(() => Math.random() - 0.5);
   const pickedAngles = shuffled.slice(0, 2).join(' AND ');
@@ -810,11 +897,22 @@ async function createDishSuggestionInteraction(
       ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
       : 'Write all user-facing text in clear, warm, plain English.';
 
+  const effectiveDietMode: 'both' | 'veg' | 'non-veg' | 'drink' =
+    healthProfile?.diet === 'veg' && (dietMode === 'non-veg' || dietMode === 'both')
+      ? 'veg'
+      : dietMode;
+  const dietDirectiveEffective =
+    healthProfile?.diet === 'veg' && dietMode !== 'drink'
+      ? 'ALL suggested dishes MUST be strictly Vegetarian (no meat, chicken, fish, seafood, or eggs) to respect the selected vegetarian profile.'
+      : dietDirective;
+  const healthDirective = buildHealthTailoringDirective(healthProfile);
+
   const prompt = [
     `Creative Dish Suggestion Request (variation token: ${sessionSalt}).`,
     `User selected ingredients: ${ingredients.join(', ')}.`,
-    `Preference mode: ${dietMode}. ${dietDirective}`,
+    `Preference mode: ${effectiveDietMode}. ${dietDirectiveEffective}`,
     `Create exactly ${targetCount} distinct, realistic, appetizing, healthy homemade dishes or drinks using primarily these ingredients (plus minimal basic pantry items).`,
+    healthDirective,
     regionLine,
     exclusionBlock,
     languageLine,
@@ -863,16 +961,24 @@ async function createDishSuggestionInteraction(
   throw lastError;
 }
 
-async function createDirectDishRecipeInteraction(dishName: string, language: 'en' | 'hi') {
+async function createDirectDishRecipeInteraction(
+  dishName: string,
+  language: 'en' | 'hi',
+  healthProfile: DishHealthProfilePayload | null = null
+) {
   const languageLine =
     language === 'hi'
-      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
+      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, smartSwapTip, tailoredNote, and watchOutNote). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
       : 'Write all user-facing text in clear, warm, plain English.';
+  const healthDirective = buildHealthTailoringDirective(healthProfile);
 
   const prompt = [
     `Direct Dish Recipe & Nutrition Request.`,
     `The user explicitly asked for the EXACT dish: "${dishName}".`,
-    `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" (a healthy, authentic, home-cookable version of that exact dish). Do NOT substitute a different dish.`,
+    healthProfile
+      ? `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" thoughtfully adapted to fit the selected health conditions, allergies, and diet below (mention the adaptation clearly in the tagline and tailoredNote).`
+      : `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" (a healthy, authentic, home-cookable version of that exact dish). Do NOT substitute a different dish.`,
+    healthDirective,
     `Classify its diet accurately: "veg" if strictly vegetarian (including paneer, dal, vegetables, dairy, milk drinks, veg desserts), or "non-veg" if it contains meat, chicken, fish, seafood, or eggs.`,
     `Classify its type accurately: "Meal", "Snack", "Drink", or "Dessert".`,
     `Pick the closest matching visualKey from the allowed enum list. STRICT RULE: Vegetarian dishes must NEVER use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Non-vegetarian dishes should use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Drink recipes should use beet_juice, orange_juice, almond_milk, banana_shake, coconut_drink, lemon_cooler, or hibiscus_tea.`,
@@ -940,8 +1046,11 @@ app.post('/api/suggest-dishes', async (req, res) => {
         count?: unknown;
         language?: unknown;
         dishName?: unknown;
+        healthProfile?: unknown;
       }
     | undefined;
+
+  const healthProfile = sanitizeHealthProfilePayload(body?.healthProfile);
 
   const rawDiet = typeof body?.dietMode === 'string' ? body.dietMode.trim().toLowerCase() : 'both';
   const rawDishName =
@@ -975,14 +1084,15 @@ app.post('/api/suggest-dishes', async (req, res) => {
 
   try {
     const { model, interaction } = isByNameMode
-      ? await createDirectDishRecipeInteraction(rawDishName, language)
+      ? await createDirectDishRecipeInteraction(rawDishName, language, healthProfile)
       : await createDishSuggestionInteraction(
           ingredients,
           dietMode,
           region,
           excludeDishes,
           targetCount,
-          language
+          language,
+          healthProfile
         );
 
     const outputText = interaction?.output_text?.trim();
@@ -1108,6 +1218,14 @@ app.post('/api/suggest-dishes', async (req, res) => {
           healthBenefits: sanitizeStringList(d.healthBenefits, 4, 220),
           servingSuggestion: String(d.servingSuggestion ?? '').trim().slice(0, 180),
           smartSwapTip: String(d.smartSwapTip ?? '').trim().slice(0, 200),
+          tailoredNote:
+            typeof d.tailoredNote === 'string' && d.tailoredNote.trim()
+              ? d.tailoredNote.trim().slice(0, 240)
+              : undefined,
+          watchOutNote:
+            typeof d.watchOutNote === 'string' && d.watchOutNote.trim()
+              ? d.watchOutNote.trim().slice(0, 240)
+              : undefined,
         };
       })
       .filter((d) => d.name.length > 0);
@@ -1166,6 +1284,8 @@ const TRANSLATE_DISHES_SCHEMA = {
           healthBenefits: { type: 'array', items: { type: 'string' } },
           servingSuggestion: { type: 'string' },
           smartSwapTip: { type: 'string' },
+          tailoredNote: { type: 'string' },
+          watchOutNote: { type: 'string' },
         },
         required: [
           'name',
@@ -1242,6 +1362,8 @@ app.post('/api/translate-dishes', async (req, res) => {
         healthBenefits: Array.isArray(d.healthBenefits) ? d.healthBenefits.map(String) : [],
         servingSuggestion: String(d.servingSuggestion ?? ''),
         smartSwapTip: String(d.smartSwapTip ?? ''),
+        tailoredNote: String(d.tailoredNote ?? ''),
+        watchOutNote: String(d.watchOutNote ?? ''),
       };
     }),
   };
@@ -1323,6 +1445,18 @@ app.post('/api/translate-dishes', async (req, res) => {
                 : orig.healthBenefits,
             servingSuggestion: String(tr.servingSuggestion ?? orig.servingSuggestion ?? '').trim().slice(0, 220),
             smartSwapTip: String(tr.smartSwapTip ?? orig.smartSwapTip ?? '').trim().slice(0, 240),
+            tailoredNote:
+              typeof tr.tailoredNote === 'string' && tr.tailoredNote.trim()
+                ? tr.tailoredNote.trim().slice(0, 260)
+                : typeof orig.tailoredNote === 'string' && orig.tailoredNote.trim()
+                  ? orig.tailoredNote.trim()
+                  : undefined,
+            watchOutNote:
+              typeof tr.watchOutNote === 'string' && tr.watchOutNote.trim()
+                ? tr.watchOutNote.trim().slice(0, 260)
+                : typeof orig.watchOutNote === 'string' && orig.watchOutNote.trim()
+                  ? orig.watchOutNote.trim()
+                  : undefined,
           };
         });
 
@@ -1560,7 +1694,7 @@ app.post('/api/translate-label', async (req, res) => {
 
 const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 
-async function generateCloudflareDishImage(prompt: string): Promise<string | null> {
+async function generateCloudflareFoodImage(prompt: string): Promise<string | null> {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (!accountId || !apiToken) return null;
@@ -1651,8 +1785,299 @@ app.post('/api/generate-dish-image', async (req, res) => {
     .filter(Boolean)
     .join(' ');
 
-  const imageDataUrl = await generateCloudflareDishImage(prompt);
+  const imageDataUrl = await generateCloudflareFoodImage(prompt);
   res.json({ imageDataUrl, configured: true });
+});
+
+app.post('/api/generate-alternative-image', async (req, res) => {
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  if (!accountId || !apiToken) {
+    res.json({ imageDataUrl: null, configured: false });
+    return;
+  }
+
+  const body = req.body as
+    | {
+        name?: unknown;
+        category?: unknown;
+        servingSize?: unknown;
+        shortDescription?: unknown;
+        ingredients?: unknown;
+      }
+    | undefined;
+
+  const name = typeof body?.name === 'string' ? body.name.replace(/\s+/g, ' ').trim().slice(0, 120) : '';
+  if (!name) {
+    res.status(400).json({ error: 'Alternative name is required to generate an image.' });
+    return;
+  }
+
+  const category =
+    typeof body?.category === 'string' ? body.category.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  const servingSize =
+    typeof body?.servingSize === 'string' ? body.servingSize.replace(/\s+/g, ' ').trim().slice(0, 60) : '';
+  const shortDescription =
+    typeof body?.shortDescription === 'string'
+      ? body.shortDescription.replace(/\s+/g, ' ').trim().slice(0, 180)
+      : '';
+  const ingredients = sanitizeStringList(body?.ingredients, 6, 48).join(', ');
+
+  const prompt = [
+    `Studio editorial food photography of ONLY "${name}"${category ? ` (${category})` : ''}.`,
+    shortDescription ? `Exact visual subject: ${shortDescription}.` : '',
+    ingredients ? `Key visible ingredients: ${ingredients}.` : '',
+    servingSize ? `Portion cue: ${servingSize}.` : '',
+    'Make the main food or drink accurately match the exact dish name above. Served cleanly in minimalist matte ceramic bowl, plate, or clear glass on a soft warm natural stone or light wooden surface, bright sunlit daylight, shallow depth of field, vibrant natural colors, crisp appetizing textures, clean unbranded presentation, no packaged wrappers, no brand logos, no text, no watermark, no labels, no hands.',
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  const imageDataUrl = await generateCloudflareFoodImage(prompt);
+  res.json({ imageDataUrl, configured: true });
+});
+
+const ALTERNATIVES_SCHEMA = {
+  type: 'object',
+  properties: {
+    alternatives: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: {
+            type: 'string',
+            description: 'Short, appetizing name of the healthier everyday swap (e.g., "Spiced Cucumber Buttermilk", "Roasted Peanut & Jaggery Chikki Bite").',
+          },
+          category: {
+            type: 'string',
+            description: 'Short 2-3 word category label (e.g., "Homemade Cooler", "Whole-Grain Snack", "High-Protein Swap").',
+          },
+          servingSize: {
+            type: 'string',
+            description: 'Realistic single serving size (e.g., "1 tall glass (250 ml)" or "1 small bowl (40 g)").',
+          },
+          shortDescription: {
+            type: 'string',
+            description: 'Crisp 1-sentence plain-language description of this healthier swap.',
+          },
+          whyBetter: {
+            type: 'array',
+            items: { type: 'string' },
+            description: 'Exactly 3 short, specific reasons why this is better than the packaged product.',
+          },
+          nutrition: {
+            type: 'object',
+            properties: {
+              calories: { type: 'number' },
+              totalFat: { type: 'number' },
+              saturatedFat: { type: 'number' },
+              carbohydrates: { type: 'number' },
+              sugar: { type: 'number' },
+              protein: { type: 'number' },
+              sodium: { type: 'number' },
+            },
+            required: ['calories', 'totalFat', 'saturatedFat', 'carbohydrates', 'sugar', 'protein', 'sodium'],
+          },
+          recipe: {
+            type: 'object',
+            properties: {
+              prepTime: { type: 'string', description: 'e.g., "5 mins"' },
+              cookTime: { type: 'string', description: 'e.g., "0 mins" or "8 mins"' },
+              servings: { type: 'string', description: 'e.g., "1 serving" or "2 glasses"' },
+              ingredients: {
+                type: 'array',
+                items: { type: 'string' },
+                description: '3 to 6 simple, easy-to-find ingredients with quantities.',
+              },
+              steps: {
+                type: 'array',
+                items: { type: 'string' },
+                description: '3 to 4 clear, short preparation steps.',
+              },
+              tip: {
+                type: 'string',
+                description: 'One short practical kitchen or nutrition tip.',
+              },
+            },
+            required: ['prepTime', 'cookTime', 'servings', 'ingredients', 'steps', 'tip'],
+          },
+        },
+        required: ['name', 'category', 'servingSize', 'shortDescription', 'whyBetter', 'nutrition', 'recipe'],
+      },
+      description: 'Exactly 3 distinct, realistic healthier everyday swaps for this packaged product.',
+    },
+  },
+  required: ['alternatives'],
+};
+
+app.post('/api/suggest-alternatives', async (req, res) => {
+  if (!process.env.GEMINI_API_KEY) {
+    res.status(503).json({
+      error: 'GEMINI_API_KEY is not configured on the server.',
+    });
+    return;
+  }
+
+  const {
+    productId,
+    name,
+    brand,
+    category,
+    servingSize,
+    nutrition,
+    primaryLabels,
+    ingredients,
+    excludeNames,
+    language = 'en',
+  } = req.body ?? {};
+
+  const safeName = String(name ?? '').trim().slice(0, 120);
+  const safeId = String(productId ?? 'item').trim().replace(/[^a-z0-9-]/gi, '').slice(0, 48) || 'item';
+  const safeBrand = String(brand ?? '').trim().slice(0, 80);
+  const safeCategory = String(category ?? '').trim().slice(0, 60);
+  const safeServing = String(servingSize ?? '').trim().slice(0, 80);
+  const targetLanguage: 'en' | 'hi' = language === 'hi' ? 'hi' : 'en';
+
+  if (!safeName) {
+    res.status(400).json({ error: 'Product name is required.' });
+    return;
+  }
+
+  const safeLabels = Array.isArray(primaryLabels)
+    ? primaryLabels.map((l) => String(l).trim()).filter(Boolean).slice(0, 6)
+    : [];
+  const safeIngredients = Array.isArray(ingredients)
+    ? ingredients.map((i) => String(i).trim()).filter(Boolean).slice(0, 12)
+    : [];
+  const safeExclude = Array.isArray(excludeNames)
+    ? excludeNames.map((n) => String(n).trim()).filter(Boolean).slice(0, 12)
+    : [];
+
+  const n = nutrition && typeof nutrition === 'object' ? (nutrition as Record<string, unknown>) : {};
+  const nutritionSummary = `Calories: ${Number(n.calories) || 0} kcal, Total Fat: ${Number(n.totalFat) || 0} g, Saturated Fat: ${Number(n.saturatedFat) || 0} g, Carbs: ${Number(n.carbohydrates) || 0} g, Sugar: ${Number(n.sugar) || 0} g, Protein: ${Number(n.protein) || 0} g, Sodium: ${Number(n.sodium) || 0} mg`;
+
+  const langRule =
+    targetLanguage === 'hi'
+      ? 'Write ALL text fields (name, category, servingSize, shortDescription, whyBetter, recipe prepTime/cookTime/servings/ingredients/steps/tip) in natural, simple everyday Hindi (Devanagari script). Keep numbers in Arabic digits (0-9).'
+      : 'Write ALL text fields in clear, friendly, plain English.';
+
+  const excludeRule =
+    safeExclude.length > 0
+      ? `IMPORTANT: Do NOT suggest any of these previously shown items or close variations: ${safeExclude.join(', ')}. Generate 3 genuinely fresh, creative, everyday alternatives.`
+      : 'Generate 3 genuinely fresh, practical everyday alternatives.';
+
+  const prompt = [
+    `Suggest exactly 3 healthier, realistic everyday swaps for this packaged product:`,
+    `Product: ${safeName}${safeBrand ? ` by ${safeBrand}` : ''}`,
+    `Category: ${safeCategory || 'Packaged food'}`,
+    `Serving size: ${safeServing || '1 standard serving'}`,
+    `Nutrition per serving: ${nutritionSummary}`,
+    safeLabels.length ? `Key watch-outs: ${safeLabels.join(', ')}` : '',
+    safeIngredients.length ? `Main ingredients: ${safeIngredients.join(', ')}` : '',
+    excludeRule,
+    `Each swap MUST be:`,
+    `- Practical to make or find easily at home in India (e.g., fresh homemade snacks, whole-food drinks, protein-rich bites, roasted seeds/legumes, fresh fruit bowls, low-sugar spreads, savory chaats).`,
+    `- Clearly better on the product's main watch-outs (lower free sugar, lower sodium, less refined oil/saturated fat, or higher fiber/protein) with realistic nutrition estimates per serving (numbers only, non-negative).`,
+    `- Same general eating occasion or craving (e.g., swap a fizzy drink with a refreshing drink; swap a salty snack with a crunchy savory snack; swap jam with a fruity spread/breakfast bite; swap cheese with a savory protein/calcium bite).`,
+    `- Honest and balanced — never claim anything is "100% safe" or cures diseases.`,
+    langRule,
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const systemInstruction =
+    'You are EatWise, a practical Indian and global nutrition guide. Return strictly valid JSON matching the requested schema with exactly 3 realistic, honest, delicious healthier everyday swaps and quick homemade recipes. No fear-mongering, no medical claims.';
+
+  let lastError: unknown;
+  for (const model of LABEL_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const interaction = await ai.interactions.create({
+          model,
+          input: prompt,
+          system_instruction: systemInstruction,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: ALTERNATIVES_SCHEMA,
+          },
+          store: false,
+        });
+
+        const raw = interaction.output_text?.trim() || '';
+        const cleaned = raw.replace(/^```json\s*/i, '').replace(/```$/i, '').trim();
+        const parsed = JSON.parse(cleaned) as { alternatives?: Array<Record<string, unknown>> };
+        const list = Array.isArray(parsed.alternatives) ? parsed.alternatives.slice(0, 3) : [];
+
+        if (list.length === 0) {
+          throw new Error('No alternatives returned by model.');
+        }
+
+        const stamp = Date.now().toString(36);
+        const normalized = list.map((item, idx) => {
+          const nu = (item.nutrition ?? {}) as Record<string, unknown>;
+          const rc = (item.recipe ?? {}) as Record<string, unknown>;
+          const slug = String(item.name ?? `swap-${idx + 1}`)
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, '-')
+            .replace(/^-|-$/g, '')
+            .slice(0, 28) || `swap-${idx + 1}`;
+          return {
+            id: `ai-${safeId}-${idx + 1}-${stamp}-${slug}`,
+            name: String(item.name ?? `Healthy Swap ${idx + 1}`).trim(),
+            category: String(item.category ?? 'Healthy Swap').trim(),
+            servingSize: String(item.servingSize ?? '1 serving').trim(),
+            shortDescription: String(item.shortDescription ?? '').trim(),
+            whyBetter: Array.isArray(item.whyBetter)
+              ? item.whyBetter.map((s) => String(s).trim()).filter(Boolean).slice(0, 4)
+              : [],
+            nutrition: {
+              calories: Math.max(0, Math.round(Number(nu.calories) || 0)),
+              totalFat: Math.max(0, Number((Number(nu.totalFat) || 0).toFixed(1))),
+              saturatedFat: Math.max(0, Number((Number(nu.saturatedFat) || 0).toFixed(1))),
+              carbohydrates: Math.max(0, Number((Number(nu.carbohydrates) || 0).toFixed(1))),
+              sugar: Math.max(0, Number((Number(nu.sugar) || 0).toFixed(1))),
+              protein: Math.max(0, Number((Number(nu.protein) || 0).toFixed(1))),
+              sodium: Math.max(0, Math.round(Number(nu.sodium) || 0)),
+            },
+            recipe: {
+              prepTime: String(rc.prepTime ?? '5 mins').trim(),
+              cookTime: String(rc.cookTime ?? '0 mins').trim(),
+              servings: String(rc.servings ?? '1 serving').trim(),
+              ingredients: Array.isArray(rc.ingredients)
+                ? rc.ingredients.map((s) => String(s).trim()).filter(Boolean).slice(0, 10)
+                : [],
+              steps: Array.isArray(rc.steps)
+                ? rc.steps.map((s) => String(s).trim()).filter(Boolean).slice(0, 8)
+                : [],
+              tip: String(rc.tip ?? '').trim(),
+            },
+          };
+        });
+
+        res.json({
+          alternatives: normalized,
+          language: targetLanguage,
+          generatedAt: new Date().toISOString(),
+        });
+        return;
+      } catch (err) {
+        lastError = err;
+        if (isRateLimitError(err)) break;
+        if (attempt < 2 && isRetryableError(err)) {
+          await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  const details = extractErrorDetails(lastError);
+  console.warn(`AI alternatives failed (${details.status || 'network'} ${details.code}): ${details.message}`);
+  const { status, message } = getFriendlyApiError(lastError);
+  res.status(status).json({ error: message });
 });
 
 app.get('/EatWise_Complete_Summary.docx', (_req, res) => {

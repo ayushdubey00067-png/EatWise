@@ -12,7 +12,7 @@ const NAV_LINKS = [
   { to: '/explore?view=categories', en: 'Categories', hi: 'श्रेणियाँ' },
   { to: '/recipes', en: 'Recipes', hi: 'रेसिपी' },
   { to: '/scan', en: 'Label Reader', hi: 'लेबल पढ़ें' },
-  { to: '/profile', en: 'My Profile', hi: 'मेरी प्रोफ़ाइल' },
+  { to: '/profile', en: 'Health Circle', hi: 'हेल्थ सर्कल' },
   { to: '/about', en: 'About', hi: 'जानकारी' },
 ];
 

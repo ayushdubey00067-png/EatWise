@@ -1,6 +1,7 @@
 import type {
   AllergyKey,
   DietPreference,
+  ExtraHealthIssueKey,
   ForYouEvaluation,
   HealthProfile,
   VerdictStatus,
@@ -11,6 +12,7 @@ export interface FamilyMember extends HealthProfile {
   nickname: string;
   diabetes: boolean;
   highBp: boolean;
+  healthIssues: ExtraHealthIssueKey[];
   allergies: AllergyKey[];
   diet: DietPreference;
 }

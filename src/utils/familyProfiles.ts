@@ -1,8 +1,13 @@
-import type { AllergyKey, LabelMetricsForProfile } from '../types/healthProfile';
+import type {
+  AllergyKey,
+  ExtraHealthIssueKey,
+  LabelMetricsForProfile,
+} from '../types/healthProfile';
 import type { FamilyMember, MemberEvaluation } from '../types/familyProfiles';
 import {
   ALLERGY_OPTIONS,
   HEALTH_PROFILE_STORAGE_KEY,
+  VALID_EXTRA_HEALTH_ISSUES,
   evaluateLabelForProfile,
   hasActiveHealthProfile,
   loadHealthProfile,
@@ -26,6 +31,15 @@ function sanitizeMember(raw: unknown): FamilyMember | null {
         new Set(obj.allergies.filter((k): k is AllergyKey => VALID_ALLERGIES.has(k as AllergyKey)))
       )
     : [];
+  const healthIssues = Array.isArray(obj.healthIssues)
+    ? Array.from(
+        new Set(
+          obj.healthIssues.filter((k): k is ExtraHealthIssueKey =>
+            VALID_EXTRA_HEALTH_ISSUES.has(k as ExtraHealthIssueKey)
+          )
+        )
+      )
+    : [];
   const diet = obj.diet === 'veg' || obj.diet === 'non-veg' ? obj.diet : 'none';
 
   return {
@@ -33,6 +47,7 @@ function sanitizeMember(raw: unknown): FamilyMember | null {
     nickname,
     diabetes: Boolean(obj.diabetes),
     highBp: Boolean(obj.highBp),
+    healthIssues,
     allergies,
     diet,
   };
@@ -110,6 +125,7 @@ export function loadFamilyProfiles(): FamilyMember[] {
             nickname: 'Me',
             diabetes: legacy.diabetes,
             highBp: legacy.highBp,
+            healthIssues: Array.isArray(legacy.healthIssues) ? [...legacy.healthIssues] : [],
             allergies: [...legacy.allergies],
             diet: legacy.diet,
           },
@@ -135,6 +151,7 @@ export function hasMemberRuleChecks(member: FamilyMember): boolean {
   return (
     member.diabetes ||
     member.highBp ||
+    (member.healthIssues?.length ?? 0) > 0 ||
     member.allergies.length > 0 ||
     member.diet === 'veg'
   );
@@ -163,6 +180,7 @@ export function evaluateLabelForMember(
   const profileForRules = {
     diabetes: member.diabetes,
     highBp: member.highBp,
+    healthIssues: Array.isArray(member.healthIssues) ? member.healthIssues : [],
     allergies: member.allergies,
     diet: member.diet === 'veg' ? ('veg' as const) : ('none' as const),
   };

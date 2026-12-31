@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
+  AlertTriangle,
   ArrowLeft,
   Check,
   ChefHat,
@@ -10,16 +11,19 @@ import {
   Copy,
   Flame,
   HeartPulse,
+  Info,
   Leaf,
   Loader2,
   Plus,
   RefreshCw,
   Repeat2,
   Search,
+  ShieldCheck,
   UtensilsCrossed,
   X,
 } from 'lucide-react';
 import DietBadge from '../components/DietBadge';
+import DishAudienceSelector from '../components/DishAudienceSelector';
 import { useLanguage } from '../context/LanguageContext';
 import {
   CUISINE_REGIONS,
@@ -40,11 +44,14 @@ import {
 } from '../data/translations/suggesterHi';
 import type {
   CuisineRegion,
+  DishHealthContext,
   IngredientGroupKey,
   SuggesterDietMode,
   SuggestDishesResponse,
   SuggestedDish,
 } from '../types/dishSuggester';
+import type { FamilyMember } from '../types/familyProfiles';
+import { loadFamilyProfiles } from '../utils/familyProfiles';
 
 const HISTORY_STORAGE_KEY = 'eatwise_suggested_dish_history_v1';
 const API_BASE = (import.meta.env.VITE_API_BASE_URL as string | undefined)?.replace(/\/$/, '') ?? '';
@@ -133,12 +140,69 @@ export default function DishSuggester() {
   const [historyNames, setHistoryNames] = useState<string[]>(() => readHistory());
   const [openRecipeIdx, setOpenRecipeIdx] = useState<number | null>(null);
 
+  // Family profile audience state (empty array = General recipe mode by default)
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(() => loadFamilyProfiles());
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>([]);
+  const [lastAudienceLabel, setLastAudienceLabel] = useState<string>('');
+
   const resultsRef = useRef<HTMLDivElement | null>(null);
   const batchIdRef = useRef(0);
   const translatingTargetRef = useRef<string | null>(null);
   const isByNameMode = dietMode === 'by-name';
   const isNonVegTheme = dietMode === 'non-veg';
   const loadingMessages = isHindi ? LOADING_MESSAGES_HI : LOADING_MESSAGES;
+
+  // Keep saved family members in sync when returning from /profile
+  useEffect(() => {
+    const syncMembers = () => {
+      const latest = loadFamilyProfiles();
+      setFamilyMembers(latest);
+      setSelectedMemberIds((prev) => prev.filter((id) => latest.some((m) => m.id === id)));
+    };
+    window.addEventListener('focus', syncMembers);
+    window.addEventListener('storage', syncMembers);
+    return () => {
+      window.removeEventListener('focus', syncMembers);
+      window.removeEventListener('storage', syncMembers);
+    };
+  }, []);
+
+  const selectedMembers = useMemo(
+    () => familyMembers.filter((m) => selectedMemberIds.includes(m.id)),
+    [familyMembers, selectedMemberIds]
+  );
+
+  // Anonymized health profile sent to /api/suggest-dishes (NO nicknames, NO IDs)
+  const activeHealthContext = useMemo<DishHealthContext | undefined>(() => {
+    if (selectedMembers.length === 0) return undefined;
+    const issueSet = new Set<string>();
+    const allergySet = new Set<string>();
+    let hasVeg = false;
+    let hasNonVeg = false;
+    for (const m of selectedMembers) {
+      if (m.diabetes) issueSet.add('diabetes');
+      if (m.highBp) issueSet.add('highBp');
+      for (const extra of m.healthIssues ?? []) issueSet.add(extra);
+      for (const allergy of m.allergies) allergySet.add(allergy);
+      if (m.diet === 'veg') hasVeg = true;
+      else if (m.diet === 'non-veg') hasNonVeg = true;
+    }
+    const diet: 'none' | 'veg' | 'non-veg' = hasVeg ? 'veg' : hasNonVeg ? 'non-veg' : 'none';
+    if (issueSet.size === 0 && allergySet.size === 0 && diet === 'none') {
+      return undefined;
+    }
+    return {
+      healthIssues: Array.from(issueSet),
+      allergies: Array.from(allergySet),
+      diet,
+    };
+  }, [selectedMembers]);
+
+  const toggleMemberForDish = (id: string) => {
+    setSelectedMemberIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
 
   useEffect(() => {
     if (!isLoading) return;
@@ -257,6 +321,7 @@ export default function DishSuggester() {
                 dishName: directName,
                 dietMode: 'by-name',
                 language: requestLanguage,
+                ...(activeHealthContext ? { healthProfile: activeHealthContext } : {}),
               }
             : {
                 ingredients: selectedIngredients,
@@ -265,6 +330,7 @@ export default function DishSuggester() {
                 excludeDishes: excludeList,
                 count: dishCount,
                 language: requestLanguage,
+                ...(activeHealthContext ? { healthProfile: activeHealthContext } : {}),
               }
         ),
       });
@@ -306,6 +372,11 @@ export default function DishSuggester() {
       setDishImageLoading(nextDishes.map(() => true));
       setDishImageIsAi(nextDishes.map(() => false));
       setStyleNote(nextNote);
+      setLastAudienceLabel(
+        selectedMembers.length > 0 && activeHealthContext
+          ? selectedMembers.map((m) => m.nickname).join(', ')
+          : ''
+      );
 
       // Kick off parallel Cloudflare Workers AI food photo generation
       nextDishes.forEach((dish, idx) => {
@@ -604,6 +675,15 @@ export default function DishSuggester() {
                 </div>
               )}
             </div>
+
+            {/* Who is this dish for? (Default: General, or saved family member) */}
+            <DishAudienceSelector
+              members={familyMembers}
+              selectedMemberIds={selectedMemberIds}
+              onSelectGeneral={() => setSelectedMemberIds([])}
+              onToggleMember={toggleMemberForDish}
+              isNonVegTheme={isNonVegTheme}
+            />
 
             {isByNameMode ? (
               <motion.div
@@ -1140,6 +1220,21 @@ export default function DishSuggester() {
                           ? `${dishes.length} डिश`
                           : `${dishes.length} ${dishes.length === 1 ? 'dish' : 'dishes'}`}
                       </span>
+                      {lastAudienceLabel ? (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7] px-2.5 py-0.5 text-[11px] font-bold text-[#166534]">
+                          <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+                          <span>
+                            {t(
+                              `Tailored for ${lastAudienceLabel}`,
+                              `${lastAudienceLabel} के अनुसार`
+                            )}
+                          </span>
+                        </span>
+                      ) : (
+                        <span className="rounded-full border border-[#D4DFD1] bg-[#F4F8F3] px-2.5 py-0.5 text-[11px] font-semibold text-[#4B5F50]">
+                          {t('General Recipe', 'सामान्य रेसिपी')}
+                        </span>
+                      )}
                     </div>
                     {styleNote && (
                       <p className="mt-1.5 text-sm leading-relaxed text-[#526056]">{styleNote}</p>
@@ -1214,6 +1309,7 @@ export default function DishSuggester() {
                       isImageLoading={Boolean(dishImageLoading[idx])}
                       isAiImage={Boolean(dishImageIsAi[idx])}
                       index={idx}
+                      audienceLabel={lastAudienceLabel}
                       onOpenRecipe={() => setOpenRecipeIdx(idx)}
                     />
                   ))}
@@ -1230,6 +1326,7 @@ export default function DishSuggester() {
           <RecipeReaderModal
             dish={activeModalDish}
             imageSrc={activeModalImage}
+            audienceLabel={lastAudienceLabel}
             isTranslating={isTranslating}
             resetKey={`${batchId}-${openRecipeIdx}`}
             onClose={() => setOpenRecipeIdx(null)}
@@ -1246,6 +1343,7 @@ interface SuggestedDishCardProps {
   isImageLoading?: boolean;
   isAiImage?: boolean;
   index: number;
+  audienceLabel?: string;
   onOpenRecipe: () => void;
 }
 
@@ -1255,6 +1353,7 @@ function SuggestedDishCard({
   isImageLoading = false,
   isAiImage = false,
   index,
+  audienceLabel = '',
   onOpenRecipe,
 }: SuggestedDishCardProps) {
   const { isHindi, t } = useLanguage();
@@ -1337,6 +1436,16 @@ function SuggestedDishCard({
           {dish.name}
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-[#556159]">{dish.tagline}</p>
+
+        {/* Tailored Health Note (when a family member is selected) */}
+        {(dish.tailoredNote || dish.watchOutNote) && (
+          <TailoredHealthCallout
+            audienceLabel={audienceLabel}
+            tailoredNote={dish.tailoredNote}
+            watchOutNote={dish.watchOutNote}
+            variant="card"
+          />
+        )}
 
         {/* Animated Nutrition Macro Bars */}
         <div
@@ -1439,6 +1548,7 @@ function SuggestedDishCard({
 interface RecipeReaderModalProps {
   dish: SuggestedDish;
   imageSrc: string;
+  audienceLabel?: string;
   isTranslating?: boolean;
   resetKey: string;
   onClose: () => void;
@@ -1447,6 +1557,7 @@ interface RecipeReaderModalProps {
 function RecipeReaderModal({
   dish,
   imageSrc,
+  audienceLabel = '',
   isTranslating = false,
   resetKey,
   onClose,
@@ -1641,6 +1752,15 @@ function RecipeReaderModal({
             </div>
           </div>
 
+          {(dish.tailoredNote || dish.watchOutNote) && (
+            <TailoredHealthCallout
+              audienceLabel={audienceLabel}
+              tailoredNote={dish.tailoredNote}
+              watchOutNote={dish.watchOutNote}
+              variant="modal"
+            />
+          )}
+
           {/* Two-column Ingredients + Steps */}
           <div className="mt-6 grid grid-cols-1 gap-6 md:grid-cols-12">
             {/* Measured Ingredients */}
@@ -1800,6 +1920,119 @@ function RecipeReaderModal({
           </div>
         </div>
       </motion.div>
+    </motion.div>
+  );
+}
+
+interface TailoredHealthCalloutProps {
+  audienceLabel?: string;
+  tailoredNote?: string;
+  watchOutNote?: string;
+  variant: 'card' | 'modal';
+}
+
+function TailoredHealthCallout({
+  audienceLabel = '',
+  tailoredNote,
+  watchOutNote,
+  variant,
+}: TailoredHealthCalloutProps) {
+  const { t } = useLanguage();
+  const isModal = variant === 'modal';
+
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 8 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
+      className={`relative overflow-hidden rounded-2xl border border-[#A4CFA9] bg-gradient-to-br from-[#DCF2E2] via-[#ECF7EE] to-[#F7F0DC] shadow-[0_12px_28px_-18px_rgba(20,68,38,0.28)] ${
+        isModal ? 'mt-5 p-4 sm:p-5' : 'mt-3.5 p-3.5'
+      }`}
+    >
+      {/* Top specular highlight hairline */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"
+      />
+      {/* Left accent stripe */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-3 left-0 w-1 rounded-r-full bg-gradient-to-b from-[#22C55E] via-[#15803D] to-[#D97706]/80"
+      />
+
+      <div className="relative space-y-3 pl-1.5">
+        {/* Personalized Adaptation Section */}
+        {tailoredNote && (
+          <div className="space-y-2">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <span
+                  className={`flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-[#16A34A] to-[#14532D] text-white shadow-[0_6px_14px_-6px_rgba(21,128,61,0.65)] ${
+                    isModal ? 'h-8 w-8' : 'h-7 w-7'
+                  }`}
+                >
+                  <ShieldCheck className={isModal ? 'h-4 w-4' : 'h-3.5 w-3.5'} aria-hidden="true" />
+                </span>
+                <div>
+                  <p className="text-[10px] font-bold uppercase tracking-wider text-[#1B6B38]">
+                    {t('Personalized Adaptation', 'खास बदलाव')}
+                  </p>
+                  {audienceLabel && (
+                    <p
+                      className={`font-display font-bold leading-tight text-[#0F2F1B] ${
+                        isModal ? 'text-sm' : 'text-xs'
+                      }`}
+                    >
+                      {t(`For ${audienceLabel}`, `${audienceLabel} के लिए`)}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              <span className="inline-flex items-center rounded-full border border-[#16A34A]/25 bg-white/80 px-2.5 py-0.5 text-[10px] font-bold text-[#14532D] shadow-sm">
+                {t('Profile Matched', 'प्रोफ़ाइल के अनुसार')}
+              </span>
+            </div>
+
+            <p
+              className={`leading-relaxed text-[#1B4229] ${
+                isModal ? 'text-[13.5px]' : 'text-[12.5px]'
+              }`}
+            >
+              {tailoredNote}
+            </p>
+          </div>
+        )}
+
+        {/* Separated Warm-Amber Caution Callout */}
+        {watchOutNote && (
+          <div className="flex items-start gap-2.5 rounded-xl border border-[#E6C77E]/85 bg-gradient-to-r from-[#FDF3D7]/95 via-[#FEF7E3]/92 to-[#FBF4E4]/90 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.8)]">
+            <span className="mt-0.5 flex h-6 w-6 shrink-0 items-center justify-center rounded-lg bg-[#D97706]/15 text-[#B45309]">
+              <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
+            </span>
+            <div className="min-w-0">
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#9A580A]">
+                {t('Heads Up', 'ध्यान दें')}
+              </p>
+              <p
+                className={`mt-0.5 leading-snug text-[#68400A] ${
+                  isModal ? 'text-xs' : 'text-[11.5px]'
+                }`}
+              >
+                {watchOutNote}
+              </p>
+            </div>
+          </div>
+        )}
+
+        {/* Subtle Non-Medical Disclaimer inside Modal */}
+        {isModal && (
+          <p className="flex items-center gap-1.5 border-t border-[#A4CFA9]/50 pt-2.5 text-[11px] font-medium text-[#3C5C46]">
+            <Info className="h-3.5 w-3.5 shrink-0 text-[#2E6B3E]" aria-hidden="true" />
+            <span>{t('This is not medical advice.', 'यह चिकित्सीय सलाह नहीं है।')}</span>
+          </p>
+        )}
+      </div>
     </motion.div>
   );
 }

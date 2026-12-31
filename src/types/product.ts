@@ -94,7 +94,15 @@ export interface Product {
   id: string;
   name: string;
   brand: string;
-  category: 'Instant Noodles' | 'Beverages' | 'Packaged Snacks' | 'Biscuits' | 'Chocolates';
+  category:
+    | 'Instant Noodles'
+    | 'Beverages'
+    | 'Packaged Snacks'
+    | 'Biscuits'
+    | 'Chocolates'
+    | 'Spreads & Jams'
+    | 'Dairy & Cheese'
+    | 'Health & Immunity';
   shortDescription: string;
   image: string | null;
   artworkKey: string;

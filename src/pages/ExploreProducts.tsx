@@ -12,6 +12,9 @@ import {
   Sparkles,
   Scale,
   RotateCcw,
+  Cherry,
+  Milk,
+  HeartPulse,
 } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import CategoryFilter from '../components/CategoryFilter';
@@ -60,6 +63,24 @@ const CATEGORY_META: Record<
     tagline: 'Milk chocolate bars & sweet treats',
     accent: 'from-[#7C3AED] to-[#5B21B6]',
     overlay: 'from-[#160F24]/90 via-[#160F24]/50 to-[#160F24]/15',
+  },
+  'Spreads & Jams': {
+    icon: Cherry,
+    tagline: 'Fruit jams, sweet spreads & preserves',
+    accent: 'from-[#E11D48] to-[#9F1239]',
+    overlay: 'from-[#230B13]/90 via-[#230B13]/50 to-[#230B13]/15',
+  },
+  'Dairy & Cheese': {
+    icon: Milk,
+    tagline: 'Processed cheese cubes, slices & dairy',
+    accent: 'from-[#D97706] to-[#B45309]',
+    overlay: 'from-[#1F1507]/90 via-[#1F1507]/50 to-[#1F1507]/15',
+  },
+  'Health & Immunity': {
+    icon: HeartPulse,
+    tagline: 'Ayurvedic pastes & daily wellness tonics',
+    accent: 'from-[#0F766E] to-[#115E59]',
+    overlay: 'from-[#071D1B]/90 via-[#071D1B]/50 to-[#071D1B]/15',
   },
 };
 
@@ -334,7 +355,7 @@ export default function ExploreProducts() {
                     setQuery(val);
                     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  placeholder="Search Maggi, Coca-Cola, Lay's, Oreo..."
+                  placeholder="Search Maggi, Sting, Kissan Jam, Amul Cheese, Nescafé..."
                 />
                 <p className="mt-3 text-xs text-[#C7DEC9]">
                   Product not listed here?{' '}
@@ -395,7 +416,7 @@ export default function ExploreProducts() {
                     <span>Pick an aisle</span>
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
-                    5 Packaged Food Aisles
+                    {categorySummaries.length} Packaged Food Aisles
                   </h2>
                 </div>
                 {activeCategory !== 'All' && (
@@ -410,7 +431,7 @@ export default function ExploreProducts() {
                 )}
               </div>
 
-              <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-5">
+              <div className="mt-7 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
                 {categorySummaries.map((cat, idx) => {
                   const active = activeCategory === cat.name;
                   const Icon = cat.meta.icon;

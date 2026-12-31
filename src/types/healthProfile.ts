@@ -9,11 +9,22 @@ export type AllergyKey =
   | 'shellfish'
   | 'sesame';
 
+export type ExtraHealthIssueKey =
+  | 'cholesterol'
+  | 'thyroid'
+  | 'pcos'
+  | 'kidney'
+  | 'acidity'
+  | 'uricAcid'
+  | 'anemia'
+  | 'weightLoss';
+
 export type DietPreference = 'none' | 'veg' | 'non-veg';
 
 export interface HealthProfile {
   diabetes: boolean;
   highBp: boolean;
+  healthIssues?: ExtraHealthIssueKey[];
   allergies: AllergyKey[];
   diet: DietPreference;
 }

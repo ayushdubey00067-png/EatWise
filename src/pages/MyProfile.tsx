@@ -18,9 +18,13 @@ import {
   Info,
 } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
-import type { AllergyKey, DietPreference } from '../types/healthProfile';
+import type { AllergyKey, DietPreference, ExtraHealthIssueKey } from '../types/healthProfile';
 import type { FamilyMember } from '../types/familyProfiles';
-import { ALLERGY_OPTIONS } from '../utils/healthProfile';
+import {
+  ALLERGY_OPTIONS,
+  EXTRA_HEALTH_ISSUE_OPTIONS,
+  getExtraHealthIssueLabel,
+} from '../utils/healthProfile';
 import {
   MAX_FAMILY_MEMBERS,
   createMemberId,
@@ -34,6 +38,7 @@ interface FormState {
   nickname: string;
   diabetes: boolean;
   highBp: boolean;
+  healthIssues: ExtraHealthIssueKey[];
   allergies: AllergyKey[];
   diet: DietPreference;
 }
@@ -42,6 +47,7 @@ const EMPTY_FORM: FormState = {
   nickname: '',
   diabetes: false,
   highBp: false,
+  healthIssues: [],
   allergies: [],
   diet: 'none',
 };
@@ -80,6 +86,15 @@ export default function MyProfile() {
       allergies: prev.allergies.includes(key)
         ? prev.allergies.filter((a) => a !== key)
         : [...prev.allergies, key],
+    }));
+  };
+
+  const toggleHealthIssue = (key: ExtraHealthIssueKey) => {
+    setForm((prev) => ({
+      ...prev,
+      healthIssues: prev.healthIssues.includes(key)
+        ? prev.healthIssues.filter((item) => item !== key)
+        : [...prev.healthIssues, key],
     }));
   };
 
@@ -126,6 +141,7 @@ export default function MyProfile() {
               nickname: cleanName,
               diabetes: form.diabetes,
               highBp: form.highBp,
+              healthIssues: [...form.healthIssues],
               allergies: [...form.allergies],
               diet: form.diet,
             }
@@ -138,6 +154,7 @@ export default function MyProfile() {
         nickname: cleanName,
         diabetes: form.diabetes,
         highBp: form.highBp,
+        healthIssues: [...form.healthIssues],
         allergies: [...form.allergies],
         diet: form.diet,
       };
@@ -158,6 +175,7 @@ export default function MyProfile() {
       nickname: member.nickname,
       diabetes: member.diabetes,
       highBp: member.highBp,
+      healthIssues: Array.isArray(member.healthIssues) ? [...member.healthIssues] : [],
       allergies: [...member.allergies],
       diet: member.diet,
     });
@@ -248,15 +266,15 @@ export default function MyProfile() {
                 className="mt-3 font-serif text-4xl font-bold tracking-[-0.025em] text-white sm:text-5xl lg:text-[54px]"
                 style={{ lineHeight: 1.06 }}
               >
-                {t('My', 'मेरी')}{' '}
+                {t('Health', 'हेल्थ')}{' '}
                 <span className="bg-gradient-to-r from-[#86EFAC] via-[#4ADE80] to-[#FDE68A] bg-clip-text text-transparent">
-                  {t('Profile', 'प्रोफ़ाइल')}
+                  {t('Circle', 'सर्कल')}
                 </span>
               </h1>
-              <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#E4EFE7] sm:text-base">
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-[#E4EFE7] sm:text-lg">
                 {t(
-                  'Save up to 5 family members with their own diabetes, blood pressure, allergy, and Veg/Non-Veg preferences. Every label you scan on EatWise checks all selected members locally in your browser.',
-                  'परिवार के 5 सदस्यों तक की डायबिटीज, हाई बीपी, एलर्जी और शाकाहारी/मांसाहारी पसंद सेव करें। स्कैन किया गया हर लेबल ब्राउज़र में ही चुने गए सभी सदस्यों के लिए जांचा जाता है।'
+                  'Tailored label checks & recipes for up to 5 loved ones.',
+                  '5 अपनों के लिए स्मार्ट लेबल जांच और पर्सनलाइज़्ड रेसिपी।'
                 )}
               </p>
 
@@ -326,6 +344,7 @@ export default function MyProfile() {
                       const activeChecks =
                         (member.diabetes ? 1 : 0) +
                         (member.highBp ? 1 : 0) +
+                        (member.healthIssues?.length ?? 0) +
                         (member.diet === 'veg' ? 1 : 0) +
                         member.allergies.length;
                       return (
@@ -522,19 +541,29 @@ export default function MyProfile() {
 
                     {/* Health Checks */}
                     <div className="rounded-2xl border border-[#DEC99A]/75 bg-gradient-to-br from-[#FBF4E1]/85 to-[#F4E8CC]/70 p-4 backdrop-blur-md">
-                      <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A5212]">
-                        {t('Health Checks', 'हेल्थ जांच')}
-                      </p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-bold uppercase tracking-wider text-[#7A5212]">
+                          {t('Health Checks', 'हेल्थ जांच')}
+                        </p>
+                        {(form.diabetes || form.highBp || form.healthIssues.length > 0) && (
+                          <span className="rounded-full bg-[#D97706]/15 px-2 py-0.5 text-[10.5px] font-bold text-[#92400E] tabular-nums">
+                            {(form.diabetes ? 1 : 0) +
+                              (form.highBp ? 1 : 0) +
+                              form.healthIssues.length}{' '}
+                            {t('active', 'चुनी गईं')}
+                          </span>
+                        )}
+                      </div>
                       <div className="mt-2.5 flex flex-wrap gap-2">
                         <motion.button
                           whileTap={{ scale: 0.96 }}
                           type="button"
                           aria-pressed={form.diabetes}
                           onClick={() => setForm((p) => ({ ...p, diabetes: !p.diabetes }))}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
                             form.diabetes
                               ? 'border-[#D97706] bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white shadow-[0_8px_18px_-8px_rgba(217,119,6,0.65)]'
-                              : 'border-[#D6C39A] bg-white/75 text-[#4E3814] hover:bg-white'
+                              : 'border-[#D6C39A] bg-white/80 text-[#4E3814] hover:bg-white'
                           }`}
                         >
                           {form.diabetes && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
@@ -546,16 +575,44 @@ export default function MyProfile() {
                           type="button"
                           aria-pressed={form.highBp}
                           onClick={() => setForm((p) => ({ ...p, highBp: !p.highBp }))}
-                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all ${
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
                             form.highBp
                               ? 'border-[#D97706] bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white shadow-[0_8px_18px_-8px_rgba(217,119,6,0.65)]'
-                              : 'border-[#D6C39A] bg-white/75 text-[#4E3814] hover:bg-white'
+                              : 'border-[#D6C39A] bg-white/80 text-[#4E3814] hover:bg-white'
                           }`}
                         >
                           {form.highBp && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
                           <span>{t('High BP', 'हाई बीपी (नमक)')}</span>
                         </motion.button>
+
+                        {EXTRA_HEALTH_ISSUE_OPTIONS.map((issue) => {
+                          const selected = form.healthIssues.includes(issue.key);
+                          return (
+                            <motion.button
+                              key={issue.key}
+                              whileTap={{ scale: 0.96 }}
+                              type="button"
+                              aria-pressed={selected}
+                              title={isHindi ? issue.shortDescHi : issue.shortDesc}
+                              onClick={() => toggleHealthIssue(issue.key)}
+                              className={`inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-xs font-semibold transition-all ${
+                                selected
+                                  ? 'border-[#D97706] bg-gradient-to-r from-[#F59E0B] to-[#D97706] text-white shadow-[0_8px_18px_-8px_rgba(217,119,6,0.65)]'
+                                  : 'border-[#D6C39A] bg-white/80 text-[#4E3814] hover:bg-white'
+                              }`}
+                            >
+                              {selected && <Check className="h-3.5 w-3.5" aria-hidden="true" />}
+                              <span>{isHindi ? issue.hi : issue.label}</span>
+                            </motion.button>
+                          );
+                        })}
                       </div>
+                      <p className="mt-2.5 text-[11px] font-medium text-[#7A5E2B]">
+                        {t(
+                          'Selected health issues also tailor Dish Suggester & By Dish Name recipes.',
+                          'चुनी गई स्वास्थ्य समस्याएं डिश सजेस्टर व नाम से खोजने वाली रेसिपी को भी आपके अनुसार बदलती हैं।'
+                        )}
+                      </p>
                     </div>
 
                     {/* Diet Preference */}
@@ -824,6 +881,14 @@ export default function MyProfile() {
                                 {t('High BP', 'हाई बीपी')}
                               </span>
                             )}
+                            {(member.healthIssues ?? []).map((issueKey) => (
+                              <span
+                                key={issueKey}
+                                className="rounded-full border border-[#D97706]/30 bg-[#FEF3C7] px-3 py-1 text-xs font-semibold text-[#92400E]"
+                              >
+                                {getExtraHealthIssueLabel(issueKey, isHindi ? 'hi' : 'en')}
+                              </span>
+                            ))}
                             {member.diet === 'veg' && (
                               <span className="inline-flex items-center gap-1 rounded-full border border-[#16A34A]/30 bg-[#DCFCE7] px-3 py-1 text-xs font-semibold text-[#166534]">
                                 <Leaf className="h-3 w-3" aria-hidden="true" />

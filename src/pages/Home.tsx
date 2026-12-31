@@ -31,14 +31,14 @@ const WHY_ITEMS = [
     title: 'Neutral, Balanced Guidance',
     description:
       'No fear-mongering or exaggerated claims. Every card includes body balance notes and accurate country restriction context.',
-    stat: '12 products analyzed',
+    stat: '18 products analyzed',
   },
   {
     icon: Leaf,
     title: 'Practical Everyday Swaps',
     description:
       'Every packaged item includes realistic alternatives—like roasted makhana, vegetable poha, or lemon water—with full homemade recipes.',
-    stat: '36 swaps & recipes',
+    stat: '54 swaps & recipes',
   },
 ];
 
