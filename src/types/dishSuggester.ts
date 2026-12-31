@@ -98,4 +98,5 @@ export interface SuggestDishesResponse {
   dishes: SuggestedDish[];
   styleNote: string;
   modelUsed?: string;
+  language?: 'en' | 'hi';
 }

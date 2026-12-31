@@ -13,6 +13,8 @@ import Recipes from './pages/Recipes';
 import RecipeDetail from './pages/RecipeDetail';
 import DishSuggester from './pages/DishSuggester';
 import About from './pages/About';
+import MyProfile from './pages/MyProfile';
+import { LanguageProvider } from './context/LanguageContext';
 
 function ScrollToTop() {
   const { pathname } = useLocation();
@@ -38,6 +40,7 @@ function AnimatedRoutes() {
         <Route path="/recipes/:id" element={<RecipeDetail />} />
         <Route path="/dish-suggester" element={<DishSuggester />} />
         <Route path="/scan" element={<LabelReader />} />
+        <Route path="/profile" element={<MyProfile />} />
         <Route path="/about" element={<About />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
@@ -48,16 +51,18 @@ function AnimatedRoutes() {
 export default function App() {
   return (
     <MotionConfig reducedMotion="user">
-      <HashRouter>
-        <ScrollToTop />
-        <div className="flex min-h-screen flex-col bg-[#FAFBF8] text-[#142018]">
-          <Navbar />
-          <main className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
-      </HashRouter>
+      <LanguageProvider>
+        <HashRouter>
+          <ScrollToTop />
+          <div className="flex min-h-screen flex-col bg-[#FAFBF8] text-[#142018]">
+            <Navbar />
+            <main className="flex-1">
+              <AnimatedRoutes />
+            </main>
+            <Footer />
+          </div>
+        </HashRouter>
+      </LanguageProvider>
     </MotionConfig>
   );
 }

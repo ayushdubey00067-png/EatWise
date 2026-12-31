@@ -6,6 +6,8 @@ import {
   getDailyPercent,
   getNutrientRating,
 } from '../utils/nutrition';
+import { useLanguage } from '../context/LanguageContext';
+import { NUTRIENT_LABEL_HI, RATING_LABEL_HI } from '../data/translations/productsHi';
 
 interface NutritionCardProps {
   nutrition: NutritionFacts;
@@ -13,6 +15,8 @@ interface NutritionCardProps {
 }
 
 export default function NutritionCard({ nutrition, servingSize }: NutritionCardProps) {
+  const { isHindi, t } = useLanguage();
+
   return (
     <motion.section
       id="nutrition"
@@ -38,10 +42,13 @@ export default function NutritionCard({ nutrition, servingSize }: NutritionCardP
           </span>
           <div>
             <h2 className="font-display text-xl font-bold tracking-tight text-[#0F2418] sm:text-2xl">
-              Nutritional Information
+              {t('Nutrition Facts', 'पोषण जानकारी')}
             </h2>
             <p className="mt-1 text-sm text-[#4F6055]">
-              Per serving ({servingSize}) · % of 2,000 kcal daily reference
+              {t(
+                `Per serving (${servingSize}) · % of a normal adult day`,
+                `एक बार की मात्रा (${servingSize}) · पूरे दिन की तुलना में %`
+              )}
             </p>
           </div>
         </div>
@@ -49,10 +56,10 @@ export default function NutritionCard({ nutrition, servingSize }: NutritionCardP
         {/* Rich dark emerald glossy macro summary cards */}
         <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-4">
           {[
-            { label: 'Calories', value: nutrition.calories, unit: 'kcal', accent: 'text-[#FCD34D]' },
-            { label: 'Sugar', value: nutrition.sugar, unit: 'g', accent: 'text-[#FDBA74]' },
-            { label: 'Sodium', value: nutrition.sodium, unit: 'mg', accent: 'text-[#FDE68A]' },
-            { label: 'Protein', value: nutrition.protein, unit: 'g', accent: 'text-[#86EFAC]' },
+            { label: t('Calories', 'कैलोरी'), value: nutrition.calories, unit: 'kcal', accent: 'text-[#FCD34D]' },
+            { label: t('Sugar', 'चीनी'), value: nutrition.sugar, unit: 'g', accent: 'text-[#FDBA74]' },
+            { label: t('Salt (Sodium)', 'नमक (सोडियम)'), value: nutrition.sodium, unit: 'mg', accent: 'text-[#FDE68A]' },
+            { label: t('Protein', 'प्रोटीन'), value: nutrition.protein, unit: 'g', accent: 'text-[#86EFAC]' },
           ].map((item, idx) => (
             <motion.div
               key={item.label}
@@ -83,6 +90,7 @@ export default function NutritionCard({ nutrition, servingSize }: NutritionCardP
             const pct = getDailyPercent(meta.key, val);
             const barWidth = Math.min(pct, 100);
             const rating = getNutrientRating(meta.key, val);
+            const hiMeta = NUTRIENT_LABEL_HI[meta.key];
 
             const barGradient =
               rating.tone === 'high'
@@ -109,12 +117,16 @@ export default function NutritionCard({ nutrition, servingSize }: NutritionCardP
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div className="flex flex-wrap items-baseline gap-2.5">
-                    <span className="text-sm font-semibold text-[#0F2418]">{meta.label}</span>
-                    <span className="text-xs text-[#5A6D60]">{meta.description}</span>
+                    <span className="text-sm font-semibold text-[#0F2418]">
+                      {isHindi && hiMeta ? hiMeta.label : meta.label}
+                    </span>
+                    <span className="text-xs text-[#5A6D60]">
+                      {isHindi && hiMeta ? hiMeta.description : meta.description}
+                    </span>
                   </div>
                   <div className="flex items-center gap-4 text-sm">
                     <span className={`text-xs font-semibold ${textColor}`}>
-                      {rating.label}
+                      {isHindi ? RATING_LABEL_HI[rating.label] || rating.label : rating.label}
                     </span>
                     <span className="font-semibold text-[#0F2418] tabular-nums">
                       {val} {meta.unit}

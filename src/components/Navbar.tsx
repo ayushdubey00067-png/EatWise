@@ -3,19 +3,23 @@ import { Link, NavLink, useLocation } from 'react-router-dom';
 import { Menu, X } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import EatWiseLogo from './EatWiseLogo';
+import LanguageToggle from './LanguageToggle';
+import { useLanguage } from '../context/LanguageContext';
 
 const NAV_LINKS = [
-  { to: '/', label: 'Home' },
-  { to: '/explore', label: 'Explore Products' },
-  { to: '/explore?view=categories', label: 'Categories' },
-  { to: '/recipes', label: 'Recipes' },
-  { to: '/scan', label: 'Label Reader' },
-  { to: '/about', label: 'About' },
+  { to: '/', en: 'Home', hi: 'होम' },
+  { to: '/explore', en: 'Explore Products', hi: 'फूड देखें' },
+  { to: '/explore?view=categories', en: 'Categories', hi: 'श्रेणियाँ' },
+  { to: '/recipes', en: 'Recipes', hi: 'रेसिपी' },
+  { to: '/scan', en: 'Label Reader', hi: 'लेबल पढ़ें' },
+  { to: '/profile', en: 'My Profile', hi: 'मेरी प्रोफ़ाइल' },
+  { to: '/about', en: 'About', hi: 'जानकारी' },
 ];
 
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
   const location = useLocation();
+  const { t } = useLanguage();
 
   const isActiveLink = (to: string) => {
     if (to === '/') return location.pathname === '/';
@@ -30,7 +34,7 @@ export default function Navbar() {
 
   return (
     <header className="sticky top-0 z-40 border-b border-[#E5EBE2] bg-white shadow-[0_1px_12px_-6px_rgba(20,32,24,0.08)]">
-      <div className="flex h-[78px] w-full items-center justify-between gap-6 px-5 sm:px-8 md:grid md:grid-cols-[1fr_auto_1fr] lg:px-10">
+      <div className="flex h-[78px] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
         {/* Zone 1: Custom EatWise logo anchored cleanly to left corner */}
         <Link
           to="/"
@@ -42,7 +46,7 @@ export default function Navbar() {
 
         {/* Zone 2: Evenly spaced, dead-centered navigation links */}
         <nav
-          className="hidden h-full items-center gap-4 md:flex lg:gap-7"
+          className="hidden h-full items-center gap-3.5 xl:gap-5 lg:flex"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((item) => {
@@ -55,7 +59,7 @@ export default function Navbar() {
                   active ? 'font-semibold text-[#14532D]' : 'text-[#4A5A4F] hover:text-[#142018]'
                 }`}
               >
-                {item.label}
+                {t(item.en, item.hi)}
                 {active && (
                   <motion.span
                     layoutId="nav-underline"
@@ -68,19 +72,21 @@ export default function Navbar() {
           })}
         </nav>
 
-        {/* Zone 3: Crisp rounded primary action button */}
-        <div className="flex shrink-0 items-center gap-3 justify-self-end">
+        {/* Zone 3: Language toggle + Crisp rounded primary action button */}
+        <div className="flex shrink-0 items-center gap-2.5 justify-self-end">
+          <LanguageToggle variant="navbar" size="sm" />
+
           <Link
             to="/alternatives"
-            className="hidden shrink-0 whitespace-nowrap rounded-full bg-[#15803D] px-5 py-2.5 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(21,128,61,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#14532D] sm:inline-flex"
+            className="hidden shrink-0 whitespace-nowrap rounded-full bg-[#15803D] px-4 py-2 text-sm font-semibold text-white shadow-[0_8px_20px_-10px_rgba(21,128,61,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#14532D] sm:inline-flex"
           >
-            Compare Foods
+            {t('Compare Foods', 'तुलना करें')}
           </Link>
 
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#142018] transition-colors hover:bg-[#EDF2EB] md:hidden"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#142018] transition-colors hover:bg-[#EDF2EB] lg:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -96,7 +102,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="border-t border-[#E5EBE2] bg-white px-5 py-4 md:hidden"
+            className="border-t border-[#E5EBE2] bg-white px-5 py-4 lg:hidden"
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-1">
@@ -113,7 +119,7 @@ export default function Navbar() {
                         : 'text-[#4A5A4F] hover:bg-[#F6F8F5] hover:text-[#142018]'
                     }`}
                   >
-                    {item.label}
+                    {t(item.en, item.hi)}
                   </Link>
                 );
               })}
@@ -122,7 +128,7 @@ export default function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className="mt-2 rounded-full bg-[#15803D] px-4 py-2.5 text-center text-sm font-semibold text-white hover:bg-[#14532D]"
               >
-                Compare Foods
+                {t('Compare Foods', 'फूड तुलना करें')}
               </Link>
             </div>
           </motion.nav>

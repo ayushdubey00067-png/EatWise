@@ -1,4 +1,4 @@
-import { useState, useRef, useMemo } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
@@ -24,7 +24,16 @@ import {
   AlertTriangle,
   Users,
 } from 'lucide-react';
+import FamilyMemberSelector from '../components/FamilyMemberSelector';
+import ForYouCard from '../components/ForYouCard';
+import { useLanguage } from '../context/LanguageContext';
 import { resolveAssetUrl } from '../utils/assetUrl';
+import type { LabelMetricsForProfile } from '../types/healthProfile';
+import type { FamilyMember } from '../types/familyProfiles';
+import {
+  evaluateLabelForMember,
+  loadFamilyProfiles,
+} from '../utils/familyProfiles';
 
 interface ScannedIngredient {
   name: string;
@@ -56,6 +65,10 @@ interface LabelScanResult {
   overallRating: number;
   overallLevel: 'Balanced Everyday Choice' | 'Occasional Treat' | 'Limit Frequent Use';
   allergens: string[];
+  sugarPer100?: number | null;
+  sodiumPer100?: number | null;
+  productKind?: 'food' | 'drink' | null;
+  mayContain?: string | null;
   highlights: string[];
   healthyAspects?: string[];
   watchOutAspects?: string[];
@@ -69,26 +82,35 @@ const MAX_UPLOAD_BYTES = 8 * 1024 * 1024;
 
 const LEVEL_META: Record<
   ScannedIngredient['level'],
-  { label: string; badge: string; dot: string; cardBorder: string }
+  { label: string; hi: string; badge: string; dot: string; cardBorder: string }
 > = {
   limit: {
     label: 'Watch frequency',
+    hi: 'सीमित मात्रा में लें',
     badge: 'text-[#9A5212]',
     dot: 'bg-[#D97706]',
     cardBorder: 'border-[#ECD4B0]',
   },
   moderate: {
     label: 'Moderate',
+    hi: 'मध्यम',
     badge: 'text-[#854D0E]',
     dot: 'bg-[#CA8A04]',
     cardBorder: 'border-[#ECE2B5]',
   },
   neutral: {
     label: 'Standard',
+    hi: 'सामान्य',
     badge: 'text-[#15803D]',
     dot: 'bg-[#16A34A]',
     cardBorder: 'border-[#CFE3CC]',
   },
+};
+
+const OVERALL_LEVEL_HI: Record<LabelScanResult['overallLevel'], string> = {
+  'Balanced Everyday Choice': 'रोज़ाना के लिए संतुलित विकल्प',
+  'Occasional Treat': 'कभी-कभार के लिए',
+  'Limit Frequent Use': 'बार-बार लेने से बचें',
 };
 
 function compressImageIfNeeded(file: File): Promise<{ dataUrl: string; mimeType: string }> {
@@ -140,36 +162,172 @@ function compressImageIfNeeded(file: File): Promise<{ dataUrl: string; mimeType:
   });
 }
 
+interface LastScanMemory {
+  resultCache: { en?: LabelScanResult; hi?: LabelScanResult };
+  resultLang: 'en' | 'hi';
+  unreadableScan: LabelMetricsForProfile | null;
+  previewUrl: string;
+  imageMime: string;
+  fileName: string;
+}
+
+let lastScanMemory: LastScanMemory | null = null;
+
 export default function LabelReader() {
+  const { language, isHindi, t } = useLanguage();
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const cameraInputRef = useRef<HTMLInputElement | null>(null);
   const resultsRef = useRef<HTMLDivElement | null>(null);
 
-  const [previewUrl, setPreviewUrl] = useState<string>('');
-  const [imageMime, setImageMime] = useState<string>('image/jpeg');
-  const [fileName, setFileName] = useState<string>('');
+  const [previewUrl, setPreviewUrl] = useState<string>(() => lastScanMemory?.previewUrl ?? '');
+  const [imageMime, setImageMime] = useState<string>(() => lastScanMemory?.imageMime ?? 'image/jpeg');
+  const [fileName, setFileName] = useState<string>(() => lastScanMemory?.fileName ?? '');
   const [dragActive, setDragActive] = useState(false);
 
   const [scanning, setScanning] = useState(false);
+  const [translating, setTranslating] = useState(false);
   const [error, setError] = useState<string>('');
-  const [result, setResult] = useState<LabelScanResult | null>(null);
+  const [resultCache, setResultCache] = useState<{ en?: LabelScanResult; hi?: LabelScanResult }>(
+    () => lastScanMemory?.resultCache ?? {}
+  );
+  const [resultLang, setResultLang] = useState<'en' | 'hi'>(() => lastScanMemory?.resultLang ?? 'en');
+  const [scanVersion, setScanVersion] = useState(0);
+  const [unreadableScan, setUnreadableScan] = useState<LabelMetricsForProfile | null>(
+    () => lastScanMemory?.unreadableScan ?? null
+  );
   const [copied, setCopied] = useState(false);
   const [levelFilter, setLevelFilter] = useState<'all' | 'limit' | 'moderate' | 'neutral'>('all');
   const [textViewMode, setTextViewMode] = useState<'clean' | 'raw'>('clean');
+  const [familyMembers, setFamilyMembers] = useState<FamilyMember[]>(() => loadFamilyProfiles());
+  const [selectedMemberIds, setSelectedMemberIds] = useState<string[]>(() =>
+    loadFamilyProfiles().map((m) => m.id)
+  );
+
+  const result = resultCache[language] ?? resultCache[resultLang] ?? resultCache.en ?? resultCache.hi ?? null;
+  const canonicalResult = resultCache[resultLang] ?? result;
+
+  useEffect(() => {
+    const source = resultCache[resultLang] ?? resultCache.en ?? resultCache.hi;
+    if (!source || resultCache[language]) return;
+
+    let cancelled = false;
+    const translateCurrent = async () => {
+      setTranslating(true);
+      try {
+        const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
+        const res = await fetch(`${apiBase}/api/translate-label`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            targetLanguage: language,
+            report: source,
+          }),
+        });
+        if (!res.ok) return;
+        const translated = (await res.json()) as LabelScanResult;
+        if (cancelled) return;
+        setResultCache((prev) => ({ ...prev, [language]: translated }));
+      } catch {
+        // Keep existing language report visible if translation fails
+      } finally {
+        if (!cancelled) setTranslating(false);
+      }
+    };
+    void translateCurrent();
+    return () => {
+      cancelled = true;
+    };
+  }, [language, resultCache, resultLang, scanVersion]);
+
+  // Persist latest scan in module memory so /scan -> /profile -> /scan applies edits without re-scanning
+  useEffect(() => {
+    if (previewUrl || resultCache.en || resultCache.hi || unreadableScan) {
+      lastScanMemory = {
+        resultCache,
+        resultLang,
+        unreadableScan,
+        previewUrl,
+        imageMime,
+        fileName,
+      };
+    } else {
+      lastScanMemory = null;
+    }
+  }, [resultCache, resultLang, unreadableScan, previewUrl, imageMime, fileName]);
+
+  // Re-sync family profiles when returning to /scan or editing in another tab (no re-scan needed)
+  useEffect(() => {
+    const syncProfiles = () => {
+      const latest = loadFamilyProfiles();
+      setFamilyMembers((prev) => {
+        const prevIds = new Set(prev.map((m) => m.id));
+        const latestIds = new Set(latest.map((m) => m.id));
+        const addedIds = latest.filter((m) => !prevIds.has(m.id)).map((m) => m.id);
+        setSelectedMemberIds((sel) => {
+          const kept = sel.filter((id) => latestIds.has(id));
+          return Array.from(new Set([...kept, ...addedIds]));
+        });
+        return latest;
+      });
+    };
+    window.addEventListener('focus', syncProfiles);
+    window.addEventListener('storage', syncProfiles);
+    return () => {
+      window.removeEventListener('focus', syncProfiles);
+      window.removeEventListener('storage', syncProfiles);
+    };
+  }, []);
+
+  const handleToggleMember = (id: string) => {
+    setSelectedMemberIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const handleSelectAllMembers = () => {
+    setSelectedMemberIds(familyMembers.map((m) => m.id));
+  };
+
+  const handleClearSelectedMembers = () => {
+    setSelectedMemberIds([]);
+  };
+
+  const activeScanForProfile = canonicalResult ?? unreadableScan;
+
+  const memberEvaluations = useMemo(() => {
+    if (!activeScanForProfile || familyMembers.length === 0 || selectedMemberIds.length === 0) {
+      return [];
+    }
+    const selected = familyMembers.filter((m) => selectedMemberIds.includes(m.id));
+    return selected.map((member) =>
+      evaluateLabelForMember(member, activeScanForProfile, language)
+    );
+  }, [activeScanForProfile, familyMembers, selectedMemberIds, language]);
 
   const handleFile = async (file: File | undefined) => {
     if (!file) return;
     setError('');
-    setResult(null);
+    setResultCache({});
+    setUnreadableScan(null);
     setLevelFilter('all');
 
     const normalizedType = file.type.toLowerCase();
     if (normalizedType && !ACCEPTED_TYPES.includes(normalizedType)) {
-      setError('Please upload a JPG, PNG, WebP, or HEIC photo of the label.');
+      setError(
+        t(
+          'Please upload a JPG, PNG, WebP, or HEIC photo of the label.',
+          'कृपया लेबल की JPG, PNG, WebP या HEIC फ़ोटो अपलोड करें।'
+        )
+      );
       return;
     }
     if (file.size > MAX_UPLOAD_BYTES) {
-      setError('Photo is larger than 8 MB. Please choose a smaller image.');
+      setError(
+        t(
+          'Photo is larger than 8 MB. Please choose a smaller image.',
+          'फ़ोटो 8 MB से बड़ी है। कृपया छोटी इमेज चुनें।'
+        )
+      );
       return;
     }
 
@@ -179,7 +337,11 @@ export default function LabelReader() {
       setImageMime(processed.mimeType);
       setFileName(file.name);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not load that photo.');
+      setError(
+        err instanceof Error
+          ? err.message
+          : t('Could not load that photo.', 'यह फ़ोटो लोड नहीं हो सकी।')
+      );
     }
   };
 
@@ -187,7 +349,8 @@ export default function LabelReader() {
     if (!previewUrl) return;
     setScanning(true);
     setError('');
-    setResult(null);
+    setResultCache({});
+    setUnreadableScan(null);
 
     try {
       const apiBase = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/$/, '');
@@ -197,30 +360,58 @@ export default function LabelReader() {
         body: JSON.stringify({
           imageBase64: previewUrl,
           mimeType: imageMime,
+          language,
         }),
       });
 
       const data = await res.json().catch(() => null);
       if (!res.ok) {
-        setError(data?.error || 'Could not read that label image right now. Please try again.');
+        setError(
+          data?.error ||
+            t(
+              'Could not read that label image right now. Please try again.',
+              'अभी इस लेबल की फ़ोटो पढ़ी नहीं जा सकी। कृपया दोबारा प्रयास करें।'
+            )
+        );
         return;
       }
 
       const parsed = data as LabelScanResult;
       if (!parsed.readable) {
+        setUnreadableScan({
+          readable: false,
+          extractedText: '',
+          allergens: [],
+          ingredients: [],
+          sugarPer100: null,
+          sodiumPer100: null,
+          productKind: null,
+          mayContain: null,
+        });
         setError(
           parsed.unreadableReason ||
-            'No clear ingredients list was found. Try taking a sharper, well-lit close-up photo.'
+            t(
+              'No clear ingredients list was found. Try taking a sharper, well-lit close-up photo.',
+              'सामग्री की स्पष्ट सूची नहीं मिली। कृपया साफ़ और अच्छी रोशनी वाली नज़दीकी फ़ोटो लें।'
+            )
         );
         return;
       }
 
-      setResult(parsed);
+      setUnreadableScan(null);
+      setResultLang(language);
+      setResultCache({ [language]: parsed });
+      setScanVersion((v) => v + 1);
       setTimeout(() => {
         resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
       }, 120);
     } catch {
-      setError('Network error while reading the label. Please check your connection and try again.');
+      setError(
+        t(
+          'Network error while reading the label. Please check your connection and try again.',
+          'लेबल पढ़ते समय नेटवर्क त्रुटि हुई। कृपया कनेक्शन जांचें और दोबारा प्रयास करें।'
+        )
+      );
     } finally {
       setScanning(false);
     }
@@ -229,7 +420,8 @@ export default function LabelReader() {
   const handleReset = () => {
     setPreviewUrl('');
     setFileName('');
-    setResult(null);
+    setResultCache({});
+    setUnreadableScan(null);
     setError('');
     setCopied(false);
     setLevelFilter('all');
@@ -313,25 +505,42 @@ export default function LabelReader() {
             >
               <p className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#86EFAC]">
                 <ScanText className="h-4 w-4" aria-hidden="true" />
-                <span>Label Photo Reader</span>
+                <span>{t('Label Photo Reader', 'लेबल फ़ोटो रीडर')}</span>
               </p>
               <h1
                 className="mt-2.5 font-serif text-3xl font-bold tracking-[-0.025em] text-white sm:text-5xl"
                 style={{ lineHeight: 1.08 }}
               >
-                Read Any{' '}
-                <span className="text-[#86EFAC]">Ingredient Label</span>
+                {t('Read Any', 'कोई भी')}{' '}
+                <span className="text-[#86EFAC]">
+                  {t('Ingredient Label', 'सामग्री लेबल पढ़ें')}
+                </span>
               </h1>
               <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#E4EFE7] sm:text-base">
-                Found a packaged product outside our 12? Upload a photo of its ingredients list to extract every word and get clear, plain-language explanations for each ingredient.
+                {t(
+                  'Found a packaged product outside our 12? Upload a photo of its ingredients list to extract every word and get clear, plain-language explanations for each ingredient.',
+                  'हमारे 12 उत्पादों के अलावा कोई पैकेट बंद खाने की चीज़ मिली? उसकी सामग्री सूची की फ़ोटो अपलोड करें और हर शब्द व सामग्री का आसान हिंदी में मतलब जानें।'
+                )}
               </p>
             </motion.div>
 
             <div className="grid grid-cols-3 gap-3 lg:col-span-5">
               {[
-                { step: '01', title: 'Upload photo', desc: 'JPG, PNG or WebP' },
-                { step: '02', title: 'Extract text', desc: 'Reads every line' },
-                { step: '03', title: 'Explain all', desc: 'Plain-English roles' },
+                {
+                  step: '01',
+                  title: t('Upload photo', 'फ़ोटो अपलोड करें'),
+                  desc: t('JPG, PNG or WebP', 'JPG, PNG या WebP'),
+                },
+                {
+                  step: '02',
+                  title: t('Extract text', 'टेक्स्ट पढ़ें'),
+                  desc: t('Reads every line', 'हर लाइन पढ़ता है'),
+                },
+                {
+                  step: '03',
+                  title: t('Explain all', 'आसान समझ'),
+                  desc: t('Plain-English roles', 'सरल हिंदी में भूमिका'),
+                },
               ].map((item, idx) => (
                 <motion.div
                   key={item.step}
@@ -379,16 +588,33 @@ export default function LabelReader() {
             onChange={(e) => handleFile(e.target.files?.[0])}
           />
 
-          {/* Glossy Upload & Preview Panel */}
+          {/* Local-Only Family Member Selector Chips */}
+          <FamilyMemberSelector
+            members={familyMembers}
+            selectedIds={selectedMemberIds}
+            onToggle={handleToggleMember}
+            onSelectAll={handleSelectAllMembers}
+            onClearAll={handleClearSelectedMembers}
+          />
+
+          {/* Layered Botanical Glass Upload & Preview Panel */}
           <motion.div
             initial={{ opacity: 0, y: 18 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.45 }}
-            className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8"
+            className="relative overflow-hidden rounded-3xl border border-[#B0CEB4] bg-gradient-to-br from-[#D8EDE0]/92 via-[#E6F2E8]/90 to-[#F3ECD8]/88 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.32)] backdrop-blur-xl sm:p-8"
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+              className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -right-16 -top-16 h-52 w-52 rounded-full bg-[#22C55E]/16 blur-3xl"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute -bottom-16 -left-12 h-48 w-48 rounded-full bg-[#F59E0B]/14 blur-3xl"
             />
 
             {!previewUrl ? (
@@ -403,10 +629,10 @@ export default function LabelReader() {
                   setDragActive(false);
                   handleFile(e.dataTransfer.files?.[0]);
                 }}
-                className={`flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all duration-200 ${
+                className={`relative flex flex-col items-center justify-center rounded-2xl border-2 border-dashed px-6 py-14 text-center transition-all duration-200 ${
                   dragActive
-                    ? 'scale-[1.01] border-[#16A34A] bg-[#E6F5E8]'
-                    : 'border-[#B9D2B6] bg-gradient-to-br from-[#F4F9F3] to-[#EAF3E8] hover:border-[#16A34A]'
+                    ? 'scale-[1.01] border-[#15803D] bg-[#CDEBD7]/85 shadow-inner'
+                    : 'border-[#96BE9E] bg-gradient-to-br from-[#E2F2E6]/85 via-[#EEF5EC]/78 to-[#F6EFE0]/80 hover:border-[#15803D]'
                 }`}
               >
                 <motion.div
@@ -417,10 +643,16 @@ export default function LabelReader() {
                 </motion.div>
 
                 <h2 className="mt-5 font-display text-xl font-bold text-[#0F2418] sm:text-2xl">
-                  Drop an Ingredients Label Photo Here
+                  {t(
+                    'Drop an Ingredients Label Photo Here',
+                    'सामग्री लेबल की फ़ोटो यहाँ डालें'
+                  )}
                 </h2>
                 <p className="mt-2 max-w-md text-sm text-[#4F6055]">
-                  Works best with a close-up, well-lit photo of the back-of-pack ingredients paragraph (JPG, PNG, WebP, or HEIC up to 8 MB).
+                  {t(
+                    'Works best with a close-up, well-lit photo of the back-of-pack ingredients paragraph (JPG, PNG, WebP, or HEIC up to 8 MB).',
+                    'पैकेट के पीछे लिखी सामग्री की नज़दीकी और अच्छी रोशनी वाली फ़ोटो सबसे बेहतर काम करती है (JPG, PNG, WebP या HEIC, अधिकतम 8 MB)।'
+                  )}
                 </p>
 
                 <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
@@ -430,15 +662,15 @@ export default function LabelReader() {
                     className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#16A34A] to-[#14532D] px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_24px_-10px_rgba(21,128,61,0.55)] transition-all hover:-translate-y-0.5 hover:brightness-110"
                   >
                     <Upload className="h-4 w-4" aria-hidden="true" />
-                    <span>Upload Photo</span>
+                    <span>{t('Upload Photo', 'फ़ोटो अपलोड करें')}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => cameraInputRef.current?.click()}
-                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#B9D2B6] bg-white px-5 py-3 text-sm font-semibold text-[#0F2418] transition-all hover:-translate-y-0.5 hover:border-[#16A34A] hover:bg-[#F4F9F3]"
+                    className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#96BE9E] bg-[#EEF6EF]/85 px-5 py-3 text-sm font-semibold text-[#0F2418] backdrop-blur-sm transition-all hover:-translate-y-0.5 hover:border-[#15803D] hover:bg-[#E1F1E4]"
                   >
                     <Camera className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
-                    <span>Take Photo</span>
+                    <span>{t('Take Photo', 'फ़ोटो लें')}</span>
                   </button>
                 </div>
               </div>
@@ -448,7 +680,7 @@ export default function LabelReader() {
                 <div className="relative overflow-hidden rounded-2xl border border-[#CFE0CC] bg-[#0B1C13] shadow-[0_20px_40px_-20px_rgba(15,36,24,0.45)] lg:col-span-6">
                   <img
                     src={previewUrl}
-                    alt="Uploaded ingredients label preview"
+                    alt={t('Uploaded ingredients label preview', 'अपलोड किए गए लेबल की झलक')}
                     className="max-h-[380px] w-full object-contain"
                   />
                   <AnimatePresence>
@@ -468,7 +700,12 @@ export default function LabelReader() {
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="inline-flex items-center gap-2.5 rounded-full border border-white/25 bg-[#0A1C12]/80 px-5 py-2.5 text-sm font-semibold text-white backdrop-blur-md">
                             <Loader2 className="h-4 w-4 animate-spin text-[#86EFAC]" />
-                            <span>Reading &amp; explaining ingredients…</span>
+                            <span>
+                              {t(
+                                'Reading & explaining ingredients…',
+                                'सामग्री पढ़ी और समझाई जा रही है…'
+                              )}
+                            </span>
                           </div>
                         </div>
                       </motion.div>
@@ -479,16 +716,19 @@ export default function LabelReader() {
                 {/* Controls panel */}
                 <div className="lg:col-span-6">
                   <p className="text-xs font-semibold uppercase tracking-wide text-[#15803D]">
-                    Ready to inspect
+                    {t('Ready to inspect', 'जांच के लिए तैयार')}
                   </p>
                   <h2 className="mt-1.5 font-display text-2xl font-bold text-[#0F2418]">
-                    {result ? result.productGuess : 'Label Photo Loaded'}
+                    {result ? result.productGuess : t('Label Photo Loaded', 'लेबल फ़ोटो लोड हो गई')}
                   </h2>
                   {fileName && (
                     <p className="mt-1 truncate text-xs text-[#5A6D60]">{fileName}</p>
                   )}
                   <p className="mt-3 text-sm leading-relaxed text-[#4A5A4F]">
-                    Make sure the ingredients text is sharp, upright, and well lit. When you click analyze, EatWise extracts the visible text and explains every ingredient in plain English.
+                    {t(
+                      'Make sure the ingredients text is sharp, upright, and well lit. When you click analyze, EatWise extracts the visible text and explains every ingredient in plain English.',
+                      'सुनिश्चित करें कि सामग्री का टेक्स्ट साफ़, सीधा और अच्छी रोशनी में हो। विश्लेषण पर क्लिक करते ही EatWise हर सामग्री को पढ़कर आसान हिंदी में समझाता है।'
+                    )}
                   </p>
 
                   <div className="mt-6 flex flex-wrap items-center gap-3">
@@ -501,12 +741,16 @@ export default function LabelReader() {
                       {scanning ? (
                         <>
                           <Loader2 className="h-4 w-4 animate-spin" />
-                          <span>Analyzing Label…</span>
+                          <span>{t('Analyzing Label…', 'लेबल की जांच हो रही है…')}</span>
                         </>
                       ) : (
                         <>
                           <Sparkles className="h-4 w-4" aria-hidden="true" />
-                          <span>{result ? 'Re-scan Label' : 'Extract & Explain'}</span>
+                          <span>
+                            {result
+                              ? t('Re-scan Label', 'दोबारा स्कैन करें')
+                              : t('Extract & Explain', 'पढ़ें और समझाएं')}
+                          </span>
                         </>
                       )}
                     </button>
@@ -515,10 +759,10 @@ export default function LabelReader() {
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
                       disabled={scanning}
-                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#B9D2B6] bg-white px-5 py-3 text-sm font-semibold text-[#0F2418] transition-colors hover:border-[#16A34A] hover:bg-[#F4F9F3] disabled:opacity-60"
+                      className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-[#96BE9E] bg-[#EEF6EF]/85 px-5 py-3 text-sm font-semibold text-[#0F2418] transition-colors hover:border-[#15803D] hover:bg-[#E1F1E4] disabled:opacity-60"
                     >
                       <Upload className="h-4 w-4 text-[#15803D]" aria-hidden="true" />
-                      <span>Replace Photo</span>
+                      <span>{t('Replace Photo', 'फ़ोटो बदलें')}</span>
                     </button>
 
                     <button
@@ -528,7 +772,7 @@ export default function LabelReader() {
                       className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-[#5A6D60] transition-colors hover:text-[#0F2418] disabled:opacity-60"
                     >
                       <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Clear</span>
+                      <span>{t('Clear', 'हटाएं')}</span>
                     </button>
                   </div>
                 </div>
@@ -552,6 +796,15 @@ export default function LabelReader() {
             </AnimatePresence>
           </motion.div>
 
+          {/* Blurry / unreadable photo "Cannot judge" For You card (hidden if 0 members or 0 selected) */}
+          <AnimatePresence>
+            {!result && unreadableScan && memberEvaluations.length > 0 && activeScanForProfile && (
+              <div className="mt-8">
+                <ForYouCard evaluations={memberEvaluations} scan={activeScanForProfile} />
+              </div>
+            )}
+          </AnimatePresence>
+
           {/* Animated Analysis Results */}
           <div ref={resultsRef} className="scroll-mt-24">
             <AnimatePresence>
@@ -563,17 +816,45 @@ export default function LabelReader() {
                   transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
                   className="mt-8 space-y-8"
                 >
+                  {/* Personal "For You" Family Card (hidden if no members or none selected) */}
+                  {memberEvaluations.length > 0 && (
+                    <ForYouCard evaluations={memberEvaluations} scan={result} />
+                  )}
+
                   {/* Summary & Balance Score Card */}
-                  <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/84 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative overflow-hidden rounded-3xl border border-[#A8C9AE] bg-gradient-to-br from-[#D4EBDD] via-[#E2F1E6] to-[#F3EBD6] p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8"
+                  >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-[#16A34A]/15 blur-3xl"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/90 to-transparent"
                     />
-                    <div className="relative flex flex-col gap-4 border-b border-[#DCE7DA] pb-5 sm:flex-row sm:items-start sm:justify-between">
+                    <motion.div
+                      aria-hidden="true"
+                      animate={{ scale: [1, 1.08, 1], opacity: [0.55, 0.8, 0.55] }}
+                      transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                      className="pointer-events-none absolute -right-16 -top-16 h-60 w-60 rounded-full bg-[#16A34A]/20 blur-3xl"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-20 -left-16 h-56 w-56 rounded-full bg-[#F59E0B]/16 blur-3xl"
+                    />
+                    <div className="relative flex flex-col gap-4 border-b border-[#B7D2BC]/75 pb-5 sm:flex-row sm:items-start sm:justify-between">
                       <div>
-                        <p className="text-xs font-semibold uppercase tracking-wide text-[#15803D]">
-                          Scan summary
-                        </p>
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="text-xs font-semibold uppercase tracking-wide text-[#14532D]">
+                            {t('Scan summary', 'स्कैन सारांश')}
+                          </p>
+                          {translating && (
+                            <span className="inline-flex items-center gap-1 rounded-full border border-[#96C29F] bg-[#D7EFE0] px-2.5 py-0.5 text-[11px] font-semibold text-[#14532D]">
+                              <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
+                              <span>{t('Translating…', 'अनुवाद हो रहा है…')}</span>
+                            </span>
+                          )}
+                        </div>
                         <h2 className="mt-1 font-display text-2xl font-bold text-[#0F2418]">
                           {result.productGuess}
                         </h2>
@@ -582,140 +863,197 @@ export default function LabelReader() {
                         className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold shadow-sm ${ratingBadgeStyle}`}
                       >
                         <RatingIcon className="h-4 w-4" aria-hidden="true" />
-                        <span>{result.overallLevel}</span>
+                        <span>
+                          {isHindi ? OVERALL_LEVEL_HI[result.overallLevel] ?? result.overallLevel : result.overallLevel}
+                        </span>
                       </span>
                     </div>
 
                     {/* Shimmering meter */}
-                    <div className="relative mt-6 rounded-2xl border border-[#DCE8D9] bg-gradient-to-br from-[#F3F8F2] to-[#E9F3E7]/85 p-5">
+                    <div className="relative mt-6 rounded-2xl border border-[#A5C8AC]/80 bg-gradient-to-br from-[#C8E4D1]/80 via-[#DAEDDD]/75 to-[#ECEFE0]/80 p-5 shadow-inner">
                       <div className="flex items-baseline justify-between">
                         <span className="text-sm font-semibold text-[#0F2418]">
-                          Estimated ingredient balance
+                          {t('Estimated ingredient balance', 'अनुमानित सामग्री संतुलन')}
                         </span>
                         <span className="font-display text-3xl font-bold text-[#0F2418] tabular-nums">
                           {Number(result.overallRating).toFixed(1)}
-                          <span className="ml-1 text-sm font-medium text-[#5A6D60]">/ 10</span>
+                          <span className="ml-1 text-sm font-medium text-[#3D5A46]">/ 10</span>
                         </span>
                       </div>
-                      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#D8E4D5] p-[2px]">
+                      <div className="mt-3 h-3 w-full overflow-hidden rounded-full bg-[#B4CFB9]/85 p-[2px]">
                         <motion.div
                           initial={{ width: '0%' }}
                           animate={{
                             width: `${Math.max(5, Math.min(100, Number(result.overallRating) * 10))}%`,
                           }}
-                          transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
+                          transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
                           className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r ${ratingBarStyle}`}
                         >
                           <motion.div
                             aria-hidden="true"
                             animate={{ x: ['-100%', '220%'] }}
                             transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' }}
-                            className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
+                            className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/50 to-transparent"
                           />
                         </motion.div>
                       </div>
                     </div>
 
-                    <p className="relative mt-5 max-w-3xl text-[15px] leading-relaxed text-[#38493E]">
+                    <p className="relative mt-5 max-w-3xl text-[15px] leading-relaxed text-[#223A2B]">
                       {result.summary}
                     </p>
 
                     {/* Highlights & Allergens */}
                     <div className="relative mt-6 grid grid-cols-1 gap-4 md:grid-cols-2">
                       {result.highlights.length > 0 && (
-                        <div className="rounded-2xl border border-[#DCE8D9] bg-[#F4F9F3] p-5">
-                          <p className="text-xs font-bold uppercase tracking-wide text-[#14532D]">
-                            Key label takeaways
+                        <motion.div
+                          initial={{ opacity: 0, y: 10 }}
+                          animate={{ opacity: 1, y: 0 }}
+                          transition={{ duration: 0.35, delay: 0.08 }}
+                          className="rounded-2xl border border-[#A2C8AA]/80 bg-gradient-to-br from-[#C8E6D2]/80 to-[#E2F1E5]/75 p-5"
+                        >
+                          <p className="text-xs font-bold uppercase tracking-wide text-[#134E29]">
+                            {t('Key label takeaways', 'लेबल की मुख्य बातें')}
                           </p>
-                          <ul className="mt-3 space-y-1.5 text-sm text-[#38493E]">
+                          <ul className="mt-3 space-y-1.5 text-sm text-[#1E3A28]">
                             {result.highlights.map((h) => (
                               <li key={h} className="flex items-start gap-2">
-                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#16A34A]" />
+                                <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#15803D]" />
                                 <span>{h}</span>
                               </li>
                             ))}
                           </ul>
-                        </div>
+                        </motion.div>
                       )}
 
-                      <div className="rounded-2xl border border-[#ECDDC4] bg-[#FFFBF4] p-5">
-                        <p className="text-xs font-bold uppercase tracking-wide text-[#7C2D12]">
-                          Declared / common allergens
+                      <motion.div
+                        initial={{ opacity: 0, y: 10 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.35, delay: 0.14 }}
+                        className="rounded-2xl border border-[#DFBC94]/85 bg-gradient-to-br from-[#F7E5CC]/88 to-[#F5DCC2]/80 p-5"
+                      >
+                        <p className="text-xs font-bold uppercase tracking-wide text-[#7C3210]">
+                          {t('Declared / common allergens', 'लिखे गए / आम एलर्जेन')}
                         </p>
                         {result.allergens.length > 0 ? (
                           <div className="mt-3 flex flex-wrap gap-2">
                             {result.allergens.map((allergen) => (
                               <span
                                 key={allergen}
-                                className="rounded-full bg-[#FBEED9] px-3 py-1 text-xs font-semibold text-[#9A5212]"
+                                className="rounded-full border border-[#D49F6E]/45 bg-[#FFF2DF]/80 px-3 py-1 text-xs font-semibold text-[#8A3B12]"
                               >
                                 {allergen}
                               </span>
                             ))}
                           </div>
                         ) : (
-                          <p className="mt-3 text-sm text-[#5C3A16]">
-                            No major allergens were explicitly detected in the visible text. Always check the physical allergen box on the pack.
+                          <p className="mt-3 text-sm text-[#5C3614]">
+                            {t(
+                              'No major allergens were explicitly detected in the visible text. Always check the physical allergen box on the pack.',
+                              'दिखे हुए टेक्स्ट में कोई बड़ा एलर्जेन स्पष्ट रूप से नहीं मिला। पैकेट पर एलर्जी चेतावनी बॉक्स हमेशा जांचें।'
+                            )}
                           </p>
                         )}
-                      </div>
+                      </motion.div>
                     </div>
-                  </div>
+                  </motion.div>
 
                   {/* Healthy vs Less Healthy Breakdown */}
                   {((result.healthyAspects && result.healthyAspects.length > 0) ||
                     (result.watchOutAspects && result.watchOutAspects.length > 0)) && (
                     <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
                       <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.35 }}
-                        className="rounded-2xl border border-[#CFE0CC] bg-white p-6 shadow-[0_6px_22px_-14px_rgba(24,42,28,0.16)]"
+                        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        whileHover={{ y: -3 }}
+                        transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative overflow-hidden rounded-3xl border border-[#96C7A3] bg-gradient-to-br from-[#CBE8D5] via-[#DEF1E3] to-[#EBF2DC] p-6 shadow-[0_20px_46px_-22px_rgba(20,83,45,0.28)] backdrop-blur-xl"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#EAF2E8] text-[#2F5238]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/85 to-transparent"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ scale: [1, 1.12, 1], opacity: [0.45, 0.7, 0.45] }}
+                          transition={{ duration: 6.5, repeat: Infinity, ease: 'easeInOut' }}
+                          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#22C55E]/22 blur-3xl"
+                        />
+                        <div className="relative flex items-center gap-3 border-b border-[#9FCAA9]/60 pb-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#16A34A] to-[#14532D] text-white shadow-[0_10px_22px_-8px_rgba(21,128,61,0.55)]">
                             <ThumbsUp className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div>
-                            <h3 className="font-display text-base font-bold text-[#1B2A1F]">
-                              What&apos;s Healthy for Your Body
+                            <h3 className="font-display text-base font-bold text-[#0F2A19]">
+                              {t("What's Healthy for Your Body", 'आपके शरीर के लिए क्या अच्छा है')}
                             </h3>
-                            <p className="text-xs text-[#5E6D61]">Positive points from the label</p>
+                            <p className="text-xs text-[#2F593D]">
+                              {t('Positive points from the label', 'लेबल से मिली अच्छी बातें')}
+                            </p>
                           </div>
                         </div>
-                        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#2F4034]">
-                          {(result.healthyAspects ?? []).map((point) => (
-                            <li key={point} className="flex items-start gap-2.5">
-                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#2E6B3E]" />
+                        <ul className="relative mt-4 space-y-2.5 text-sm leading-relaxed text-[#1A3825]">
+                          {(result.healthyAspects ?? []).map((point, idx) => (
+                            <motion.li
+                              key={point}
+                              initial={{ opacity: 0, x: -10 }}
+                              whileInView={{ opacity: 1, x: 0 }}
+                              viewport={{ once: true }}
+                              transition={{ duration: 0.3, delay: idx * 0.055 }}
+                              className="flex items-start gap-2.5 rounded-xl bg-[#BFE2CA]/45 px-3 py-2"
+                            >
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#15803D]" />
                               <span>{point}</span>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
                       </motion.div>
 
                       <motion.div
-                        initial={{ opacity: 0, y: 12 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.35, delay: 0.06 }}
-                        className="rounded-2xl border border-[#EAD4C4] bg-white p-6 shadow-[0_6px_22px_-14px_rgba(124,45,18,0.15)]"
+                        initial={{ opacity: 0, y: 18, scale: 0.985 }}
+                        whileInView={{ opacity: 1, y: 0, scale: 1 }}
+                        viewport={{ once: true, amount: 0.15 }}
+                        whileHover={{ y: -3 }}
+                        transition={{ duration: 0.42, delay: 0.07, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative overflow-hidden rounded-3xl border border-[#DFB093] bg-gradient-to-br from-[#F6DCC7] via-[#FAE8DB] to-[#F5D7CC] p-6 shadow-[0_20px_46px_-22px_rgba(154,52,18,0.25)] backdrop-blur-xl"
                       >
-                        <div className="flex items-center gap-2.5">
-                          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#FBF0E6] text-[#9A4A1C]">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/80 to-transparent"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ scale: [1, 1.1, 1], opacity: [0.45, 0.72, 0.45] }}
+                          transition={{ duration: 7, repeat: Infinity, ease: 'easeInOut' }}
+                          className="pointer-events-none absolute -right-12 -top-12 h-44 w-44 rounded-full bg-[#F97316]/20 blur-3xl"
+                        />
+                        <div className="relative flex items-center gap-3 border-b border-[#E0B79E]/65 pb-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#EA580C] to-[#9A3412] text-white shadow-[0_10px_22px_-8px_rgba(194,65,12,0.5)]">
                             <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                           </span>
                           <div>
-                            <h3 className="font-display text-base font-bold text-[#3A1E14]">
-                              What&apos;s Less Healthy / Watch Out
+                            <h3 className="font-display text-base font-bold text-[#3D1A0E]">
+                              {t("What's Less Healthy / Watch Out", 'क्या कम हेल्दी है / ध्यान दें')}
                             </h3>
-                            <p className="text-xs text-[#78594B]">Ingredients to keep in moderation</p>
+                            <p className="text-xs text-[#7D442B]">
+                              {t('Ingredients to keep in moderation', 'सीमित मात्रा में लेने वाली सामग्री')}
+                            </p>
                           </div>
                         </div>
-                        <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-[#4E352A]">
-                          {(result.watchOutAspects ?? []).map((point) => (
-                            <li key={point} className="flex items-start gap-2.5">
-                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C26D2E]" />
+                        <ul className="relative mt-4 space-y-2.5 text-sm leading-relaxed text-[#4A281A]">
+                          {(result.watchOutAspects ?? []).map((point, idx) => (
+                            <motion.li
+                              key={point}
+                              initial={{ opacity: 0, x: -10 }}
+                              whileInView={{ opacity: 1, x: 0 }}
+                              viewport={{ once: true }}
+                              transition={{ duration: 0.3, delay: idx * 0.055 }}
+                              className="flex items-start gap-2.5 rounded-xl bg-[#F0C8AE]/45 px-3 py-2"
+                            >
+                              <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-[#C2410C]" />
                               <span>{point}</span>
-                            </li>
+                            </motion.li>
                           ))}
                         </ul>
                       </motion.div>
@@ -727,56 +1065,86 @@ export default function LabelReader() {
                     {/* Body Health Effects */}
                     {result.bodyHealthEffects && result.bodyHealthEffects.length > 0 && (
                       <motion.div
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.38 }}
-                        className="rounded-2xl border border-[#D9E3D6] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(24,42,28,0.18)] lg:col-span-7"
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.12 }}
+                        transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
+                        className="relative overflow-hidden rounded-3xl border border-[#A2C6BA] bg-gradient-to-br from-[#CDE4DC] via-[#DFEEE8] to-[#EBF0DA] p-6 shadow-[0_22px_50px_-24px_rgba(15,60,48,0.28)] backdrop-blur-xl lg:col-span-7"
                       >
-                        <div className="flex items-center gap-3 border-b border-[#E5ECE3] pb-4">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#2F5238] text-white">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/85 to-transparent"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ x: [0, 12, 0], opacity: [0.45, 0.72, 0.45] }}
+                          transition={{ duration: 8, repeat: Infinity, ease: 'easeInOut' }}
+                          className="pointer-events-none absolute -left-16 -top-14 h-52 w-52 rounded-full bg-[#14B8A6]/18 blur-3xl"
+                        />
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute -bottom-16 -right-12 h-48 w-48 rounded-full bg-[#FBBF24]/16 blur-3xl"
+                        />
+
+                        <div className="relative flex items-center gap-3 border-b border-[#A4C8BC]/65 pb-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F766E] to-[#14532D] text-white shadow-[0_10px_22px_-8px_rgba(15,118,110,0.5)]">
                             <HeartPulse className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <div>
-                            <h3 className="font-display text-lg font-bold text-[#1B2A1F]">
-                              Effect on Your Body Health
+                            <h3 className="font-display text-lg font-bold text-[#0F2A22]">
+                              {t('Effect on Your Body Health', 'आपके शरीर पर इसका असर')}
                             </h3>
-                            <p className="text-xs text-[#5E6D61]">
-                              How these ingredients can affect key areas of everyday health
+                            <p className="text-xs text-[#31594C]">
+                              {t(
+                                'How these ingredients can affect key areas of everyday health',
+                                'ये सामग्री रोज़मर्रा की सेहत के मुख्य हिस्सों पर कैसे असर डालती हैं'
+                              )}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
-                          {result.bodyHealthEffects.map((eff) => {
+                        <div className="relative mt-5 grid grid-cols-1 gap-3.5 sm:grid-cols-2">
+                          {result.bodyHealthEffects.map((eff, idx) => {
+                            const cardSurface =
+                              eff.impact === 'positive'
+                                ? 'border-[#8FC6A0] bg-gradient-to-br from-[#C4E6CF]/90 to-[#DCF0E1]/85 shadow-[0_10px_22px_-16px_rgba(20,83,45,0.35)]'
+                                : eff.impact === 'caution'
+                                  ? 'border-[#DFB293] bg-gradient-to-br from-[#F6DCC7]/90 to-[#FAEADF]/85 shadow-[0_10px_22px_-16px_rgba(154,52,18,0.3)]'
+                                  : 'border-[#BDD0C2] bg-gradient-to-br from-[#E2ECE2]/92 to-[#EFF1E0]/85 shadow-[0_10px_22px_-16px_rgba(20,42,30,0.22)]';
                             const badgeClasses =
                               eff.impact === 'positive'
-                                ? 'bg-[#E9F3E7] text-[#265834] border-[#C5DEC1]'
+                                ? 'bg-[#15803D]/14 text-[#115029] border-[#15803D]/25'
                                 : eff.impact === 'caution'
-                                  ? 'bg-[#FDF0E7] text-[#9A4A1C] border-[#EED0BA]'
-                                  : 'bg-[#F3F4F1] text-[#4E5A52] border-[#DCE0DA]';
+                                  ? 'bg-[#C2410C]/12 text-[#8C2F0E] border-[#C2410C]/25'
+                                  : 'bg-[#2F4F3E]/10 text-[#2E4639] border-[#2F4F3E]/20';
                             const impactLabel =
                               eff.impact === 'positive'
-                                ? 'Supportive'
+                                ? t('Supportive', 'सहायक')
                                 : eff.impact === 'caution'
-                                  ? 'Use Caution'
-                                  : 'Balanced / Mild';
+                                  ? t('Use Caution', 'सावधानी रखें')
+                                  : t('Balanced / Mild', 'संतुलित / हल्का');
                             return (
-                              <div
+                              <motion.div
                                 key={eff.area}
-                                className="rounded-xl border border-[#E2E9E0] bg-[#FAFBF9] p-4"
+                                initial={{ opacity: 0, y: 12 }}
+                                whileInView={{ opacity: 1, y: 0 }}
+                                viewport={{ once: true }}
+                                whileHover={{ y: -3, scale: 1.01 }}
+                                transition={{ duration: 0.32, delay: idx * 0.055 }}
+                                className={`rounded-2xl border p-4 backdrop-blur-sm transition-shadow ${cardSurface}`}
                               >
                                 <div className="flex flex-wrap items-center justify-between gap-2">
-                                  <h4 className="text-sm font-bold text-[#1B2A1F]">{eff.area}</h4>
+                                  <h4 className="text-sm font-bold text-[#10261C]">{eff.area}</h4>
                                   <span
                                     className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-semibold ${badgeClasses}`}
                                   >
                                     {impactLabel}
                                   </span>
                                 </div>
-                                <p className="mt-2 text-[13px] leading-relaxed text-[#4B5B50]">
+                                <p className="mt-2 text-[13px] leading-relaxed text-[#253D30]">
                                   {eff.effect}
                                 </p>
-                              </div>
+                              </motion.div>
                             );
                           })}
                         </div>
@@ -786,62 +1154,83 @@ export default function LabelReader() {
                     {/* Recommended Intake & Portion Guide */}
                     {result.recommendedIntake && (
                       <motion.div
-                        initial={{ opacity: 0, y: 14 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ duration: 0.38, delay: 0.06 }}
-                        className={`rounded-2xl border border-[#D9E3D6] bg-white p-6 shadow-[0_8px_24px_-16px_rgba(24,42,28,0.18)] ${
+                        initial={{ opacity: 0, y: 18 }}
+                        whileInView={{ opacity: 1, y: 0 }}
+                        viewport={{ once: true, amount: 0.12 }}
+                        transition={{ duration: 0.44, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
+                        className={`relative overflow-hidden rounded-3xl border border-[#D4B980] bg-gradient-to-br from-[#F4E4C0] via-[#F8EED5] to-[#E0EFE2] p-6 shadow-[0_22px_50px_-24px_rgba(120,76,18,0.28)] backdrop-blur-xl ${
                           result.bodyHealthEffects && result.bodyHealthEffects.length > 0
                             ? 'lg:col-span-5'
                             : 'lg:col-span-12'
                         }`}
                       >
-                        <div className="flex items-center gap-3 border-b border-[#E5ECE3] pb-4">
-                          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#8B5E2E] text-white">
+                        <div
+                          aria-hidden="true"
+                          className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/85 to-transparent"
+                        />
+                        <motion.div
+                          aria-hidden="true"
+                          animate={{ scale: [1, 1.12, 1], opacity: [0.42, 0.68, 0.42] }}
+                          transition={{ duration: 7.5, repeat: Infinity, ease: 'easeInOut' }}
+                          className="pointer-events-none absolute -right-14 -top-14 h-44 w-44 rounded-full bg-[#F59E0B]/22 blur-3xl"
+                        />
+
+                        <div className="relative flex items-center gap-3 border-b border-[#D9C28E]/70 pb-4">
+                          <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#B45309] to-[#78350F] text-white shadow-[0_10px_22px_-8px_rgba(180,83,9,0.5)]">
                             <Scale className="h-5 w-5" aria-hidden="true" />
                           </span>
                           <div>
-                            <h3 className="font-display text-lg font-bold text-[#1B2A1F]">
-                              Recommended Intake Guide
+                            <h3 className="font-display text-lg font-bold text-[#2D200E]">
+                              {t('Recommended Intake Guide', 'कितना और कितनी बार खाएं')}
                             </h3>
-                            <p className="text-xs text-[#5E6D61]">
-                              Practical portion &amp; frequency estimate
+                            <p className="text-xs text-[#6B4E23]">
+                              {t(
+                                'Practical portion & frequency estimate',
+                                'व्यावहारिक मात्रा और अवधि का अनुमान'
+                              )}
                             </p>
                           </div>
                         </div>
 
-                        <div className="mt-4 space-y-3">
-                          <div className="rounded-xl border border-[#DCE6DA] bg-[#F4F8F3] p-3.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#2F5238]">
-                              How Often
+                        <div className="relative mt-4 space-y-3">
+                          <motion.div
+                            whileHover={{ x: 2 }}
+                            className="rounded-2xl border border-[#9EC8A8]/85 bg-gradient-to-br from-[#CDE8D6]/88 to-[#E2F2E5]/82 p-3.5"
+                          >
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#14532D]">
+                              {t('How Often', 'कितनी बार')}
                             </p>
-                            <p className="mt-1 text-sm font-semibold text-[#1B2A1F]">
+                            <p className="mt-1 text-sm font-semibold text-[#102819]">
                               {result.recommendedIntake.frequency}
                             </p>
-                          </div>
+                          </motion.div>
 
-                          <div className="rounded-xl border border-[#E9DFCE] bg-[#FCF9F3] p-3.5">
-                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#8B5E2E]">
-                              Suggested Portion
+                          <motion.div
+                            whileHover={{ x: 2 }}
+                            className="rounded-2xl border border-[#DCB87A]/85 bg-gradient-to-br from-[#F2DCB1]/88 to-[#F8EACA]/82 p-3.5"
+                          >
+                            <p className="text-[11px] font-bold uppercase tracking-wide text-[#854D0E]">
+                              {t('Suggested Portion', 'सुझाई गई मात्रा')}
                             </p>
-                            <p className="mt-1 text-sm font-semibold text-[#2E251A]">
+                            <p className="mt-1 text-sm font-semibold text-[#2E200B]">
                               {result.recommendedIntake.portionGuide}
                             </p>
-                          </div>
+                          </motion.div>
 
-                          <p className="text-[13px] leading-relaxed text-[#4A5A4F]">
+                          <p className="text-[13px] leading-relaxed text-[#3E3220]">
                             {result.recommendedIntake.advice}
                           </p>
 
                           {(result.recommendedIntake.bestFor.length > 0 ||
                             result.recommendedIntake.limitFor.length > 0) && (
-                            <div className="grid grid-cols-1 gap-3 border-t border-[#E6ECE4] pt-3 sm:grid-cols-2">
+                            <div className="grid grid-cols-1 gap-3 border-t border-[#D9C28E]/65 pt-3 sm:grid-cols-2">
                               {result.recommendedIntake.bestFor.length > 0 && (
-                                <div>
-                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#2F5238]">
+                                <div className="rounded-xl bg-[#CBE8D4]/55 p-3">
+                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#14532D]">
                                     <Users className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Okay for</span>
+                                    <span>{t('Okay for', 'किसके लिए ठीक')}</span>
                                   </p>
-                                  <ul className="mt-1.5 space-y-1 text-xs text-[#3F4E44]">
+                                  <ul className="mt-1.5 space-y-1 text-xs text-[#1E3B28]">
                                     {result.recommendedIntake.bestFor.map((g) => (
                                       <li key={g}>• {g}</li>
                                     ))}
@@ -849,12 +1238,12 @@ export default function LabelReader() {
                                 </div>
                               )}
                               {result.recommendedIntake.limitFor.length > 0 && (
-                                <div>
-                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#9A4A1C]">
+                                <div className="rounded-xl bg-[#F4D5BC]/55 p-3">
+                                  <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wide text-[#9A3412]">
                                     <AlertCircle className="h-3.5 w-3.5" aria-hidden="true" />
-                                    <span>Limit if</span>
+                                    <span>{t('Limit if', 'किसे सीमित रखना चाहिए')}</span>
                                   </p>
-                                  <ul className="mt-1.5 space-y-1 text-xs text-[#593A2B]">
+                                  <ul className="mt-1.5 space-y-1 text-xs text-[#542815]">
                                     {result.recommendedIntake.limitFor.map((g) => (
                                       <li key={g}>• {g}</li>
                                     ))}
@@ -868,39 +1257,48 @@ export default function LabelReader() {
                     )}
                   </div>
 
-                  {/* Extracted Label Text — Glossy Light Frosted Card with Clean / Raw Toggle */}
-                  <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/86 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.28)] backdrop-blur-xl sm:p-8">
+                  {/* Extracted Label Text — Layered Mint-Slate Frosted Card with Clean / Raw Toggle */}
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.12 }}
+                    transition={{ duration: 0.42, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative overflow-hidden rounded-3xl border border-[#A5C6BB] bg-gradient-to-br from-[#D1E5DE] via-[#E0EFE9] to-[#EBEEE0] p-6 shadow-[0_24px_56px_-26px_rgba(15,48,38,0.28)] backdrop-blur-xl sm:p-8"
+                  >
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white to-transparent"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/85 to-transparent"
                     />
                     <div
                       aria-hidden="true"
-                      className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#4ADE80]/14 blur-3xl"
+                      className="pointer-events-none absolute -right-16 -top-16 h-48 w-48 rounded-full bg-[#10B981]/18 blur-3xl"
                     />
 
-                    <div className="relative flex flex-col gap-4 border-b border-[#DCE7DA] pb-5 md:flex-row md:items-center md:justify-between">
+                    <div className="relative flex flex-col gap-4 border-b border-[#A6C7BC]/70 pb-5 md:flex-row md:items-center md:justify-between">
                       <div className="flex items-center gap-3.5">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#15803D] text-white shadow-[0_10px_22px_-12px_rgba(15,36,24,0.5)]">
+                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#0F766E] text-white shadow-[0_10px_22px_-12px_rgba(15,36,24,0.5)]">
                           <FileText className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <div>
                           <h3 className="font-display text-xl font-bold text-[#0F2418]">
-                            Extracted Label Text
+                            {t('Extracted Label Text', 'लेबल से निकाला गया टेक्स्ट')}
                           </h3>
                           <p className="mt-0.5 text-xs text-[#536559] sm:text-sm">
-                            {counts.all} ingredients detected from your photo
+                            {t(
+                              `${counts.all} ingredients detected from your photo`,
+                              `आपकी फ़ोटो से ${counts.all} सामग्रियाँ पहचानी गईं`
+                            )}
                           </p>
                         </div>
                       </div>
 
                       <div className="flex flex-wrap items-center gap-2.5">
                         {/* Clean / Raw animated switcher */}
-                        <div className="inline-flex items-center gap-1 rounded-full border border-[#CFE0CC] bg-[#EEF5EC] p-1">
+                        <div className="inline-flex items-center gap-1 rounded-full border border-[#A0C4B8] bg-[#C7DFD7]/80 p-1">
                           {(
                             [
-                              { key: 'clean', label: 'Clean View' },
-                              { key: 'raw', label: 'Raw Text' },
+                              { key: 'clean', label: t('Clean View', 'साफ़ दृश्य') },
+                              { key: 'raw', label: t('Raw Text', 'मूल टेक्स्ट') },
                             ] as const
                           ).map((mode) => {
                             const active = textViewMode === mode.key;
@@ -910,14 +1308,14 @@ export default function LabelReader() {
                                 type="button"
                                 onClick={() => setTextViewMode(mode.key)}
                                 className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
-                                  active ? 'text-white' : 'text-[#3F5145] hover:text-[#0F2418]'
+                                  active ? 'text-white' : 'text-[#214539] hover:text-[#0F2418]'
                                 }`}
                               >
                                 {active && (
                                   <motion.span
                                     layoutId="extractedTextMode"
                                     transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0F2418] to-[#15803D]"
+                                    className="absolute inset-0 rounded-full bg-gradient-to-r from-[#0F2418] to-[#0F766E]"
                                   />
                                 )}
                                 <span className="relative z-10">{mode.label}</span>
@@ -929,17 +1327,17 @@ export default function LabelReader() {
                         <button
                           type="button"
                           onClick={handleCopyText}
-                          className="inline-flex items-center gap-1.5 rounded-full border border-[#B9D2B6] bg-white px-4 py-2 text-xs font-semibold text-[#0F2418] shadow-sm transition-all hover:border-[#15803D] hover:bg-[#F3F8F2]"
+                          className="inline-flex items-center gap-1.5 rounded-full border border-[#96BDB0] bg-[#E8F3EE]/85 px-4 py-2 text-xs font-semibold text-[#0F2418] shadow-sm transition-all hover:border-[#0F766E] hover:bg-[#D5EBE2]"
                         >
                           {copied ? (
                             <>
                               <Check className="h-3.5 w-3.5 text-[#15803D]" />
-                              <span className="text-[#15803D]">Copied</span>
+                              <span className="text-[#15803D]">{t('Copied', 'कॉपी हो गया')}</span>
                             </>
                           ) : (
                             <>
-                              <Copy className="h-3.5 w-3.5 text-[#15803D]" />
-                              <span>Copy Text</span>
+                              <Copy className="h-3.5 w-3.5 text-[#0F766E]" />
+                              <span>{t('Copy Text', 'टेक्स्ट कॉपी करें')}</span>
                             </>
                           )}
                         </button>
@@ -959,14 +1357,20 @@ export default function LabelReader() {
                           <div className="flex flex-wrap gap-2.5">
                             {result.ingredients.map((ing, i) => {
                               const meta = LEVEL_META[ing.level] || LEVEL_META.neutral;
+                              const chipTint =
+                                ing.level === 'limit'
+                                  ? 'from-[#F9E3D3]/90 to-[#FCEEDF]/85 text-[#472315]'
+                                  : ing.level === 'moderate'
+                                    ? 'from-[#F7EBCC]/90 to-[#FAF2DC]/85 text-[#453112]'
+                                    : 'from-[#E6F4EC]/92 to-[#F2F6EC]/85 text-[#142D20]';
                               return (
                                 <motion.span
                                   key={`${ing.name}-tag-${i}`}
                                   initial={{ opacity: 0, scale: 0.94 }}
                                   animate={{ opacity: 1, scale: 1 }}
                                   transition={{ duration: 0.2, delay: Math.min(i * 0.02, 0.24) }}
-                                  whileHover={{ y: -2 }}
-                                  className={`inline-flex items-center gap-2 rounded-xl border bg-gradient-to-br from-white to-[#F4F9F3] px-3.5 py-2 text-sm font-medium text-[#142018] shadow-[0_6px_16px_-12px_rgba(15,36,24,0.22)] ${meta.cardBorder}`}
+                                  whileHover={{ y: -2, scale: 1.02 }}
+                                  className={`inline-flex items-center gap-2 rounded-xl border bg-gradient-to-br px-3.5 py-2 text-sm font-medium shadow-[0_6px_16px_-12px_rgba(15,36,24,0.22)] ${chipTint} ${meta.cardBorder}`}
                                 >
                                   <span className={`h-2 w-2 shrink-0 rounded-full ${meta.dot}`} />
                                   <span>{ing.name}</span>
@@ -982,41 +1386,58 @@ export default function LabelReader() {
                           animate={{ opacity: 1, y: 0 }}
                           exit={{ opacity: 0, y: -4 }}
                           transition={{ duration: 0.2 }}
-                          className="relative mt-5 rounded-2xl border border-[#D4E3D1] bg-gradient-to-br from-[#F3F8F2] to-[#EAF3E8] p-5"
+                          className="relative mt-5 rounded-2xl border border-[#A2C5B8] bg-gradient-to-br from-[#C4DDD3]/70 to-[#DFEDE6]/85 p-5"
                         >
-                          <p className="whitespace-pre-wrap text-[14px] leading-7 tracking-[0.01em] text-[#223429]">
+                          <p className="whitespace-pre-wrap text-[14px] leading-7 tracking-[0.01em] text-[#172E25]">
                             {result.extractedText}
                           </p>
                         </motion.div>
                       )}
                     </AnimatePresence>
-                  </div>
+                  </motion.div>
 
                   {/* Ingredient-by-Ingredient Breakdown */}
-                  <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/84 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8">
-                    <div className="flex flex-col gap-4 border-b border-[#DCE7DA] pb-5 lg:flex-row lg:items-center lg:justify-between">
+                  <motion.div
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.08 }}
+                    transition={{ duration: 0.44, ease: [0.16, 1, 0.3, 1] }}
+                    className="relative overflow-hidden rounded-3xl border border-[#A7C8AD] bg-gradient-to-br from-[#D4EBD9] via-[#E4F2E7] to-[#F2EBD5] p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8"
+                  >
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-white/85 to-transparent"
+                    />
+                    <div
+                      aria-hidden="true"
+                      className="pointer-events-none absolute -bottom-20 -right-16 h-60 w-60 rounded-full bg-[#F59E0B]/16 blur-3xl"
+                    />
+                    <div className="relative flex flex-col gap-4 border-b border-[#B4D0B8]/75 pb-5 lg:flex-row lg:items-center lg:justify-between">
                       <div className="flex items-start gap-3.5">
                         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-[#0F2418] to-[#15803D] text-white shadow-sm">
                           <FlaskConical className="h-5 w-5" aria-hidden="true" />
                         </span>
                         <div>
                           <h3 className="font-display text-xl font-bold text-[#0F2418] sm:text-2xl">
-                            Ingredient-by-Ingredient Guide
+                            {t('Ingredient-by-Ingredient Guide', 'हर सामग्री की आसान जानकारी')}
                           </h3>
-                          <p className="mt-0.5 text-sm text-[#4F6055]">
-                            {counts.all} ingredients extracted and explained in order of appearance
+                          <p className="mt-0.5 text-sm text-[#355440]">
+                            {t(
+                              `${counts.all} ingredients extracted and explained in order of appearance`,
+                              `क्रम के अनुसार ${counts.all} सामग्रियों की सरल व्याख्या`
+                            )}
                           </p>
                         </div>
                       </div>
 
                       {/* Animated level filter */}
-                      <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-[#CFE0CC] bg-[#F2F7F1] p-1">
+                      <div className="flex flex-wrap items-center gap-1 rounded-2xl border border-[#A5C6AB] bg-[#C9E2CE]/80 p-1">
                         {(
                           [
-                            { key: 'all', label: 'All' },
-                            { key: 'limit', label: 'Watch' },
-                            { key: 'moderate', label: 'Moderate' },
-                            { key: 'neutral', label: 'Standard' },
+                            { key: 'all', label: t('All', 'सभी') },
+                            { key: 'limit', label: t('Watch', 'ध्यान दें') },
+                            { key: 'moderate', label: t('Moderate', 'मध्यम') },
+                            { key: 'neutral', label: t('Standard', 'सामान्य') },
                           ] as const
                         ).map((tab) => {
                           const active = levelFilter === tab.key;
@@ -1045,28 +1466,42 @@ export default function LabelReader() {
                       </div>
                     </div>
 
-                    <div className="mt-6 space-y-3">
+                    <div className="relative mt-6 space-y-3">
                       {filteredIngredients.map((item, idx) => {
                         const meta = LEVEL_META[item.level] || LEVEL_META.neutral;
+                        const rowTint =
+                          item.level === 'limit'
+                            ? 'from-[#F7E0CE]/90 via-[#FAECE0]/85 to-[#F6E4D8]/82'
+                            : item.level === 'moderate'
+                              ? 'from-[#F6E9C8]/90 via-[#FAF2DD]/85 to-[#F2EBD3]/82'
+                              : 'from-[#D2EBD9]/88 via-[#E4F3E8]/85 to-[#EEF2DF]/82';
+                        const indexTint =
+                          item.level === 'limit'
+                            ? 'bg-[#C2410C]/14 text-[#8C2F0E]'
+                            : item.level === 'moderate'
+                              ? 'bg-[#B45309]/14 text-[#78350F]'
+                              : 'bg-[#15803D]/14 text-[#14532D]';
                         return (
                           <motion.div
                             key={`${item.name}-${idx}`}
                             layout
                             initial={{ opacity: 0, y: 10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            whileHover={{ x: 4 }}
+                            whileHover={{ x: 4, scale: 1.005 }}
                             transition={{ duration: 0.25, delay: Math.min(idx * 0.025, 0.2) }}
-                            className={`grid grid-cols-1 gap-3 rounded-2xl border bg-gradient-to-r from-[#F6FAF5] to-white px-5 py-4 shadow-[0_8px_20px_-16px_rgba(15,36,24,0.18)] sm:grid-cols-12 sm:items-start sm:gap-6 ${meta.cardBorder}`}
+                            className={`grid grid-cols-1 gap-3 rounded-2xl border bg-gradient-to-r px-5 py-4 shadow-[0_8px_20px_-16px_rgba(15,36,24,0.22)] backdrop-blur-sm sm:grid-cols-12 sm:items-start sm:gap-6 ${rowTint} ${meta.cardBorder}`}
                           >
                             <div className="flex items-start gap-3 sm:col-span-4">
-                              <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E4F0E2] text-[11px] font-bold text-[#14532D] tabular-nums">
+                              <span
+                                className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-lg text-[11px] font-bold tabular-nums ${indexTint}`}
+                              >
                                 {String(idx + 1).padStart(2, '0')}
                               </span>
                               <div>
                                 <p className="font-semibold text-[#0F2418]">{item.name}</p>
                                 <p className={`mt-1 inline-flex items-center gap-1.5 text-xs font-semibold ${meta.badge}`}>
                                   <span className={`h-1.5 w-1.5 rounded-full ${meta.dot}`} />
-                                  <span>{meta.label}</span>
+                                  <span>{isHindi ? meta.hi : meta.label}</span>
                                 </p>
                               </div>
                             </div>
@@ -1074,7 +1509,7 @@ export default function LabelReader() {
                               <p className="text-sm font-semibold text-[#142018]">
                                 {item.purpose}
                               </p>
-                              <p className="mt-1 text-sm leading-relaxed text-[#4F6055]">
+                              <p className="mt-1 text-sm leading-relaxed text-[#384D3E]">
                                 {item.explanation}
                               </p>
                             </div>
@@ -1083,19 +1518,22 @@ export default function LabelReader() {
                       })}
                     </div>
 
-                    <div className="mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#DCE7DA] pt-5 text-xs text-[#5A6D60]">
+                    <div className="relative mt-6 flex flex-wrap items-center justify-between gap-4 border-t border-[#B4D0B8]/70 pt-5 text-xs text-[#3C5845]">
                       <p>
-                        Always double-check allergen and nutrition details directly on the physical package.
+                        {t(
+                          'Always double-check allergen and nutrition details directly on the physical package.',
+                          'एलर्जेन और पोषण से जुड़ी जानकारी हमेशा असली पैकेट पर भी ज़रूर जांचें।'
+                        )}
                       </p>
                       <Link
                         to="/explore"
-                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
+                        className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14532D] transition-colors hover:text-[#0F2418]"
                       >
-                        <span>Explore EatWise Library</span>
+                        <span>{t('Explore EatWise Library', 'EatWise लाइब्रेरी देखें')}</span>
                         <ArrowRight className="h-4 w-4" aria-hidden="true" />
                       </Link>
                     </div>
-                  </div>
+                  </motion.div>
                 </motion.div>
               )}
             </AnimatePresence>

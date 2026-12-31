@@ -20,7 +20,14 @@ import {
 import recipesData from '../data/recipes.json';
 import type { IngredientSubstitute, Recipe } from '../types/recipe';
 import DietBadge from '../components/DietBadge';
+import { useLanguage } from '../context/LanguageContext';
 import { resolveAssetUrl } from '../utils/assetUrl';
+import {
+  CATEGORY_HI,
+  DIFFICULTY_HI,
+  RECIPES_HI,
+  formatTimeHi,
+} from '../data/translations/recipesHi';
 
 const ALL_RECIPES = recipesData as Recipe[];
 
@@ -40,34 +47,59 @@ function parseNumeric(val: string): number {
   return match ? Number(match[1]) : 0;
 }
 
-function getNutrientBodyRole(label: string, numericVal: number, isVeg: boolean): string {
+function getNutrientBodyRole(
+  label: string,
+  numericVal: number,
+  isVeg: boolean,
+  isHindi: boolean
+): string {
   switch (label) {
     case 'Protein':
-      return numericVal >= 12
-        ? 'Strong support for muscles, satiety, and steady daily energy'
-        : 'Light plant protein supporting everyday tissue repair';
+      return isHindi
+        ? numericVal >= 12
+          ? 'ताक़त, पेट भरे रहने और दिनभर की ऊर्जा के लिए बहुत अच्छा'
+          : 'रोज़ की शरीर मरम्मत के लिए हल्का प्रोटीन'
+        : numericVal >= 12
+          ? 'Strong support for muscles, fullness, and steady daily energy'
+          : 'Light plant protein for everyday body care';
     case 'Carbs':
-      return 'Natural fuel for brain focus and physical activity';
+      return isHindi
+        ? 'दिमाग़ और शरीर के काम के लिए प्राकृतिक ईंधन'
+        : 'Natural fuel for focus and active days';
     case 'Fiber':
-      return numericVal >= 4
-        ? 'Aids smooth digestion, gut health, and lasting fullness'
-        : 'Gentle digestive support paired with hydration';
+      return isHindi
+        ? numericVal >= 4
+          ? 'पेट साफ़ रखने, पाचन और देर तक पेट भरे रहने में सहायक'
+          : 'पानी के साथ हल्का पाचन सहारा'
+        : numericVal >= 4
+          ? 'Helps smooth digestion and keeps you full longer'
+          : 'Gentle digestion help along with water';
     case 'Healthy Fat':
-      return isVeg
-        ? 'Helps absorb fat-soluble vitamins and keeps you satisfied'
-        : 'Provides essential fatty acids and sustained fullness';
+      return isHindi
+        ? 'ज़रूरी विटामिन पचाने और देर तक संतुष्टि देने में मदद करता है'
+        : isVeg
+          ? 'Helps absorb vitamins and keeps you satisfied'
+          : 'Gives good fats and lasting fullness';
     case 'Sugar':
-      return numericVal <= 8
-        ? 'Naturally light in sugars for calmer blood-sugar balance'
-        : 'Whole-food natural sugars paired with nutrients—not refined syrup';
+      return isHindi
+        ? numericVal <= 8
+          ? 'प्राकृतिक रूप से कम मीठा — शुगर संतुलन के लिए अच्छा'
+          : 'असली फल-खजूर की प्राकृतिक मिठास (बाज़ार की चीनी नहीं)'
+        : numericVal <= 8
+          ? 'Naturally low in sugar for calmer blood sugar'
+          : 'Natural fruit sugar with fiber — no white syrup';
     default:
-      return 'Balanced everyday energy portion for home-cooked meals';
+      return isHindi
+        ? 'घर के खाने के लिए संतुलित ऊर्जा'
+        : 'Balanced everyday energy for home meals';
   }
 }
 
 export default function RecipeDetail() {
   const { id } = useParams<{ id: string }>();
+  const { isHindi, t } = useLanguage();
   const recipe = useMemo(() => ALL_RECIPES.find((r) => r.id === id), [id]);
+  const hiRecipe = recipe ? RECIPES_HI[recipe.id] : undefined;
 
   const [checkedIngredients, setCheckedIngredients] = useState<number[]>([]);
   const [openSwapIndices, setOpenSwapIndices] = useState<number[]>([]);
@@ -151,13 +183,35 @@ export default function RecipeDetail() {
     });
   };
 
+  const nutritionLabelMap: Record<string, string> = {
+    Calories: 'कैलोरी',
+    Protein: 'प्रोटीन',
+    Carbs: 'कार्ब्स',
+    Sugar: 'शुगर',
+    'Healthy Fat': 'अच्छा फैट',
+    Fiber: 'फाइबर',
+  };
+
+  const displayName = isHindi && hiRecipe ? hiRecipe.name : recipe.name;
+  const displaySummary = isHindi && hiRecipe ? hiRecipe.summary : recipe.summary;
+  const displayCategory = isHindi ? CATEGORY_HI[recipe.category] || recipe.category : recipe.category;
+  const displayDifficulty = isHindi ? DIFFICULTY_HI[recipe.difficulty] || recipe.difficulty : recipe.difficulty;
+  const displayPrepTime = isHindi ? formatTimeHi(recipe.prepTime) : recipe.prepTime;
+  const displayCookTime = isHindi ? formatTimeHi(recipe.cookTime) : recipe.cookTime;
+  const displayTotalTime = isHindi ? formatTimeHi(recipe.totalTime) : recipe.totalTime;
+  const displayServings = isHindi && hiRecipe ? hiRecipe.servings : recipe.servings;
+  const displayIngredients = isHindi && hiRecipe ? hiRecipe.ingredients : recipe.ingredients;
+  const displaySteps = isHindi && hiRecipe ? hiRecipe.steps : recipe.steps;
+  const displayTip = isHindi && hiRecipe ? hiRecipe.tip : recipe.tip;
+  const displayBenefits = isHindi && hiRecipe ? hiRecipe.benefits : recipe.benefits;
+
   const nutritionTiles = [
-    { label: 'Calories', value: recipe.nutrition.calories },
-    { label: 'Protein', value: recipe.nutrition.protein },
-    { label: 'Carbs', value: recipe.nutrition.carbs },
-    { label: 'Sugar', value: recipe.nutrition.sugar },
-    { label: 'Healthy Fat', value: recipe.nutrition.fat },
-    { label: 'Fiber', value: recipe.nutrition.fiber },
+    { key: 'Calories', label: isHindi ? 'कैलोरी' : 'Calories', value: recipe.nutrition.calories },
+    { key: 'Protein', label: isHindi ? 'प्रोटीन' : 'Protein', value: recipe.nutrition.protein },
+    { key: 'Carbs', label: isHindi ? 'कार्ब्स' : 'Carbs', value: recipe.nutrition.carbs },
+    { key: 'Sugar', label: isHindi ? 'चीनी' : 'Sugar', value: recipe.nutrition.sugar },
+    { key: 'Healthy Fat', label: isHindi ? 'अच्छा फैट' : 'Healthy Fat', value: recipe.nutrition.fat },
+    { key: 'Fiber', label: isHindi ? 'फाइबर' : 'Fiber', value: recipe.nutrition.fiber },
   ];
 
   const detailedMacroBars = [
@@ -215,13 +269,15 @@ export default function RecipeDetail() {
       {/* Natural Editorial Header Banner */}
       <section className={`relative overflow-hidden ${isVeg ? 'bg-[#1D2F22]' : 'bg-[#3A1B18]'}`}>
         <div className="mx-auto max-w-7xl px-5 pb-14 pt-10 sm:px-6 lg:px-10 lg:pb-16 lg:pt-12">
-          <Link
-            to="/recipes"
-            className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
-          >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>All Recipes</span>
-          </Link>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <Link
+              to="/recipes"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white transition-colors hover:bg-white/20"
+            >
+              <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>{t('All Recipes', 'सभी रेसिपी')}</span>
+            </Link>
+          </div>
 
           <div className="mt-7 grid grid-cols-1 items-center gap-10 lg:grid-cols-12">
             {/* Left Copy */}
@@ -234,27 +290,27 @@ export default function RecipeDetail() {
               <div className="flex flex-wrap items-center gap-2.5">
                 <DietBadge diet={recipe.diet} variant="dark" size="md" />
                 <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-xs font-semibold text-white/90">
-                  {recipe.category}
+                  {displayCategory}
                 </span>
                 <span className="rounded-full border border-white/15 px-3 py-1 text-xs font-medium text-white/75">
-                  {recipe.difficulty}
+                  {displayDifficulty}
                 </span>
               </div>
 
               <h1 className="mt-5 font-serif text-4xl font-semibold tracking-tight text-white sm:text-5xl lg:leading-[1.08]">
-                {recipe.name}
+                {displayName}
               </h1>
               <p className="mt-4 max-w-2xl text-base leading-relaxed text-white/82">
-                {recipe.summary}
+                {displaySummary}
               </p>
 
               {/* Clean Time / Servings Strip */}
               <div className="mt-7 grid grid-cols-2 gap-3 sm:grid-cols-4">
                 {[
-                  { icon: Clock, label: 'Prep', value: recipe.prepTime },
-                  { icon: Flame, label: 'Cook', value: recipe.cookTime },
-                  { icon: Users, label: 'Servings', value: recipe.servings },
-                  { icon: ChefHat, label: 'Total', value: recipe.totalTime },
+                  { icon: Clock, label: t('Prep', 'तैयारी'), value: displayPrepTime },
+                  { icon: Flame, label: t('Cook', 'पकाना'), value: displayCookTime },
+                  { icon: Users, label: t('Servings', 'कितने लोग'), value: displayServings },
+                  { icon: ChefHat, label: t('Total', 'कुल समय'), value: displayTotalTime },
                 ].map(({ icon: Icon, label, value }) => (
                   <div
                     key={label}
@@ -313,10 +369,10 @@ export default function RecipeDetail() {
                 isVeg ? 'text-[#23472D]' : 'text-[#7F2A24]'
               }`}
             >
-              Estimated Nutrition Per Serving
+              {t('Nutrition Per Serving (Rough Guide)', 'एक बार खाने से मिलने वाला पोषण (अनुमानित)')}
             </h2>
             <span className="text-xs font-medium text-[#5A675D]">
-              Illustrative home-cooked values
+              {t('Home-cooked values', 'घर के खाने के मान')}
             </span>
           </div>
           <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
@@ -378,31 +434,36 @@ export default function RecipeDetail() {
                       isVeg ? 'text-[#1B2A1F]' : 'text-[#3A1B18]'
                     }`}
                   >
-                    Ingredients
+                    {t('Ingredients', 'सामग्री')}
                   </h2>
                   <p className="mt-0.5 text-xs text-[#5C685F]">
-                    Check what you have ({checkedIngredients.length}/{recipe.ingredients.length})
-                    {swappedCount > 0 ? ` • ${swappedCount} swapped` : ''}
+                    {t(
+                      `Check what you have (${checkedIngredients.length}/${recipe.ingredients.length})`,
+                      `जो घर पर है उसे टिक करें (${checkedIngredients.length}/${recipe.ingredients.length})`
+                    )}
+                    {swappedCount > 0 ? (isHindi ? ` • ${swappedCount} बदला गया` : ` • ${swappedCount} swapped`) : ''}
                   </p>
                 </div>
-                {(checkedIngredients.length > 0 || swappedCount > 0) && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setCheckedIngredients([]);
-                      setAppliedSwaps({});
-                      setOpenSwapIndices([]);
-                    }}
-                    className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
-                      isVeg
-                        ? 'bg-[#EAF1E8] text-[#2F5238] hover:bg-[#DCE7DA]'
-                        : 'bg-[#F5E7E3] text-[#8B322C] hover:bg-[#ECD6D0]'
-                    }`}
-                  >
-                    <RotateCcw className="h-3 w-3" />
-                    <span>Reset</span>
-                  </button>
-                )}
+                <div className="flex items-center gap-2">
+                  {(checkedIngredients.length > 0 || swappedCount > 0) && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setCheckedIngredients([]);
+                        setAppliedSwaps({});
+                        setOpenSwapIndices([]);
+                      }}
+                      className={`inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold transition-colors ${
+                        isVeg
+                          ? 'bg-[#EAF1E8] text-[#2F5238] hover:bg-[#DCE7DA]'
+                          : 'bg-[#F5E7E3] text-[#8B322C] hover:bg-[#ECD6D0]'
+                      }`}
+                    >
+                      <RotateCcw className="h-3 w-3" />
+                      <span>{t('Reset', 'साफ़ करें')}</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
               {/* Smart Missing Ingredient Finder — Warm Honey-Cream Accent */}
@@ -418,7 +479,7 @@ export default function RecipeDetail() {
                     className={`h-3.5 w-3.5 ${isVeg ? 'text-[#2F5238]' : 'text-[#8B322C]'}`}
                     aria-hidden="true"
                   />
-                  <span>Missing an ingredient? Get an instant swap</span>
+                  <span>{t('Missing an ingredient? Find a swap', 'कोई चीज़ नहीं है? विकल्प देखें')}</span>
                 </div>
                 <div className="relative mt-2.5">
                   <Search
@@ -506,15 +567,26 @@ export default function RecipeDetail() {
 
               {/* Ingredient Checklist with Per-Row Swap Drawer */}
               <ul className="mt-5 space-y-2.5">
-                {recipe.ingredients.map((item, idx) => {
+                {displayIngredients.map((item, idx) => {
+                  const rawItem = recipe.ingredients[idx] || item;
                   const checked = checkedIngredients.includes(idx);
-                  const subMatch = findSubstituteForIngredient(item, recipe.substitutes);
+                  const subMatchIdx = recipe.substitutes.findIndex((sub) =>
+                    sub.keywords.some((kw) => rawItem.toLowerCase().includes(kw.toLowerCase()))
+                  );
+                  const subMatch = subMatchIdx >= 0 ? recipe.substitutes[subMatchIdx] : undefined;
+                  const hiSub =
+                    isHindi && hiRecipe && subMatchIdx >= 0
+                      ? hiRecipe.substitutes[subMatchIdx]
+                      : undefined;
+                  const displaySubIngredient = hiSub ? hiSub.ingredient : subMatch?.ingredient;
+                  const displaySubAlts = hiSub ? hiSub.alternatives : subMatch?.alternatives || [];
+                  const displaySubNote = hiSub ? hiSub.note : subMatch?.note;
                   const isOpen = openSwapIndices.includes(idx);
                   const appliedAlt = appliedSwaps[idx];
 
                   return (
                     <li
-                      key={item}
+                      key={`${idx}-${rawItem}`}
                       className={`rounded-xl border transition-colors ${
                         checked
                           ? isVeg
@@ -556,7 +628,11 @@ export default function RecipeDetail() {
                             </span>
                             {appliedAlt && (
                               <div className="mt-1 flex flex-wrap items-center gap-2 text-[11px] text-[#7D5B20]">
-                                <span>Swapped for: {item.split(',')[0]}</span>
+                                <span>
+                                  {isHindi
+                                    ? `बदला गया: ${item.split(',')[0]}`
+                                    : `Swapped for: ${item.split(',')[0]}`}
+                                </span>
                                 <button
                                   type="button"
                                   onClick={(e) => {
@@ -565,7 +641,7 @@ export default function RecipeDetail() {
                                   }}
                                   className="font-semibold underline hover:text-[#573E12]"
                                 >
-                                  Undo
+                                  {t('Undo', 'वापस लें')}
                                 </button>
                               </div>
                             )}
@@ -587,7 +663,7 @@ export default function RecipeDetail() {
                             }`}
                           >
                             <Repeat2 className="h-3 w-3" aria-hidden="true" />
-                            <span>Swap</span>
+                            <span>{t('Swap', 'विकल्प')}</span>
                           </button>
                         )}
                       </div>
@@ -609,10 +685,12 @@ export default function RecipeDetail() {
                               }`}
                             >
                               <p className="font-semibold text-[#2A352D]">
-                                Don&apos;t have {subMatch.ingredient.toLowerCase()}? Tap a substitute to use it:
+                                {isHindi
+                                  ? `${displaySubIngredient} नहीं है? कोई एक विकल्प चुनें:`
+                                  : `Don't have ${displaySubIngredient?.toLowerCase()}? Pick a swap:`}
                               </p>
                               <div className="mt-2 flex flex-wrap gap-1.5">
-                                {subMatch.alternatives.map((alt) => (
+                                {displaySubAlts.map((alt) => (
                                   <button
                                     key={alt}
                                     type="button"
@@ -628,7 +706,7 @@ export default function RecipeDetail() {
                                 ))}
                               </div>
                               <p className="mt-2 text-[11px] leading-relaxed text-[#5F6B62]">
-                                {subMatch.note}
+                                {displaySubNote}
                               </p>
                             </div>
                           </motion.div>
@@ -653,10 +731,10 @@ export default function RecipeDetail() {
                   className={`h-4 w-4 ${isVeg ? 'text-[#86EFAC]' : 'text-[#FCA5A5]'}`}
                   aria-hidden="true"
                 />
-                <span>Why EatWise Recommends This</span>
+                <span>{t('Why EatWise Likes This Recipe', 'यह रेसिपी सेहत के लिए क्यों अच्छी है')}</span>
               </div>
               <ul className="mt-4 space-y-2.5 text-sm leading-relaxed text-white/90">
-                {recipe.benefits.map((benefit) => (
+                {displayBenefits.map((benefit) => (
                   <li key={benefit} className="flex items-start gap-2.5">
                     <span
                       className={`mt-2 h-1.5 w-1.5 shrink-0 rounded-full ${
@@ -684,21 +762,28 @@ export default function RecipeDetail() {
                   : 'border-[#E5CFC8] bg-[#FDF8F5]'
               }`}
             >
-              <h2
-                className={`text-xl font-bold tracking-tight ${
-                  isVeg ? 'text-[#1B2A1F]' : 'text-[#3A1B18]'
-                }`}
-              >
-                Step-by-Step Instructions
-              </h2>
-              <p className="mt-1 text-sm text-[#5C685F]">
-                Simple home-kitchen steps designed for real flavor and balanced nutrition.
-              </p>
+              <div className="flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2
+                    className={`text-xl font-bold tracking-tight ${
+                      isVeg ? 'text-[#1B2A1F]' : 'text-[#3A1B18]'
+                    }`}
+                  >
+                    {t('Step-by-Step Instructions', 'बनाने की आसान विधि')}
+                  </h2>
+                  <p className="mt-1 text-sm text-[#5C685F]">
+                    {t(
+                      'Easy home-kitchen steps for great taste and good health.',
+                      'घर पर आसानी से बनाने के लिए हर कदम साफ़ भाषा में।'
+                    )}
+                  </p>
+                </div>
+              </div>
 
               <ol className="mt-6 space-y-3.5">
-                {recipe.steps.map((step, idx) => (
+                {displaySteps.map((step, idx) => (
                   <motion.li
-                    key={step}
+                    key={`${idx}-${step.slice(0, 16)}`}
                     initial={{ opacity: 0, y: 10 }}
                     animate={{ opacity: 1, y: 0 }}
                     transition={{ duration: 0.3, delay: 0.18 + idx * 0.05 }}
@@ -724,9 +809,9 @@ export default function RecipeDetail() {
               <div className="mt-6 rounded-xl border border-[#E2CFA0] bg-[#FAF2DE] p-5">
                 <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#805E1F]">
                   <Lightbulb className="h-4 w-4 text-[#9B7326]" aria-hidden="true" />
-                  <span>Kitchen Tip</span>
+                  <span>{t('Kitchen Tip', 'रसोई टिप')}</span>
                 </div>
-                <p className="mt-2 text-sm leading-relaxed text-[#3F3319]">{recipe.tip}</p>
+                <p className="mt-2 text-sm leading-relaxed text-[#3F3319]">{displayTip}</p>
               </div>
             </div>
 
@@ -752,7 +837,7 @@ export default function RecipeDetail() {
                       isVeg ? 'text-[#183830]' : 'text-[#3D1E1B]'
                     }`}
                   >
-                    What Nutrition You Get
+                    {t('What Nutrition You Get', 'इससे शरीर को क्या मिलता है')}
                   </h3>
                 </div>
                 <span
@@ -762,7 +847,7 @@ export default function RecipeDetail() {
                       : 'bg-[#F0DBD2] text-[#7D2B25]'
                   }`}
                 >
-                  {recipe.nutrition.calories} / serving
+                  {recipe.nutrition.calories} {t('/ serving', '/ प्लेट')}
                 </span>
               </div>
 
@@ -772,7 +857,9 @@ export default function RecipeDetail() {
                   return (
                     <div key={item.label} className="rounded-xl bg-white/75 p-3">
                       <div className="flex items-center justify-between text-xs font-bold">
-                        <span className="text-[#213028]">{item.label}</span>
+                        <span className="text-[#213028]">
+                          {isHindi ? nutritionLabelMap[item.label] || item.label : item.label}
+                        </span>
                         <span className="tabular-nums text-[#15211B]">{item.value}</span>
                       </div>
                       <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-black/8">
@@ -788,7 +875,7 @@ export default function RecipeDetail() {
                         />
                       </div>
                       <p className="mt-1.5 text-[11.5px] leading-snug text-[#536258]">
-                        {getNutrientBodyRole(item.label, item.num, isVeg)}
+                        {getNutrientBodyRole(item.label, item.num, isVeg, isHindi)}
                       </p>
                     </div>
                   );
@@ -803,10 +890,13 @@ export default function RecipeDetail() {
           <div className="flex flex-wrap items-end justify-between gap-4">
             <div>
               <h2 className="text-2xl font-bold tracking-tight text-[#1B261E]">
-                More Recipes to Cook
+                {t('More Recipes to Cook', 'और भी आसान रेसिपी')}
               </h2>
               <p className="mt-1 text-sm text-[#5C685F]">
-                Explore more homemade Vegetarian and Non-Vegetarian dishes.
+                {t(
+                  'Explore more homemade Vegetarian and Non-Vegetarian dishes.',
+                  'घर पर बनने वाली और भी शाकाहारी व नॉन-वेज रेसिपी देखें।'
+                )}
               </p>
             </div>
             <Link
@@ -815,7 +905,7 @@ export default function RecipeDetail() {
                 isVeg ? 'text-[#2F5238] hover:text-[#1D3523]' : 'text-[#8B322C] hover:text-[#68221E]'
               }`}
             >
-              <span>View all 16 recipes</span>
+              <span>{t('View all 16 recipes', 'सभी 16 रेसिपी देखें')}</span>
               <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
@@ -823,6 +913,7 @@ export default function RecipeDetail() {
           <div className="mt-6 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {relatedRecipes.map((rel) => {
               const relVeg = rel.diet === 'veg';
+              const relHi = RECIPES_HI[rel.id];
               return (
                 <Link
                   key={rel.id}
@@ -836,7 +927,7 @@ export default function RecipeDetail() {
                   <div className="relative aspect-[16/10] overflow-hidden">
                     <img
                       src={resolveAssetUrl(rel.image)}
-                      alt={rel.name}
+                      alt={isHindi && relHi?.name ? relHi.name : rel.name}
                       loading="lazy"
                       referrerPolicy="no-referrer"
                       className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -859,11 +950,15 @@ export default function RecipeDetail() {
                         relVeg ? 'text-[#2F5238]' : 'text-[#8B322C]'
                       }`}
                     >
-                      {rel.category}
+                      {isHindi ? CATEGORY_HI[rel.category] || rel.category : rel.category}
                     </div>
-                    <h3 className="mt-1 text-base font-bold text-[#1B261E]">{rel.name}</h3>
+                    <h3 className="mt-1 text-base font-bold text-[#1B261E]">
+                      {isHindi && relHi?.name ? relHi.name : rel.name}
+                    </h3>
                     <div className="mt-2 flex items-center gap-3 text-xs font-medium text-[#5C685F]">
-                      <span className="tabular-nums">{rel.totalTime}</span>
+                      <span className="tabular-nums">
+                        {isHindi ? formatTimeHi(rel.totalTime) : rel.totalTime}
+                      </span>
                       <span>•</span>
                       <span className="tabular-nums">{rel.nutrition.calories}</span>
                     </div>

@@ -11,23 +11,29 @@ import CountryRestrictionsCard from '../components/CountryRestrictionsCard';
 import AlternativeCard from '../components/AlternativeCard';
 import ProductComparison from '../components/ProductComparison';
 import AlternativeRecipeCard from '../components/AlternativeRecipeCard';
+import SimpleVisualGuide from '../components/SimpleVisualGuide';
+import { useLanguage } from '../context/LanguageContext';
+import { PRODUCT_CATEGORY_HI, PRODUCTS_HI } from '../data/translations/productsHi';
 import productsData from '../data/products.json';
 import type { Product } from '../types/product';
 
 const products = productsData as Product[];
 
 const QUICK_LINKS = [
-  { id: 'body-safety', label: 'Body Safety', icon: ShieldCheck },
-  { id: 'country-status', label: 'Country Status', icon: Globe2 },
-  { id: 'nutrition', label: 'Nutrition', icon: BarChart3 },
-  { id: 'ingredients', label: 'Ingredients', icon: FlaskConical },
-  { id: 'health-notes', label: 'Health Notes', icon: HeartPulse },
-  { id: 'alternatives-section', label: 'Swaps & Recipe', icon: Utensils },
+  { id: 'easy-visual-guide', en: 'Easy Spoon Guide', hi: 'चम्मच गाइड', icon: Scale },
+  { id: 'body-safety', en: 'Body Safety', hi: 'शरीर पर असर', icon: ShieldCheck },
+  { id: 'country-status', en: 'Country Status', hi: 'देशों के नियम', icon: Globe2 },
+  { id: 'nutrition', en: 'Nutrition', hi: 'पोषण', icon: BarChart3 },
+  { id: 'ingredients', en: 'Ingredients', hi: 'सामग्री', icon: FlaskConical },
+  { id: 'health-notes', en: 'Health Notes', hi: 'ध्यान दें', icon: HeartPulse },
+  { id: 'alternatives-section', en: 'Swaps & Recipe', hi: 'बेहतर विकल्प', icon: Utensils },
 ];
 
 export default function ProductDetails() {
   const { id } = useParams<{ id: string }>();
+  const { isHindi, t } = useLanguage();
   const product = products.find((p) => p.id === id);
+  const hiProduct = product ? PRODUCTS_HI[product.id] : undefined;
   const [selectedAltId, setSelectedAltId] = useState<string>('');
 
   useEffect(() => {
@@ -103,7 +109,7 @@ export default function ProductDetails() {
               className="inline-flex items-center gap-1.5 transition-colors hover:text-[#86EFAC]"
             >
               <ArrowLeft className="h-4 w-4" />
-              <span>Explore Products</span>
+              <span>{t('Explore Products', 'फूड देखें')}</span>
             </Link>
             <span aria-hidden="true" className="opacity-50">/</span>
             <span className="truncate font-medium text-white">{product.name}</span>
@@ -145,9 +151,11 @@ export default function ProductDetails() {
               />
 
               <div>
-                <p className="text-sm font-semibold text-[#86EFAC]">
-                  {product.brand} · {product.category}
-                </p>
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <p className="text-sm font-semibold text-[#86EFAC]">
+                    {product.brand} · {isHindi ? PRODUCT_CATEGORY_HI[product.category] || product.category : product.category}
+                  </p>
+                </div>
                 <h1
                   className="mt-2 font-serif text-3xl font-bold tracking-[-0.02em] text-white sm:text-4xl lg:text-[2.7rem]"
                   style={{ lineHeight: 1.1 }}
@@ -155,47 +163,50 @@ export default function ProductDetails() {
                   {product.name}
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[#D7E8DC] sm:text-base">
-                  {product.shortDescription}
+                  {isHindi && hiProduct ? hiProduct.shortDescription : product.shortDescription}
                 </p>
 
                 {/* Glossy dark-glass metadata grid */}
                 <div className="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
                   <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-3.5 backdrop-blur-sm">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-[#9FC0AA]">
-                      Serving size
+                      {t('Serving size', 'एक बार की मात्रा')}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-white">
-                      {product.servingSize}
+                      {isHindi && hiProduct ? hiProduct.servingSize : product.servingSize}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-3.5 backdrop-blur-sm">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-[#9FC0AA]">
-                      Body balance guide
+                      {t('Body safety guide', 'शरीर के लिए')}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-[#FCD34D] tabular-nums">
-                      {product.bodySafety.ratingOutOf10.toFixed(1)}/10 · {product.bodySafety.level}
+                      {product.bodySafety.ratingOutOf10.toFixed(1)}/10 · {isHindi && hiProduct ? hiProduct.bodySafety.level : product.bodySafety.level}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-3.5 backdrop-blur-sm">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-[#9FC0AA]">
-                      Country status
+                      {t('Country status', 'देशों के नियम')}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-white">
-                      {product.countryRestrictions.headline}
+                      {isHindi && hiProduct ? hiProduct.countryHeadline : product.countryRestrictions.headline}
                     </p>
                   </div>
                   <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-3.5 backdrop-blur-sm">
                     <p className="text-[11px] font-medium uppercase tracking-wide text-[#9FC0AA]">
-                      Key label notes
+                      {t('Key label notes', 'मुख्य बातें')}
                     </p>
                     <p className="mt-1 text-sm font-semibold text-[#FDBA74]">
-                      {product.primaryLabels.join(' · ')}
+                      {(isHindi && hiProduct ? hiProduct.primaryLabels : product.primaryLabels).join(' · ')}
                     </p>
                   </div>
                 </div>
 
                 <p className="mt-4 text-xs leading-relaxed text-[#A7C4B0]">
-                  {product.sampleDataNote}
+                  {t(
+                    product.sampleDataNote,
+                    'ये आँकड़े आसान जानकारी के लिए अनुमानित हैं। कृपया पैकेट पर लिखा असली लेबल ज़रूर देखें।'
+                  )}
                 </p>
               </div>
 
@@ -206,13 +217,13 @@ export default function ProductDetails() {
                   className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-gradient-to-r from-[#22C55E] to-[#15803D] px-6 py-3 text-sm font-semibold text-white shadow-[0_12px_26px_-10px_rgba(34,197,94,0.6)] transition-all duration-150 hover:-translate-y-0.5 hover:brightness-110"
                 >
                   <Scale className="h-4 w-4" />
-                  <span>View Better Alternatives</span>
+                  <span>{t('View Better Alternatives', 'बेहतर विकल्प देखें')}</span>
                 </button>
                 <Link
                   to={`/alternatives/${product.id}`}
                   className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full bg-[#FBBF24] px-5 py-3 text-sm font-semibold text-[#142018] shadow-[0_12px_24px_-12px_rgba(251,191,36,0.55)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#F59E0B]"
                 >
-                  <span>Full Comparison View</span>
+                  <span>{t('Full Comparison View', 'पूरी तुलना देखें')}</span>
                   <ArrowRight className="h-4 w-4" />
                 </Link>
               </div>
@@ -234,7 +245,7 @@ export default function ProductDetails() {
                 className="group inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold text-[#2E4034] transition-all hover:bg-[#0F2418] hover:text-white"
               >
                 <Icon className="h-3.5 w-3.5 text-[#15803D] transition-colors group-hover:text-[#86EFAC]" aria-hidden="true" />
-                <span>{item.label}</span>
+                <span>{t(item.en, item.hi)}</span>
               </button>
             );
           })}
@@ -258,13 +269,23 @@ export default function ProductDetails() {
         />
 
         <div className="relative mx-auto max-w-7xl space-y-8 px-5 sm:px-6 lg:px-10">
-          <BodySafetyCard safety={product.bodySafety} />
+          <SimpleVisualGuide
+            nutrition={product.nutrition}
+            servingSize={product.servingSize}
+            productName={product.name}
+            category={product.category}
+          />
+
+          <BodySafetyCard
+            safety={product.bodySafety}
+            localized={hiProduct?.bodySafety}
+          />
 
           <CountryRestrictionsCard restrictions={product.countryRestrictions} />
 
           <NutritionCard
             nutrition={product.nutrition}
-            servingSize={product.servingSize}
+            servingSize={isHindi && hiProduct ? hiProduct.servingSize : product.servingSize}
           />
 
           <IngredientAnalysis ingredients={product.ingredients} />
@@ -275,16 +296,21 @@ export default function ProductDetails() {
           <section id="alternatives-section" className="scroll-mt-28 pt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-sm font-semibold text-[#15803D]">Better alternatives</p>
+                <p className="text-sm font-semibold text-[#15803D]">
+                  {t('Better alternatives', 'बेहतर विकल्प')}
+                </p>
                 <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
-                  Balanced Swaps for {product.name}
+                  {t(
+                    `Balanced Swaps for ${product.name}`,
+                    `${product.name} के बेहतर और सेहतमंद विकल्प`
+                  )}
                 </h2>
               </div>
               <Link
                 to={`/alternatives/${product.id}`}
                 className="inline-flex shrink-0 items-center gap-1.5 text-sm font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
               >
-                <span>Open dedicated comparison</span>
+                <span>{t('Open dedicated comparison', 'पूरी तुलना खोलें')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -306,7 +332,7 @@ export default function ProductDetails() {
             <div className="mt-10 space-y-8">
               <div className="relative overflow-hidden rounded-3xl border border-white/85 bg-white/82 p-6 shadow-[0_24px_56px_-26px_rgba(15,36,24,0.3)] backdrop-blur-xl sm:p-8">
                 <h3 className="mb-5 font-display text-xl font-bold text-[#0F2418] sm:text-2xl">
-                  Side-by-Side Nutritional Comparison
+                  {t('Side-by-Side Nutritional Comparison', 'आमने-सामने पोषण की तुलना')}
                 </h3>
                 <ProductComparison product={product} alternative={activeAlternative} />
               </div>

@@ -63,6 +63,23 @@ const LABEL_SCHEMA = {
       items: { type: 'string' },
       description: 'Common allergens detected or declared (e.g., Wheat/Gluten, Milk, Soy, Peanuts, Tree Nuts, Eggs, Sesame). Empty array if none.',
     },
+    sugarPer100: {
+      type: ['number', 'null'],
+      description: 'Total sugar in grams per 100 g or 100 ml ONLY if explicitly printed on the label nutrition table. Return null if not visible or unreadable. Never guess or calculate.',
+    },
+    sodiumPer100: {
+      type: ['number', 'null'],
+      description: 'Sodium in milligrams (mg) per 100 g or 100 ml ONLY if explicitly printed on the label nutrition table. Return null if not visible or unreadable. Never guess or estimate.',
+    },
+    productKind: {
+      type: ['string', 'null'],
+      enum: ['food', 'drink', null],
+      description: 'Set to "food" or "drink" ONLY if clearly identifiable from the label (e.g., "per 100 ml" beverage vs solid snack/food). Return null if unclear. Never guess.',
+    },
+    mayContain: {
+      type: ['string', 'null'],
+      description: 'Exact verbatim "May contain ..." or precautionary cross-contact allergen warning text if visible on the label. Return null if not present or unreadable.',
+    },
     highlights: {
       type: 'array',
       items: { type: 'string' },
@@ -167,6 +184,10 @@ const LABEL_SCHEMA = {
     'overallRating',
     'overallLevel',
     'allergens',
+    'sugarPer100',
+    'sodiumPer100',
+    'productKind',
+    'mayContain',
     'highlights',
     'healthyAspects',
     'watchOutAspects',
@@ -280,8 +301,16 @@ function isRateLimitError(err: unknown): boolean {
 
 const LABEL_MODELS = ['gemini-3.5-flash-lite', 'gemini-2.5-flash', 'gemini-2.5-flash-lite'] as const;
 
-async function createLabelInteraction(mimeType: string, base64Data: string) {
+async function createLabelInteraction(
+  mimeType: string,
+  base64Data: string,
+  language: 'en' | 'hi' = 'en'
+) {
   let lastError: unknown;
+  const langInstruction =
+    language === 'hi'
+      ? ' Return human-facing explanation fields (unreadableReason, productGuess, summary, highlights, healthyAspects, watchOutAspects, bodyHealthEffects.area, bodyHealthEffects.effect, recommendedIntake.frequency, recommendedIntake.portionGuide, recommendedIntake.advice, recommendedIntake.bestFor, recommendedIntake.limitFor, ingredients[].purpose, ingredients[].explanation) in simple, warm, everyday Hindi using Devanagari script. Keep extractedText, mayContain, allergens, and ingredients[].name verbatim as printed on the packet (usually English) so safety checks remain exact. Keep overallLevel as one of the exact English enum values from the schema.'
+      : '';
 
   for (const model of LABEL_MODELS) {
     for (let attempt = 1; attempt <= 2; attempt++) {
@@ -289,7 +318,7 @@ async function createLabelInteraction(mimeType: string, base64Data: string) {
         return await ai.interactions.create({
           model,
           system_instruction:
-            'You are EatWise\'s calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text, explain each ingredient in clear plain English, and provide practical guidance on: (1) how eating this product affects key body health areas (blood sugar/energy, heart/fats, digestion, sodium/hydration), (2) realistic recommended intake frequency and portion size plus who should limit it, (3) what aspects are healthy for the body, and (4) what aspects are less healthy or worth limiting. Stay balanced and educational—never fear-monger, call foods "poison", or give medical diagnoses. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.',
+            `You are EatWise's calm, evidence-aware nutrition label educator. Read the uploaded food label photo carefully. Extract the exact visible ingredients list text, explain each ingredient in clear plain language, and provide practical guidance on: (1) how eating this product affects key body health areas (blood sugar/energy, heart/fats, digestion, sodium/hydration), (2) realistic recommended intake frequency and portion size plus who should limit it, (3) what aspects are healthy for the body, and (4) what aspects are less healthy or worth limiting. ALSO extract sugarPer100 (total sugar g per 100 g/ml), sodiumPer100 (sodium mg per 100 g/ml), productKind ("food" or "drink"), and mayContain (exact "may contain" allergen warning text) ONLY when explicitly readable on the photo — return null for anything not visible or unreadable, and NEVER guess or estimate. Stay balanced and educational—never fear-monger, call foods "poison", or give medical diagnoses. If the image is blurry, too dark, or does not contain a food label or ingredients text, set readable to false and explain briefly why.${langInstruction}`,
           input: [
             {
               type: 'image',
@@ -298,7 +327,10 @@ async function createLabelInteraction(mimeType: string, base64Data: string) {
             },
             {
               type: 'text',
-              text: 'Extract the ingredients list from this photo and return every ingredient explanation, body health effects, recommended intake & portion guidance, healthy aspects, and less-healthy watch-out aspects in JSON matching the schema.',
+              text:
+                language === 'hi'
+                  ? 'Extract the ingredients list from this photo and return every ingredient explanation, body health effects, recommended intake & portion guidance, healthy aspects, less-healthy watch-out aspects in simple Hindi (Devanagari), plus exact verbatim extractedText, mayContain, allergens, ingredients[].name, and nullable sugarPer100, sodiumPer100, productKind in JSON matching the schema. Use null for any value not clearly readable; never guess.'
+                  : 'Extract the ingredients list from this photo and return every ingredient explanation, body health effects, recommended intake & portion guidance, healthy aspects, less-healthy watch-out aspects, and exact nullable sugarPer100, sodiumPer100, productKind, and mayContain fields in JSON matching the schema. Use null for any value not clearly readable; never guess.',
             },
           ],
           response_format: {
@@ -381,9 +413,15 @@ app.post('/api/read-label', async (req, res) => {
     return;
   }
 
-  const body = req.body as { imageBase64?: unknown; mimeType?: unknown } | undefined;
+  const body = req.body as
+    | { imageBase64?: unknown; mimeType?: unknown; language?: unknown }
+    | undefined;
   const rawImage = typeof body?.imageBase64 === 'string' ? body.imageBase64.trim() : '';
   const requestedMime = typeof body?.mimeType === 'string' ? body.mimeType.trim().toLowerCase() : '';
+  const language: 'en' | 'hi' =
+    typeof body?.language === 'string' && body.language.trim().toLowerCase() === 'hi'
+      ? 'hi'
+      : 'en';
 
   if (!rawImage) {
     res.status(400).json({ error: 'Please upload a photo of an ingredients label first.' });
@@ -411,7 +449,7 @@ app.post('/api/read-label', async (req, res) => {
   }
 
   try {
-    const interaction = await createLabelInteraction(mimeType, base64Data);
+    const interaction = await createLabelInteraction(mimeType, base64Data, language);
 
     const outputText = interaction?.output_text?.trim();
     if (!outputText) {
@@ -488,6 +526,24 @@ app.post('/api/read-label', async (req, res) => {
         : [],
     };
 
+    const parseNullableNumber = (value: unknown, max: number): number | null => {
+      if (value === null || value === undefined || value === '') return null;
+      const n = Number(value);
+      if (!Number.isFinite(n) || n < 0 || n > max) return null;
+      return Math.round(n * 100) / 100;
+    };
+
+    const sugarPer100 = parseNullableNumber(rawParsed.sugarPer100, 100);
+    const sodiumPer100 = parseNullableNumber(rawParsed.sodiumPer100, 20000);
+    const productKind =
+      rawParsed.productKind === 'food' || rawParsed.productKind === 'drink'
+        ? rawParsed.productKind
+        : null;
+    const mayContain =
+      typeof rawParsed.mayContain === 'string' && rawParsed.mayContain.trim().length > 0
+        ? rawParsed.mayContain.trim().slice(0, 320)
+        : null;
+
     res.json({
       readable: Boolean(rawParsed.readable),
       unreadableReason: String(rawParsed.unreadableReason ?? ''),
@@ -499,6 +555,10 @@ app.post('/api/read-label', async (req, res) => {
       allergens: Array.isArray(rawParsed.allergens)
         ? rawParsed.allergens.map((a) => String(a).trim()).filter(Boolean)
         : [],
+      sugarPer100,
+      sodiumPer100,
+      productKind,
+      mayContain,
       highlights: Array.isArray(rawParsed.highlights)
         ? rawParsed.highlights.map((h) => String(h).trim()).filter(Boolean)
         : [],
@@ -720,7 +780,8 @@ async function createDishSuggestionInteraction(
   dietMode: 'both' | 'veg' | 'non-veg' | 'drink',
   region: string,
   excludeDishes: string[],
-  targetCount: number
+  targetCount: number,
+  language: 'en' | 'hi'
 ) {
   const shuffled = [...CULINARY_DIRECTIONS].sort(() => Math.random() - 0.5);
   const pickedAngles = shuffled.slice(0, 2).join(' AND ');
@@ -744,6 +805,11 @@ async function createDishSuggestionInteraction(
       ? `NEVER repeat or closely imitate any of these already-shown dishes: ${excludeDishes.join(', ')}. Invent genuinely DIFFERENT recipes with distinct cooking methods and names.`
       : 'Invent fresh, creative everyday recipes—not just generic predictable staples.';
 
+  const languageLine =
+    language === 'hi'
+      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
+      : 'Write all user-facing text in clear, warm, plain English.';
+
   const prompt = [
     `Creative Dish Suggestion Request (variation token: ${sessionSalt}).`,
     `User selected ingredients: ${ingredients.join(', ')}.`,
@@ -751,10 +817,16 @@ async function createDishSuggestionInteraction(
     `Create exactly ${targetCount} distinct, realistic, appetizing, healthy homemade dishes or drinks using primarily these ingredients (plus minimal basic pantry items).`,
     regionLine,
     exclusionBlock,
+    languageLine,
     'Make sure each dish uses a DIFFERENT visualKey from the allowed enum list so each card has a distinct visual. STRICT RULE: Vegetarian dishes must NEVER use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Non-vegetarian dishes should use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Drink recipes should use beet_juice, orange_juice, almond_milk, banana_shake, coconut_drink, lemon_cooler, or hibiscus_tea.',
     'For EVERY dish, include a complete cookable recipe: exact measured fullIngredients (with amounts and short prep notes), prep/cook/total time, difficulty, 4-6 clear step-by-step instructions with heat and timing cues, and a short servingSuggestion.',
     'Give honest, realistic approximate nutrition numbers per serving (calories, proteinGrams, carbsGrams, fatGrams, fiberGrams, sugarGrams, keyMicronutrients) and 2-3 clear plain-language healthBenefits explaining what this nutrition does for the body.',
   ].join('\n');
+
+  const systemInstruction =
+    language === 'hi'
+      ? 'You are EatWise\'s inventive, nutrition-aware Indian home chef. Respond in warm, natural, simple Hindi (Devanagari) so every family member—including parents and elders—can easily read and cook the recipe. Never repeat previous dish names. Explain what nutrition each dish gives the body clearly and honestly.'
+      : 'You are EatWise\'s inventive, nutrition-aware home chef. Every time the user asks, you invent fresh, practical, genuinely varied recipes built around their chosen ingredients—never repeating previous dish names. Explain clearly what nutrition each dish provides to the body in warm, plain, honest language.';
 
   let lastError: unknown;
   for (const model of LABEL_MODELS) {
@@ -764,8 +836,7 @@ async function createDishSuggestionInteraction(
           model,
           interaction: await ai.interactions.create({
             model,
-            system_instruction:
-              'You are EatWise\'s inventive, nutrition-aware home chef. Every time the user asks, you invent fresh, practical, genuinely varied recipes built around their chosen ingredients—never repeating previous dish names. Explain clearly what nutrition each dish provides to the body in warm, plain, honest language.',
+            system_instruction: systemInstruction,
             input: prompt,
             response_format: {
               type: 'text',
@@ -801,7 +872,14 @@ app.post('/api/suggest-dishes', async (req, res) => {
   }
 
   const body = req.body as
-    | { ingredients?: unknown; dietMode?: unknown; region?: unknown; excludeDishes?: unknown; count?: unknown }
+    | {
+        ingredients?: unknown;
+        dietMode?: unknown;
+        region?: unknown;
+        excludeDishes?: unknown;
+        count?: unknown;
+        language?: unknown;
+      }
     | undefined;
 
   const ingredients = sanitizeStringList(body?.ingredients, 25, 48);
@@ -817,6 +895,9 @@ app.post('/api/suggest-dishes', async (req, res) => {
   const rawRegion = typeof body?.region === 'string' ? body.region.trim().toLowerCase() : 'any';
   const region = Object.prototype.hasOwnProperty.call(REGION_DIRECTIVES, rawRegion) ? rawRegion : 'any';
 
+  const rawLanguage = typeof body?.language === 'string' ? body.language.trim().toLowerCase() : 'en';
+  const language: 'en' | 'hi' = rawLanguage === 'hi' ? 'hi' : 'en';
+
   const excludeDishes = sanitizeStringList(body?.excludeDishes, 40, 80);
   const requestedCount = Number(body?.count);
   const targetCount = Number.isFinite(requestedCount) ? Math.min(3, Math.max(2, Math.round(requestedCount))) : 3;
@@ -827,7 +908,8 @@ app.post('/api/suggest-dishes', async (req, res) => {
       dietMode,
       region,
       excludeDishes,
-      targetCount
+      targetCount,
+      language
     );
 
     const outputText = interaction?.output_text?.trim();
@@ -960,9 +1042,10 @@ app.post('/api/suggest-dishes', async (req, res) => {
     }
 
     res.json({
-      styleNote: String(rawParsed.styleNote ?? '').trim().slice(0, 180),
+      styleNote: String(rawParsed.styleNote ?? '').trim().slice(0, 240),
       dishes,
       modelUsed: model,
+      language,
     });
   } catch (err) {
     const details = extractErrorDetails(err);
@@ -970,6 +1053,433 @@ app.post('/api/suggest-dishes', async (req, res) => {
     const { status, message } = getFriendlyApiError(err);
     res.status(status).json({ error: message.replace(/label read(?:er|ing)/gi, 'dish suggestion') });
   }
+});
+
+const TRANSLATE_DISHES_SCHEMA = {
+  type: 'object',
+  properties: {
+    styleNote: { type: 'string' },
+    dishes: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          name: { type: 'string' },
+          cuisineStyle: { type: 'string' },
+          tagline: { type: 'string' },
+          prepTime: { type: 'string' },
+          cookTime: { type: 'string' },
+          totalTime: { type: 'string' },
+          servings: { type: 'string' },
+          matchedIngredients: { type: 'array', items: { type: 'string' } },
+          extraIngredients: { type: 'array', items: { type: 'string' } },
+          fullIngredients: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                item: { type: 'string' },
+                amount: { type: 'string' },
+                note: { type: 'string' },
+              },
+              required: ['item', 'amount'],
+            },
+          },
+          steps: { type: 'array', items: { type: 'string' } },
+          keyMicronutrients: { type: 'array', items: { type: 'string' } },
+          healthBenefits: { type: 'array', items: { type: 'string' } },
+          servingSuggestion: { type: 'string' },
+          smartSwapTip: { type: 'string' },
+        },
+        required: [
+          'name',
+          'cuisineStyle',
+          'tagline',
+          'prepTime',
+          'cookTime',
+          'totalTime',
+          'servings',
+          'matchedIngredients',
+          'extraIngredients',
+          'fullIngredients',
+          'steps',
+          'keyMicronutrients',
+          'healthBenefits',
+          'servingSuggestion',
+          'smartSwapTip',
+        ],
+      },
+    },
+  },
+  required: ['styleNote', 'dishes'],
+};
+
+app.post('/api/translate-dishes', async (req, res) => {
+  if (!process.env.GEMINI_API_KEY) {
+    res.status(503).json({ error: 'Translation service is not configured yet.' });
+    return;
+  }
+
+  const body = req.body as
+    | { targetLanguage?: unknown; styleNote?: unknown; dishes?: unknown }
+    | undefined;
+
+  const targetLanguage: 'en' | 'hi' =
+    typeof body?.targetLanguage === 'string' && body.targetLanguage.trim().toLowerCase() === 'hi'
+      ? 'hi'
+      : 'en';
+
+  const inputDishes = Array.isArray(body?.dishes) ? body.dishes.slice(0, 3) : [];
+  if (inputDishes.length === 0) {
+    res.status(400).json({ error: 'No dishes provided to translate.' });
+    return;
+  }
+
+  const styleNoteIn = typeof body?.styleNote === 'string' ? body.styleNote.trim().slice(0, 260) : '';
+  const compactSource = {
+    styleNote: styleNoteIn,
+    dishes: inputDishes.map((raw) => {
+      const d = (raw && typeof raw === 'object' ? raw : {}) as Record<string, unknown>;
+      const nut = (d.nutrition && typeof d.nutrition === 'object' ? d.nutrition : {}) as Record<string, unknown>;
+      return {
+        name: String(d.name ?? ''),
+        cuisineStyle: String(d.cuisineStyle ?? ''),
+        tagline: String(d.tagline ?? ''),
+        prepTime: String(d.prepTime ?? ''),
+        cookTime: String(d.cookTime ?? ''),
+        totalTime: String(d.totalTime ?? ''),
+        servings: String(d.servings ?? ''),
+        matchedIngredients: Array.isArray(d.matchedIngredients) ? d.matchedIngredients.map(String) : [],
+        extraIngredients: Array.isArray(d.extraIngredients) ? d.extraIngredients.map(String) : [],
+        fullIngredients: Array.isArray(d.fullIngredients)
+          ? d.fullIngredients.map((row) => {
+              const r = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>;
+              return {
+                item: String(r.item ?? ''),
+                amount: String(r.amount ?? ''),
+                note: String(r.note ?? ''),
+              };
+            })
+          : [],
+        steps: Array.isArray(d.steps) ? d.steps.map(String) : [],
+        keyMicronutrients: Array.isArray(nut.keyMicronutrients) ? nut.keyMicronutrients.map(String) : [],
+        healthBenefits: Array.isArray(d.healthBenefits) ? d.healthBenefits.map(String) : [],
+        servingSuggestion: String(d.servingSuggestion ?? ''),
+        smartSwapTip: String(d.smartSwapTip ?? ''),
+      };
+    }),
+  };
+
+  const targetInstruction =
+    targetLanguage === 'hi'
+      ? 'Translate EVERY text value accurately into warm, simple, everyday Hindi using Devanagari script so parents and elders can easily read and cook each recipe. Keep numbers accurate and preserve exact array lengths and order.'
+      : 'Translate EVERY text value accurately into clear, warm, natural plain English. Keep numbers accurate and preserve exact array lengths and order.';
+
+  let lastError: unknown;
+  for (const model of LABEL_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const interaction = await ai.interactions.create({
+          model,
+          system_instruction:
+            'You are a careful bilingual Indian home-cooking translator (English ↔ Hindi Devanagari). Preserve exact recipe meaning, measurements, cooking times, order, and array lengths.',
+          input: `${targetInstruction}\n\nSource JSON:\n${JSON.stringify(compactSource)}`,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: TRANSLATE_DISHES_SCHEMA,
+          },
+          store: false,
+        });
+
+        const outputText = interaction?.output_text?.trim();
+        if (!outputText) {
+          throw new Error('Empty translation response');
+        }
+        const parsed = JSON.parse(outputText) as {
+          styleNote?: string;
+          dishes?: Array<Record<string, unknown>>;
+        };
+        const translatedList = Array.isArray(parsed.dishes) ? parsed.dishes : [];
+        const merged = inputDishes.map((origRaw, i) => {
+          const orig = (origRaw && typeof origRaw === 'object' ? origRaw : {}) as Record<string, unknown>;
+          const tr = (translatedList[i] && typeof translatedList[i] === 'object'
+            ? translatedList[i]
+            : {}) as Record<string, unknown>;
+          const origNut = (orig.nutrition && typeof orig.nutrition === 'object'
+            ? orig.nutrition
+            : {}) as Record<string, unknown>;
+
+          return {
+            ...orig,
+            name: String(tr.name ?? orig.name ?? '').trim(),
+            cuisineStyle: String(tr.cuisineStyle ?? orig.cuisineStyle ?? '').trim(),
+            tagline: String(tr.tagline ?? orig.tagline ?? '').trim(),
+            prepTime: String(tr.prepTime ?? orig.prepTime ?? '').trim(),
+            cookTime: String(tr.cookTime ?? orig.cookTime ?? '').trim(),
+            totalTime: String(tr.totalTime ?? orig.totalTime ?? '').trim(),
+            servings: String(tr.servings ?? orig.servings ?? '').trim(),
+            matchedIngredients: sanitizeStringList(tr.matchedIngredients, 20, 64),
+            extraIngredients: sanitizeStringList(tr.extraIngredients, 8, 64),
+            fullIngredients: Array.isArray(tr.fullIngredients)
+              ? tr.fullIngredients
+                  .filter((row): row is Record<string, unknown> => Boolean(row && typeof row === 'object'))
+                  .map((row) => ({
+                    item: String(row.item ?? '').trim().slice(0, 80),
+                    amount: String(row.amount ?? '').trim().slice(0, 48),
+                    note: typeof row.note === 'string' && row.note.trim() ? row.note.trim().slice(0, 64) : undefined,
+                  }))
+                  .filter((row) => row.item.length > 0)
+              : orig.fullIngredients,
+            steps: Array.isArray(tr.steps) && tr.steps.length > 0
+              ? sanitizeStringList(tr.steps, 7, 360)
+              : orig.steps,
+            nutrition: {
+              ...origNut,
+              keyMicronutrients:
+                Array.isArray(tr.keyMicronutrients) && tr.keyMicronutrients.length > 0
+                  ? sanitizeStringList(tr.keyMicronutrients, 6, 40)
+                  : origNut.keyMicronutrients,
+            },
+            healthBenefits:
+              Array.isArray(tr.healthBenefits) && tr.healthBenefits.length > 0
+                ? sanitizeStringList(tr.healthBenefits, 4, 240)
+                : orig.healthBenefits,
+            servingSuggestion: String(tr.servingSuggestion ?? orig.servingSuggestion ?? '').trim().slice(0, 220),
+            smartSwapTip: String(tr.smartSwapTip ?? orig.smartSwapTip ?? '').trim().slice(0, 240),
+          };
+        });
+
+        res.json({
+          styleNote: String(parsed.styleNote ?? styleNoteIn).trim().slice(0, 260),
+          dishes: merged,
+          language: targetLanguage,
+          modelUsed: model,
+        });
+        return;
+      } catch (err) {
+        lastError = err;
+        if (isRateLimitError(err)) break;
+        if (attempt < 2 && isRetryableError(err)) {
+          await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  const details = extractErrorDetails(lastError);
+  console.warn(`Dish translation failed (${details.status || 'network'} ${details.code}): ${details.message}`);
+  const { status, message } = getFriendlyApiError(lastError);
+  res.status(status).json({ error: message.replace(/label read(?:er|ing)/gi, 'recipe translation') });
+});
+
+const TRANSLATE_LABEL_SCHEMA = {
+  type: 'object',
+  properties: {
+    productGuess: { type: 'string' },
+    summary: { type: 'string' },
+    highlights: { type: 'array', items: { type: 'string' } },
+    healthyAspects: { type: 'array', items: { type: 'string' } },
+    watchOutAspects: { type: 'array', items: { type: 'string' } },
+    bodyHealthEffects: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          area: { type: 'string' },
+          effect: { type: 'string' },
+        },
+        required: ['area', 'effect'],
+      },
+    },
+    recommendedIntake: {
+      type: 'object',
+      properties: {
+        frequency: { type: 'string' },
+        portionGuide: { type: 'string' },
+        advice: { type: 'string' },
+        bestFor: { type: 'array', items: { type: 'string' } },
+        limitFor: { type: 'array', items: { type: 'string' } },
+      },
+      required: ['frequency', 'portionGuide', 'advice', 'bestFor', 'limitFor'],
+    },
+    ingredients: {
+      type: 'array',
+      items: {
+        type: 'object',
+        properties: {
+          purpose: { type: 'string' },
+          explanation: { type: 'string' },
+        },
+        required: ['purpose', 'explanation'],
+      },
+    },
+  },
+  required: [
+    'productGuess',
+    'summary',
+    'highlights',
+    'healthyAspects',
+    'watchOutAspects',
+    'bodyHealthEffects',
+    'recommendedIntake',
+    'ingredients',
+  ],
+};
+
+app.post('/api/translate-label', async (req, res) => {
+  if (!process.env.GEMINI_API_KEY) {
+    res.status(503).json({ error: 'Translation service is not configured yet.' });
+    return;
+  }
+
+  const body = req.body as { targetLanguage?: unknown; report?: unknown } | undefined;
+  const targetLanguage: 'en' | 'hi' =
+    typeof body?.targetLanguage === 'string' && body.targetLanguage.trim().toLowerCase() === 'hi'
+      ? 'hi'
+      : 'en';
+  const orig =
+    body?.report && typeof body.report === 'object'
+      ? (body.report as Record<string, unknown>)
+      : null;
+
+  if (!orig) {
+    res.status(400).json({ error: 'No label report provided to translate.' });
+    return;
+  }
+
+  const origIngredients = Array.isArray(orig.ingredients)
+    ? orig.ingredients.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    : [];
+  const origEffects = Array.isArray(orig.bodyHealthEffects)
+    ? orig.bodyHealthEffects.filter((item): item is Record<string, unknown> => Boolean(item && typeof item === 'object'))
+    : [];
+  const origIntake =
+    orig.recommendedIntake && typeof orig.recommendedIntake === 'object'
+      ? (orig.recommendedIntake as Record<string, unknown>)
+      : {};
+
+  const compactSource = {
+    productGuess: String(orig.productGuess ?? ''),
+    summary: String(orig.summary ?? ''),
+    highlights: Array.isArray(orig.highlights) ? orig.highlights.map(String) : [],
+    healthyAspects: Array.isArray(orig.healthyAspects) ? orig.healthyAspects.map(String) : [],
+    watchOutAspects: Array.isArray(orig.watchOutAspects) ? orig.watchOutAspects.map(String) : [],
+    bodyHealthEffects: origEffects.map((e) => ({
+      area: String(e.area ?? ''),
+      effect: String(e.effect ?? ''),
+    })),
+    recommendedIntake: {
+      frequency: String(origIntake.frequency ?? ''),
+      portionGuide: String(origIntake.portionGuide ?? ''),
+      advice: String(origIntake.advice ?? ''),
+      bestFor: Array.isArray(origIntake.bestFor) ? origIntake.bestFor.map(String) : [],
+      limitFor: Array.isArray(origIntake.limitFor) ? origIntake.limitFor.map(String) : [],
+    },
+    ingredients: origIngredients.map((i) => ({
+      name: String(i.name ?? ''),
+      purpose: String(i.purpose ?? ''),
+      explanation: String(i.explanation ?? ''),
+    })),
+  };
+
+  const targetInstruction =
+    targetLanguage === 'hi'
+      ? 'Translate productGuess, summary, highlights, healthyAspects, watchOutAspects, bodyHealthEffects (area, effect), recommendedIntake (frequency, portionGuide, advice, bestFor, limitFor), and ingredients (purpose, explanation) into simple, warm, everyday Hindi using Devanagari script. Preserve exact numbers, order, and array lengths. Return ONLY the schema fields (do not rename ingredients[].name).'
+      : 'Translate productGuess, summary, highlights, healthyAspects, watchOutAspects, bodyHealthEffects (area, effect), recommendedIntake (frequency, portionGuide, advice, bestFor, limitFor), and ingredients (purpose, explanation) into clear, calm, natural plain English. Preserve exact numbers, order, and array lengths.';
+
+  let lastError: unknown;
+  for (const model of LABEL_MODELS) {
+    for (let attempt = 1; attempt <= 2; attempt++) {
+      try {
+        const interaction = await ai.interactions.create({
+          model,
+          system_instruction:
+            'You are a careful bilingual food-label educator translator (English ↔ Hindi Devanagari). Preserve exact nutrition facts, numbers, order, and array lengths. Never exaggerate or add medical claims.',
+          input: `${targetInstruction}\n\nSource JSON:\n${JSON.stringify(compactSource)}`,
+          response_format: {
+            type: 'text',
+            mime_type: 'application/json',
+            schema: TRANSLATE_LABEL_SCHEMA,
+          },
+          store: false,
+        });
+
+        const outputText = interaction?.output_text?.trim();
+        if (!outputText) {
+          throw new Error('Empty label translation response');
+        }
+        const tr = JSON.parse(outputText) as Record<string, unknown>;
+        const trEffects = Array.isArray(tr.bodyHealthEffects)
+          ? (tr.bodyHealthEffects as Array<Record<string, unknown>>)
+          : [];
+        const trIngredients = Array.isArray(tr.ingredients)
+          ? (tr.ingredients as Array<Record<string, unknown>>)
+          : [];
+        const trIntake =
+          tr.recommendedIntake && typeof tr.recommendedIntake === 'object'
+            ? (tr.recommendedIntake as Record<string, unknown>)
+            : {};
+
+        res.json({
+          ...orig,
+          productGuess: String(tr.productGuess ?? orig.productGuess ?? '').trim(),
+          summary: String(tr.summary ?? orig.summary ?? '').trim(),
+          highlights:
+            Array.isArray(tr.highlights) && tr.highlights.length > 0
+              ? tr.highlights.map((s) => String(s).trim()).filter(Boolean)
+              : orig.highlights,
+          healthyAspects:
+            Array.isArray(tr.healthyAspects) && tr.healthyAspects.length > 0
+              ? tr.healthyAspects.map((s) => String(s).trim()).filter(Boolean)
+              : orig.healthyAspects,
+          watchOutAspects:
+            Array.isArray(tr.watchOutAspects) && tr.watchOutAspects.length > 0
+              ? tr.watchOutAspects.map((s) => String(s).trim()).filter(Boolean)
+              : orig.watchOutAspects,
+          bodyHealthEffects: origEffects.map((e, i) => ({
+            ...e,
+            area: String(trEffects[i]?.area ?? e.area ?? '').trim(),
+            effect: String(trEffects[i]?.effect ?? e.effect ?? '').trim(),
+          })),
+          recommendedIntake: {
+            ...origIntake,
+            frequency: String(trIntake.frequency ?? origIntake.frequency ?? '').trim(),
+            portionGuide: String(trIntake.portionGuide ?? origIntake.portionGuide ?? '').trim(),
+            advice: String(trIntake.advice ?? origIntake.advice ?? '').trim(),
+            bestFor: Array.isArray(trIntake.bestFor)
+              ? trIntake.bestFor.map((s) => String(s).trim()).filter(Boolean)
+              : origIntake.bestFor,
+            limitFor: Array.isArray(trIntake.limitFor)
+              ? trIntake.limitFor.map((s) => String(s).trim()).filter(Boolean)
+              : origIntake.limitFor,
+          },
+          ingredients: origIngredients.map((ing, i) => ({
+            ...ing,
+            purpose: String(trIngredients[i]?.purpose ?? ing.purpose ?? '').trim(),
+            explanation: String(trIngredients[i]?.explanation ?? ing.explanation ?? '').trim(),
+          })),
+          language: targetLanguage,
+        });
+        return;
+      } catch (err) {
+        lastError = err;
+        if (isRateLimitError(err)) break;
+        if (attempt < 2 && isRetryableError(err)) {
+          await new Promise((resolve) => setTimeout(resolve, 600 * attempt));
+          continue;
+        }
+        break;
+      }
+    }
+  }
+
+  const details = extractErrorDetails(lastError);
+  console.warn(`Label translation failed (${details.status || 'network'} ${details.code}): ${details.message}`);
+  const { status, message } = getFriendlyApiError(lastError);
+  res.status(status).json({ error: message });
 });
 
 const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';

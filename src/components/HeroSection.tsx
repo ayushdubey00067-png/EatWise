@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
 import { ArrowRight, Globe2, Leaf, ShieldCheck, BarChart3 } from 'lucide-react';
 import SearchBar from './SearchBar';
+import { useLanguage } from '../context/LanguageContext';
 import { resolveAssetUrl } from '../utils/assetUrl';
 
 const HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_eatwise_editorial_1798389238644.jpg');
@@ -9,31 +10,41 @@ const HERO_IMAGE = resolveAssetUrl('/src/assets/images/hero_eatwise_editorial_17
 const HIGHLIGHTS = [
   {
     icon: BarChart3,
-    title: 'Nutrition Facts',
-    subtitle: 'Clear label bars',
+    enTitle: 'Easy Sugar & Salt Guide',
+    hiTitle: 'चीनी व नमक आसान गाइड',
+    enSubtitle: 'Counted in kitchen spoons',
+    hiSubtitle: 'चम्मच से आसानी से समझें',
     to: '/explore',
   },
   {
     icon: ShieldCheck,
-    title: 'Body Safety',
-    subtitle: 'Balance & frequency',
+    enTitle: 'Body Safety',
+    hiTitle: 'शरीर पर असर',
+    enSubtitle: 'How often to eat',
+    hiSubtitle: 'कितनी बार खाना ठीक है',
     to: '/product/maggi-masala',
   },
   {
     icon: Globe2,
-    title: 'Country Status',
-    subtitle: 'Bans & global rules',
+    enTitle: 'Country Status',
+    hiTitle: 'देशों के नियम',
+    enSubtitle: 'Bans & safety rules',
+    hiSubtitle: 'बैन और सुरक्षा जानकारी',
     to: '/product/red-bull-energy',
   },
   {
     icon: Leaf,
-    title: 'Healthy Swaps',
-    subtitle: 'Recipes & compare',
+    enTitle: 'Healthy Swaps',
+    hiTitle: 'बेहतर विकल्प',
+    enSubtitle: 'Recipes & compare',
+    hiSubtitle: 'आसान रेसिपी और तुलना',
     to: '/alternatives',
   },
 ];
 
 export default function HeroSection() {
+  const { t } = useLanguage();
+
   return (
     <section className="relative bg-[#FAFBF8] pb-4">
       {/* Full-bleed rich botanical editorial hero */}
@@ -60,22 +71,28 @@ export default function HeroSection() {
             <h1
               className="font-serif font-bold tracking-[-0.025em] text-white"
               style={{
-                fontSize: 'clamp(2.6rem, 5vw, 4.25rem)',
-                lineHeight: 1.04,
+                fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
+                lineHeight: 1.06,
                 textWrap: 'balance',
               }}
             >
-              Know What You Eat.{' '}
-              <span className="text-[#86EFAC]">Choose Better.</span>
+              {t('Know What You Eat.', 'जानिए आप क्या खा रहे हैं।')}{' '}
+              <span className="text-[#86EFAC]">{t('Choose Better.', 'सही चुनिए।')}</span>
             </h1>
 
             <p className="mt-4 text-base font-medium text-[#E6EFE8]/90 sm:text-lg">
-              Check nutrition, safety, and healthier food swaps.
+              {t(
+                'Simple food checks, spoon-based sugar guides, and easy homemade swaps for the whole family.',
+                'आसान भाषा में चीनी-नमक की जानकारी और पूरे परिवार के लिए बेहतर घर की रेसिपी।'
+              )}
             </p>
 
             <div className="mt-7 max-w-lg">
               <SearchBar
-                placeholder="Search Maggi, Coca-Cola, Lays, Kurkure..."
+                placeholder={t(
+                  'Search Maggi, Coca-Cola, Lays, Kurkure...',
+                  'मैगी, कोका-कोला, लेज़, कुरकुरे खोजें...'
+                )}
                 size="large"
               />
             </div>
@@ -85,14 +102,14 @@ export default function HeroSection() {
                 to="/explore"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#16A34A] px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_28px_-12px_rgba(22,163,74,0.65)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#15803D]"
               >
-                <span>Explore Products</span>
+                <span>{t('Explore Products', 'फूड देखें')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 to="/alternatives"
                 className="inline-flex items-center gap-2 whitespace-nowrap rounded-full bg-[#FBBF24] px-6 py-3 text-sm font-semibold text-[#142018] shadow-[0_10px_28px_-12px_rgba(251,191,36,0.5)] transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#F59E0B]"
               >
-                <span>Compare Swaps</span>
+                <span>{t('Compare Swaps', 'बेहतर विकल्प')}</span>
                 <ArrowRight className="h-4 w-4" />
               </Link>
             </div>
@@ -112,7 +129,7 @@ export default function HeroSection() {
             const Icon = item.icon;
             return (
               <Link
-                key={item.title}
+                key={item.enTitle}
                 to={item.to}
                 className="group flex items-center gap-4 px-6 py-5 transition-colors duration-150 hover:bg-[#F4F9F3]"
               >
@@ -121,10 +138,10 @@ export default function HeroSection() {
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="font-display text-[15px] font-semibold leading-snug text-[#142018] transition-colors group-hover:text-[#14532D]">
-                    {item.title}
+                    {t(item.enTitle, item.hiTitle)}
                   </p>
                   <p className="mt-0.5 text-xs font-medium text-[#607266]">
-                    {item.subtitle}
+                    {t(item.enSubtitle, item.hiSubtitle)}
                   </p>
                 </div>
               </Link>

@@ -1,12 +1,22 @@
 import { motion } from 'framer-motion';
 import { ShieldAlert, ShieldCheck, Shield, Clock, Lightbulb, Users } from 'lucide-react';
 import type { BodySafety } from '../types/product';
+import { useLanguage } from '../context/LanguageContext';
+import { SAFETY_LEVEL_HI } from '../data/translations/productsHi';
 
 interface BodySafetyCardProps {
   safety: BodySafety;
+  localized?: {
+    level?: string;
+    summary?: string;
+    recommendedFrequency?: string;
+    whoShouldLimit?: string[];
+    saferWayToEat?: string;
+  };
 }
 
-export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
+export default function BodySafetyCard({ safety, localized }: BodySafetyCardProps) {
+  const { isHindi, t } = useLanguage();
   const isLimit = safety.level === 'Limit Frequent Use';
   const isOccasional = safety.level === 'Occasional Treat';
 
@@ -30,6 +40,21 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
       : 'bg-[#16A34A]/18';
 
   const pct = Math.max(4, Math.min(100, safety.ratingOutOf10 * 10));
+
+  const levelLabel = isHindi
+    ? localized?.level || SAFETY_LEVEL_HI[safety.level] || safety.level
+    : safety.level;
+  const summaryText = isHindi && localized?.summary ? localized.summary : safety.summary;
+  const freqText =
+    isHindi && localized?.recommendedFrequency
+      ? localized.recommendedFrequency
+      : safety.recommendedFrequency;
+  const whoList =
+    isHindi && localized?.whoShouldLimit?.length
+      ? localized.whoShouldLimit
+      : safety.whoShouldLimit;
+  const saferText =
+    isHindi && localized?.saferWayToEat ? localized.saferWayToEat : safety.saferWayToEat;
 
   return (
     <motion.section
@@ -58,10 +83,13 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
         <div className="flex flex-col gap-4 border-b border-[#DCE7DA]/90 pb-5 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 className="font-display text-xl font-bold tracking-tight text-[#0F2418] sm:text-2xl">
-              Body Safety &amp; Everyday Suitability
+              {t('How Safe Is This for Your Body?', 'यह शरीर के लिए कितना ठीक है?')}
             </h2>
             <p className="mt-1 text-sm text-[#4F6055]">
-              Educational guide based on typical serving sugar, sodium, saturated fat, and fiber balance.
+              {t(
+                'Simple guide based on sugar, salt, oil, and fiber in one normal serving.',
+                'एक बार खाने में मौजूद चीनी, नमक, तेल और फाइबर पर आधारित आसान गाइड।'
+              )}
             </p>
           </div>
 
@@ -70,7 +98,7 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
             className={`inline-flex shrink-0 items-center gap-2 rounded-full px-4 py-2 ${badgeStyle}`}
           >
             <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
-            <span className="whitespace-nowrap text-sm font-semibold">{safety.level}</span>
+            <span className="whitespace-nowrap text-sm font-semibold">{levelLabel}</span>
           </motion.div>
         </div>
 
@@ -78,7 +106,7 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
         <div className="mt-6 rounded-2xl border border-[#DCE8D9] bg-gradient-to-br from-[#F3F8F2] to-[#E9F3E7]/85 p-5 shadow-inner">
           <div className="flex items-baseline justify-between gap-4">
             <p className="text-sm font-semibold text-[#0F2418]">
-              Everyday body balance guide
+              {t('Everyday eating score', 'रोज़ खाने का स्कोर')}
             </p>
             <p className="font-display text-3xl font-bold text-[#0F2418] tabular-nums">
               {safety.ratingOutOf10.toFixed(1)}
@@ -93,26 +121,18 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
               viewport={{ once: true, amount: 0.2 }}
               transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
               className={`relative h-full overflow-hidden rounded-full bg-gradient-to-r ${barGradient} shadow-[0_2px_10px_rgba(21,128,61,0.3)]`}
-            >
-              {/* Glossy moving shimmer inside meter */}
-              <motion.div
-                aria-hidden="true"
-                animate={{ x: ['-100%', '220%'] }}
-                transition={{ duration: 2.6, repeat: Infinity, repeatDelay: 1.4, ease: 'easeInOut' }}
-                className="absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-white/45 to-transparent"
-              />
-            </motion.div>
+            />
           </div>
 
           <div className="mt-2.5 flex items-center justify-between text-[11px] font-medium text-[#536559]">
-            <span>Limit frequent use</span>
-            <span>Occasional treat</span>
-            <span>Balanced everyday choice</span>
+            <span>{t('Eat rarely', 'बहुत कम खाएं')}</span>
+            <span>{t('Once in a while', 'कभी-कभी ठीक')}</span>
+            <span>{t('Okay daily', 'रोज़ के लिए ठीक')}</span>
           </div>
         </div>
 
         <p className="mt-6 max-w-3xl text-[15px] leading-relaxed text-[#38493E]">
-          {safety.summary}
+          {summaryText}
         </p>
 
         {/* Elevated glossy advice tiles */}
@@ -127,11 +147,11 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
                 <Clock className="h-4 w-4" aria-hidden="true" />
               </span>
               <p className="text-xs font-bold uppercase tracking-wide text-[#0F2418]">
-                Suggested frequency
+                {t('How often is okay', 'कितनी बार खाना ठीक')}
               </p>
             </div>
             <p className="mt-3 text-sm font-medium leading-relaxed text-[#38493E]">
-              {safety.recommendedFrequency}
+              {freqText}
             </p>
           </motion.div>
 
@@ -145,11 +165,11 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
                 <Users className="h-4 w-4" aria-hidden="true" />
               </span>
               <p className="text-xs font-bold uppercase tracking-wide text-[#7C2D12]">
-                Extra mindful
+                {t('Who should be careful', 'किन्हें ध्यान रखना चाहिए')}
               </p>
             </div>
             <ul className="mt-3 space-y-1.5 text-sm leading-snug text-[#5C3A16]">
-              {safety.whoShouldLimit.map((group) => (
+              {whoList.map((group) => (
                 <li key={group} className="flex items-start gap-2">
                   <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[#D97706]" />
                   <span>{group}</span>
@@ -172,11 +192,11 @@ export default function BodySafetyCard({ safety }: BodySafetyCardProps) {
                 <Lightbulb className="h-4 w-4" aria-hidden="true" />
               </span>
               <p className="text-xs font-bold uppercase tracking-wide text-[#86EFAC]">
-                Safer way to enjoy
+                {t('Better way to eat it', 'खाने का बेहतर तरीका')}
               </p>
             </div>
             <p className="relative mt-3 text-sm leading-relaxed text-[#E3F2E7]">
-              {safety.saferWayToEat}
+              {saferText}
             </p>
           </motion.div>
         </div>

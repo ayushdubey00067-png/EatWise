@@ -20,6 +20,7 @@ import {
   X,
 } from 'lucide-react';
 import DietBadge from '../components/DietBadge';
+import { useLanguage } from '../context/LanguageContext';
 import {
   CUISINE_REGIONS,
   INGREDIENT_GROUPS,
@@ -27,6 +28,16 @@ import {
   resolveDishImages,
 } from '../data/suggesterIngredients';
 import { resolveAssetUrl } from '../utils/assetUrl';
+import {
+  DIFFICULTY_HI,
+  DISH_TYPE_HI,
+  GROUP_LABEL_HI,
+  LOADING_MESSAGES_HI,
+  MODE_OPTIONS_HI,
+  PRESET_LABEL_HI,
+  REGION_LABEL_HI,
+  getIngredientDisplayName,
+} from '../data/translations/suggesterHi';
 import type {
   CuisineRegion,
   IngredientGroupKey,
@@ -77,6 +88,7 @@ function saveHistory(names: string[]) {
 }
 
 export default function DishSuggester() {
+  const { language, isHindi, t } = useLanguage();
   const [dietMode, setDietMode] = useState<SuggesterDietMode>('both');
   const [region, setRegion] = useState<CuisineRegion>('any');
   const [activeGroup, setActiveGroup] = useState<IngredientGroupKey>('vegetables');
@@ -91,10 +103,17 @@ export default function DishSuggester() {
   const [dishCount, setDishCount] = useState<2 | 3>(3);
 
   const [isLoading, setIsLoading] = useState(false);
+  const [isTranslating, setIsTranslating] = useState(false);
+  const [translateError, setTranslateError] = useState('');
   const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
   const [errorMsg, setErrorMsg] = useState('');
   const [styleNote, setStyleNote] = useState('');
   const [dishes, setDishes] = useState<SuggestedDish[]>([]);
+  const [dishesLanguage, setDishesLanguage] = useState<'en' | 'hi'>(language);
+  const [batchId, setBatchId] = useState(0);
+  const [dishCache, setDishCache] = useState<
+    Partial<Record<'en' | 'hi', { styleNote: string; dishes: SuggestedDish[] }>>
+  >({});
   const [dishImages, setDishImages] = useState<string[]>([]);
   const [dishImageLoading, setDishImageLoading] = useState<boolean[]>([]);
   const [dishImageIsAi, setDishImageIsAi] = useState<boolean[]>([]);
@@ -102,8 +121,10 @@ export default function DishSuggester() {
   const [openRecipeIdx, setOpenRecipeIdx] = useState<number | null>(null);
 
   const resultsRef = useRef<HTMLDivElement | null>(null);
-  const imageBatchIdRef = useRef(0);
+  const batchIdRef = useRef(0);
+  const translatingTargetRef = useRef<string | null>(null);
   const isNonVegTheme = dietMode === 'non-veg';
+  const loadingMessages = isHindi ? LOADING_MESSAGES_HI : LOADING_MESSAGES;
 
   useEffect(() => {
     if (!isLoading) return;
@@ -141,7 +162,11 @@ export default function DishSuggester() {
     if (!q) return currentGroup.items;
     const pool = visibleGroups.flatMap((g) => g.items);
     const unique = Array.from(new Set(pool));
-    return unique.filter((item) => item.toLowerCase().includes(q));
+    return unique.filter(
+      (item) =>
+        item.toLowerCase().includes(q) ||
+        getIngredientDisplayName(item, true).toLowerCase().includes(q)
+    );
   }, [ingredientSearch, currentGroup, visibleGroups]);
 
   const toggleIngredient = (item: string) => {
@@ -172,9 +197,14 @@ export default function DishSuggester() {
     setErrorMsg('');
   };
 
-  const fetchSuggestions = async (isRefreshBatch = false) => {
+  const fetchSuggestions = async (isRefreshBatch = false, forceLanguage?: 'en' | 'hi') => {
+    const requestLanguage = forceLanguage ?? language;
     if (selectedIngredients.length === 0) {
-      setErrorMsg('Please select or add at least one ingredient to generate dishes.');
+      setErrorMsg(
+        requestLanguage === 'hi'
+          ? 'कृपया डिश बनाने के लिए कम से कम एक सामग्री चुनें या लिखें।'
+          : 'Please select or add at least one ingredient to generate dishes.'
+      );
       return;
     }
 
@@ -197,6 +227,7 @@ export default function DishSuggester() {
           region,
           excludeDishes: excludeList,
           count: dishCount,
+          language: requestLanguage,
         }),
       });
 
@@ -205,25 +236,40 @@ export default function DishSuggester() {
       };
 
       if (!response.ok) {
-        throw new Error(payload.error || `Dish suggestion failed (${response.status}).`);
+        throw new Error(
+          payload.error ||
+            (requestLanguage === 'hi'
+              ? `डिश सुझाव नहीं मिल पाए (${response.status})।`
+              : `Dish suggestion failed (${response.status}).`)
+        );
       }
 
       const nextDishes = Array.isArray(payload.dishes) ? payload.dishes : [];
       if (nextDishes.length === 0) {
-        throw new Error('No fresh dishes were returned. Please try adding one more ingredient.');
+        throw new Error(
+          requestLanguage === 'hi'
+            ? 'कोई नई डिश नहीं मिली। कृपया एक और सामग्री जोड़कर दोबारा प्रयास करें।'
+            : 'No fresh dishes were returned. Please try adding one more ingredient.'
+        );
       }
+
+      const resolvedLang: 'en' | 'hi' = payload.language === 'hi' ? 'hi' : requestLanguage;
+      const nextNote = payload.styleNote || '';
+      const nextBatchId = batchIdRef.current + 1;
+      batchIdRef.current = nextBatchId;
+      setBatchId(nextBatchId);
 
       const resolvedImages = resolveDishImages(nextDishes);
       setDishes(nextDishes);
+      setDishesLanguage(resolvedLang);
+      setDishCache({ [resolvedLang]: { styleNote: nextNote, dishes: nextDishes } });
+      setTranslateError('');
       setDishImages(resolvedImages);
       setDishImageLoading(nextDishes.map(() => true));
       setDishImageIsAi(nextDishes.map(() => false));
-      setStyleNote(payload.styleNote || '');
+      setStyleNote(nextNote);
 
       // Kick off parallel Cloudflare Workers AI food photo generation
-      const batchId = imageBatchIdRef.current + 1;
-      imageBatchIdRef.current = batchId;
-
       nextDishes.forEach((dish, idx) => {
         fetch(`${API_BASE}/api/generate-dish-image`, {
           method: 'POST',
@@ -239,7 +285,7 @@ export default function DishSuggester() {
         })
           .then((r) => (r.ok ? r.json() : null))
           .then((imgData: { imageDataUrl?: string | null } | null) => {
-            if (imageBatchIdRef.current !== batchId) return;
+            if (batchIdRef.current !== nextBatchId) return;
             const url = typeof imgData?.imageDataUrl === 'string' ? imgData.imageDataUrl : '';
             if (url) {
               setDishImages((prev) => prev.map((item, i) => (i === idx ? url : item)));
@@ -250,7 +296,7 @@ export default function DishSuggester() {
             // Keep fallback stock photo silently if image generation is unavailable
           })
           .finally(() => {
-            if (imageBatchIdRef.current !== batchId) return;
+            if (batchIdRef.current !== nextBatchId) return;
             setDishImageLoading((prev) => prev.map((item, i) => (i === idx ? false : item)));
           });
       });
@@ -268,12 +314,79 @@ export default function DishSuggester() {
       setErrorMsg(
         err instanceof Error
           ? err.message
-          : 'Could not suggest dishes right now. Please check your connection and try again.'
+          : requestLanguage === 'hi'
+            ? 'अभी डिश सुझाव नहीं मिल पा रहे हैं। कृपया इंटरनेट जाँचें और दोबारा कोशिश करें।'
+            : 'Could not suggest dishes right now. Please check your connection and try again.'
       );
     } finally {
       setIsLoading(false);
     }
   };
+
+  // Automatically translate already-generated dishes whenever the single Navbar toggle changes
+  useEffect(() => {
+    if (isLoading || dishes.length === 0 || dishesLanguage === language) return;
+
+    const cached = dishCache[language];
+    if (cached) {
+      setDishes(cached.dishes);
+      setStyleNote(cached.styleNote);
+      setDishesLanguage(language);
+      setTranslateError('');
+      return;
+    }
+
+    const activeBatch = batchIdRef.current;
+    const requestKey = `${activeBatch}-${language}`;
+    if (translatingTargetRef.current === requestKey) return;
+    translatingTargetRef.current = requestKey;
+    setIsTranslating(true);
+    setTranslateError('');
+
+    const sourceDishes = dishes;
+    const sourceNote = styleNote;
+
+    fetch(`${API_BASE}/api/translate-dishes`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        targetLanguage: language,
+        styleNote: sourceNote,
+        dishes: sourceDishes,
+      }),
+    })
+      .then(async (res) => {
+        const data = (await res.json().catch(() => ({}))) as Partial<SuggestDishesResponse> & {
+          error?: string;
+        };
+        if (!res.ok || !Array.isArray(data.dishes) || data.dishes.length === 0) {
+          throw new Error(data.error || 'Translation failed');
+        }
+        if (batchIdRef.current !== activeBatch) return;
+        const translatedNote = data.styleNote || sourceNote;
+        setDishCache((prev) => ({
+          ...prev,
+          [language]: { styleNote: translatedNote, dishes: data.dishes! },
+        }));
+        setDishes(data.dishes);
+        setStyleNote(translatedNote);
+        setDishesLanguage(language);
+      })
+      .catch(() => {
+        if (batchIdRef.current !== activeBatch) return;
+        setTranslateError(
+          language === 'hi'
+            ? 'रेसिपी का हिन्दी अनुवाद अभी नहीं हो पाया — कृपया नीचे से फिर कोशिश करें।'
+            : 'Could not translate the recipes to English right now — please try again.'
+        );
+      })
+      .finally(() => {
+        if (translatingTargetRef.current === requestKey) {
+          translatingTargetRef.current = null;
+        }
+        setIsTranslating(false);
+      });
+  }, [language, dishes, dishesLanguage, dishCache, isLoading, styleNote]);
 
   const handleClearHistory = () => {
     setHistoryNames([]);
@@ -325,13 +438,13 @@ export default function DishSuggester() {
         />
 
         <div className="relative mx-auto flex min-h-[300px] max-w-7xl flex-col justify-center px-5 py-14 sm:px-6 lg:min-h-[340px] lg:px-10 lg:py-16">
-          <div className="mb-5">
+          <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
             <Link
               to="/recipes"
               className="inline-flex items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-4 py-1.5 text-xs font-semibold text-white/95 backdrop-blur-sm transition-colors hover:bg-white/20"
             >
               <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Back to Recipes</span>
+              <span>{t('Back to Recipes', 'रेसिपी पर वापस जाएं')}</span>
             </Link>
           </div>
 
@@ -344,9 +457,9 @@ export default function DishSuggester() {
                 textWrap: 'balance',
               }}
             >
-              Turn Ingredients{' '}
+              {t('Turn Ingredients', 'घर की सामग्री से')}{' '}
               <span className={isNonVegTheme ? 'text-[#FCA5A5]' : 'text-[#86EFAC]'}>
-                Into Dishes.
+                {t('Into Dishes.', 'बनाएं नई डिश।')}
               </span>
             </h1>
             <p
@@ -354,8 +467,10 @@ export default function DishSuggester() {
                 isNonVegTheme ? 'text-[#F5E6E4]/90' : 'text-[#E6EFE8]/90'
               }`}
             >
-              Pick any Veg, Non-Veg, or Drink ingredients—get fresh dishes with measured recipes
-              and nutrition facts every time.
+              {t(
+                'Pick any Veg, Non-Veg, or Drink ingredients—get fresh dishes with measured recipes and nutrition facts every time.',
+                'वेज, नॉन-वेज या ड्रिंक की कोई भी सामग्री चुनें — हर बार सही मात्रा वाली नई रेसिपी और पोषण जानकारी पाएं।'
+              )}
             </p>
           </div>
         </div>
@@ -376,7 +491,7 @@ export default function DishSuggester() {
             <div className="flex flex-col gap-5 lg:flex-row lg:items-center lg:justify-between">
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
-                  1. Choose Preference
+                  {t('1. Choose Preference', '1. पसंद चुनें')}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-2">
                   {MODE_OPTIONS.map((opt) => {
@@ -411,7 +526,7 @@ export default function DishSuggester() {
                           )}
                           {opt.id === 'drink' && <Coffee className="h-3.5 w-3.5" aria-hidden="true" />}
                           {opt.id === 'both' && <ChefHat className="h-3.5 w-3.5" aria-hidden="true" />}
-                          <span>{opt.label}</span>
+                          <span>{isHindi ? MODE_OPTIONS_HI[opt.id].label : opt.label}</span>
                         </span>
                       </button>
                     );
@@ -421,7 +536,7 @@ export default function DishSuggester() {
 
               <div>
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
-                  Quick Combos
+                  {t('Quick Combos', 'तुरंत चुनें')}
                 </p>
                 <div className="mt-2.5 flex flex-wrap gap-1.5">
                   {QUICK_STARTER_PRESETS.map((preset) => (
@@ -435,7 +550,7 @@ export default function DishSuggester() {
                           : 'border-[#D2DFCF] bg-[#F5F9F4] text-[#2B4A33] hover:bg-[#E7F0E5]'
                       }`}
                     >
-                      {preset.label}
+                      {isHindi ? PRESET_LABEL_HI[preset.label] || preset.label : preset.label}
                     </button>
                   ))}
                 </div>
@@ -446,7 +561,7 @@ export default function DishSuggester() {
             <div className="mt-5 border-t border-black/5 pt-4">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
-                  Regional Style (Optional)
+                  {t('Regional Style (Optional)', 'क्षेत्रीय स्वाद (वैकल्पिक)')}
                 </p>
                 {region !== 'any' && (
                   <button
@@ -454,7 +569,7 @@ export default function DishSuggester() {
                     onClick={() => setRegion('any')}
                     className="text-xs font-medium text-[#5E6A61] underline-offset-2 hover:text-[#1E2620] hover:underline"
                   >
-                    Reset to any region
+                    {t('Reset to any region', 'कोई भी क्षेत्र चुनें')}
                   </button>
                 )}
               </div>
@@ -484,7 +599,9 @@ export default function DishSuggester() {
                           }`}
                         />
                       )}
-                      <span className="relative z-10">{item.label}</span>
+                      <span className="relative z-10">
+                        {isHindi ? REGION_LABEL_HI[item.id] : item.label}
+                      </span>
                     </motion.button>
                   );
                 })}
@@ -505,7 +622,10 @@ export default function DishSuggester() {
                     isNonVegTheme ? 'text-[#7D2B25]' : 'text-[#2B4A33]'
                   }`}
                 >
-                  Your Selected Ingredients ({selectedIngredients.length}/20)
+                  {t(
+                    `Your Selected Ingredients (${selectedIngredients.length}/20)`,
+                    `चुनी हुई सामग्री (${selectedIngredients.length}/20)`
+                  )}
                 </p>
                 {selectedIngredients.length > 0 && (
                   <button
@@ -513,7 +633,7 @@ export default function DishSuggester() {
                     onClick={() => setSelectedIngredients([])}
                     className="text-xs font-semibold text-[#5E6A61] underline-offset-2 hover:text-[#1E2620] hover:underline"
                   >
-                    Clear all
+                    {t('Clear all', 'सभी हटाएं')}
                   </button>
                 )}
               </div>
@@ -528,7 +648,10 @@ export default function DishSuggester() {
                       exit={{ opacity: 0 }}
                       className="text-xs text-[#6B766E]"
                     >
-                      Tap any ingredients below or type your own custom item to begin.
+                      {t(
+                        'Tap any ingredients below or type your own custom item to begin.',
+                        'शुरू करने के लिए नीचे कोई भी सामग्री चुनें या खुद नाम लिखकर जोड़ें।'
+                      )}
                     </motion.span>
                   ) : (
                     selectedIngredients.map((item) => (
@@ -545,7 +668,7 @@ export default function DishSuggester() {
                           isNonVegTheme ? 'bg-[#9C352D]' : 'bg-[#2F5238]'
                         }`}
                       >
-                        <span>{item}</span>
+                        <span>{getIngredientDisplayName(item, isHindi)}</span>
                         <X className="h-3 w-3 opacity-85" aria-hidden="true" />
                       </motion.button>
                     ))
@@ -558,7 +681,10 @@ export default function DishSuggester() {
             <div className="mt-6">
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <p className="text-xs font-semibold uppercase tracking-wider text-[#5B685E]">
-                  2. Pick Ingredients (Veg, Non-Veg, Drinks &amp; Pantry)
+                  {t(
+                    '2. Pick Ingredients (Veg, Non-Veg, Drinks & Pantry)',
+                    '2. सामग्री चुनें (वेज, नॉन-वेज, ड्रिंक्स व मसाले)'
+                  )}
                 </p>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <div className="relative">
@@ -570,7 +696,7 @@ export default function DishSuggester() {
                       type="search"
                       value={ingredientSearch}
                       onChange={(e) => setIngredientSearch(e.target.value)}
-                      placeholder="Filter ingredients..."
+                      placeholder={t('Filter ingredients...', 'सामग्री खोजें...')}
                       className="w-full rounded-xl border border-[#D4DFD1] bg-[#F8FAF7] py-2 pl-9 pr-3 text-xs text-[#1E2620] placeholder:text-[#7A877D] focus:border-[#2F5238] focus:outline-none focus:ring-2 focus:ring-[#2F5238]/15 sm:w-48"
                     />
                   </div>
@@ -585,7 +711,7 @@ export default function DishSuggester() {
                           handleAddCustom();
                         }
                       }}
-                      placeholder="Add custom ingredient..."
+                      placeholder={t('Add custom ingredient...', 'अपनी सामग्री लिखें...')}
                       maxLength={40}
                       className="flex-1 rounded-xl border border-[#D4DFD1] bg-white px-3 py-2 text-xs text-[#1E2620] placeholder:text-[#7A877D] focus:border-[#2F5238] focus:outline-none focus:ring-2 focus:ring-[#2F5238]/15 sm:w-48"
                     />
@@ -599,7 +725,7 @@ export default function DishSuggester() {
                       }`}
                     >
                       <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                      <span>Add</span>
+                      <span>{t('Add', 'जोड़ें')}</span>
                     </button>
                   </div>
                 </div>
@@ -626,7 +752,7 @@ export default function DishSuggester() {
                               : 'bg-[#EFF4EE] text-[#2B4A33] hover:bg-[#E1ECE0]'
                         }`}
                       >
-                        {group.label}
+                        {isHindi ? GROUP_LABEL_HI[group.id].label : group.label}
                       </button>
                     );
                   })}
@@ -662,14 +788,16 @@ export default function DishSuggester() {
                         }`}
                       >
                         {selected && <Check className="h-3 w-3 shrink-0" aria-hidden="true" />}
-                        <span>{item}</span>
+                        <span>{getIngredientDisplayName(item, isHindi)}</span>
                       </motion.button>
                     );
                   })
                 ) : (
                   <p className="text-xs text-[#6B766E]">
-                    No matching ingredient found. Use &ldquo;Add custom ingredient&rdquo; above to
-                    include it!
+                    {t(
+                      'No matching ingredient found. Use “Add custom ingredient” above to include it!',
+                      'यह सामग्री नहीं मिली। ऊपर “अपनी सामग्री लिखें” बॉक्स से इसे जोड़ सकते हैं!'
+                    )}
                   </p>
                 )}
               </div>
@@ -678,7 +806,9 @@ export default function DishSuggester() {
             {/* Row 4: Action Bar */}
             <div className="mt-7 flex flex-col gap-4 border-t border-black/5 pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex flex-wrap items-center gap-3">
-                <span className="text-xs font-semibold text-[#5B685E]">Number of dishes:</span>
+                <span className="text-xs font-semibold text-[#5B685E]">
+                  {t('Number of dishes:', 'डिश की संख्या:')}
+                </span>
                 <div className="inline-flex rounded-full border border-[#D4DFD1] bg-[#F4F7F3] p-0.5">
                   {([2, 3] as const).map((n) => (
                     <button
@@ -693,7 +823,7 @@ export default function DishSuggester() {
                           : 'text-[#4D5A50] hover:text-[#1E2620]'
                       }`}
                     >
-                      {n} Dishes
+                      {t(`${n} Dishes`, `${n} डिश`)}
                     </button>
                   ))}
                 </div>
@@ -703,7 +833,10 @@ export default function DishSuggester() {
                     onClick={handleClearHistory}
                     className="text-xs font-medium text-[#67736A] underline-offset-2 hover:text-[#1E2620] hover:underline"
                   >
-                    Avoiding {historyNames.length} seen · Reset
+                    {t(
+                      `Avoiding ${historyNames.length} seen · Reset`,
+                      `${historyNames.length} पुरानी डिश छोड़ रहे हैं · रीसेट`
+                    )}
                   </button>
                 )}
               </div>
@@ -720,14 +853,16 @@ export default function DishSuggester() {
                     : 'bg-[#2F5238] hover:bg-[#23402B] shadow-[#2F5238]/25'
                 }`}
               >
-                {isLoading ? (
-                  <>
-                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                    <span>Creating Fresh Dishes...</span>
-                  </>
-                ) : (
+                  {isLoading ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                      <span>{t('Creating Fresh Dishes...', 'नई डिश तैयार हो रही हैं...')}</span>
+                    </>
+                  ) : (
                   <span>
-                    {dishes.length > 0 ? 'Suggest Different Dishes' : 'Suggest Dishes & Recipes'}
+                    {dishes.length > 0
+                      ? t('Suggest Different Dishes', 'दूसरी नई डिश सुझाएं')
+                      : t('Suggest Dishes & Recipes', 'डिश व रेसिपी सुझाएं')}
                   </span>
                 )}
               </motion.button>
@@ -749,7 +884,7 @@ export default function DishSuggester() {
                     onClick={() => fetchSuggestions(false)}
                     className="rounded-full bg-[#9C352D] px-3.5 py-1.5 text-xs font-semibold text-white hover:bg-[#822B24]"
                   >
-                    Try Again
+                    {t('Try Again', 'फिर से कोशिश करें')}
                   </button>
                 </motion.div>
               )}
@@ -775,7 +910,7 @@ export default function DishSuggester() {
                     initial={{ opacity: 0, y: 4 }}
                     animate={{ opacity: 1, y: 0 }}
                   >
-                    {LOADING_MESSAGES[loadingMsgIdx]}
+                    {loadingMessages[loadingMsgIdx]}
                   </motion.span>
                 </div>
 
@@ -821,7 +956,7 @@ export default function DishSuggester() {
                           isNonVegTheme ? 'text-[#3A1B18]' : 'text-[#18291D]'
                         }`}
                       >
-                        Freshly Created For You
+                        {t('Freshly Created For You', 'आपके लिए ताज़ा सुझाव')}
                       </h2>
                       <span
                         className={`rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
@@ -830,11 +965,35 @@ export default function DishSuggester() {
                             : 'bg-[#E9F2E7] text-[#2B5235]'
                         }`}
                       >
-                        {dishes.length} {dishes.length === 1 ? 'dish' : 'dishes'}
+                        {isHindi
+                          ? `${dishes.length} डिश`
+                          : `${dishes.length} ${dishes.length === 1 ? 'dish' : 'dishes'}`}
                       </span>
                     </div>
                     {styleNote && (
                       <p className="mt-1.5 text-sm leading-relaxed text-[#526056]">{styleNote}</p>
+                    )}
+                    {isTranslating && (
+                      <p className="mt-2 inline-flex items-center gap-1.5 text-xs font-semibold text-[#2B5235]">
+                        <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                        <span>
+                          {language === 'hi'
+                            ? 'रेसिपी हिन्दी में बदली जा रही हैं...'
+                            : 'Translating recipes to English...'}
+                        </span>
+                      </p>
+                    )}
+                    {!isTranslating && translateError && (
+                      <div className="mt-2 flex flex-wrap items-center gap-2 text-xs text-[#8B322C]">
+                        <span>{translateError}</span>
+                        <button
+                          type="button"
+                          onClick={() => fetchSuggestions(false, language)}
+                          className="font-semibold underline underline-offset-2"
+                        >
+                          {t('Regenerate now', 'दोबारा बनाएं')}
+                        </button>
+                      </div>
                     )}
                   </div>
 
@@ -850,7 +1009,7 @@ export default function DishSuggester() {
                     }`}
                   >
                     <RefreshCw className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Give Me Different Dishes</span>
+                    <span>{t('Give Me Different Dishes', 'नई अलग डिश दिखाएं')}</span>
                   </motion.button>
                 </div>
 
@@ -861,7 +1020,7 @@ export default function DishSuggester() {
                 >
                   {dishes.map((dish, idx) => (
                     <SuggestedDishCard
-                      key={`${dish.name}-${idx}`}
+                      key={`${batchId}-${idx}`}
                       dish={dish}
                       imageSrc={dishImages[idx] || HERO_VEG_IMAGE}
                       isImageLoading={Boolean(dishImageLoading[idx])}
@@ -883,6 +1042,8 @@ export default function DishSuggester() {
           <RecipeReaderModal
             dish={activeModalDish}
             imageSrc={activeModalImage}
+            isTranslating={isTranslating}
+            resetKey={`${batchId}-${openRecipeIdx}`}
             onClose={() => setOpenRecipeIdx(null)}
           />
         )}
@@ -908,14 +1069,15 @@ function SuggestedDishCard({
   index,
   onOpenRecipe,
 }: SuggestedDishCardProps) {
+  const { isHindi, t } = useLanguage();
   const isVeg = dish.diet === 'veg';
   const nut = dish.nutrition;
 
   const macroBars = [
-    { label: 'Protein', value: nut.proteinGrams, unit: 'g', max: 45, bar: isVeg ? 'bg-[#2E6B3E]' : 'bg-[#A3362F]' },
-    { label: 'Carbs', value: nut.carbsGrams, unit: 'g', max: 80, bar: 'bg-[#4E7A5B]' },
-    { label: 'Healthy Fat', value: nut.fatGrams, unit: 'g', max: 35, bar: 'bg-[#B07A3A]' },
-    { label: 'Fiber', value: nut.fiberGrams, unit: 'g', max: 16, bar: 'bg-[#3B6D70]' },
+    { label: t('Protein', 'प्रोटीन'), value: nut.proteinGrams, unit: 'g', max: 45, bar: isVeg ? 'bg-[#2E6B3E]' : 'bg-[#A3362F]' },
+    { label: t('Carbs', 'कार्ब्स'), value: nut.carbsGrams, unit: 'g', max: 80, bar: 'bg-[#4E7A5B]' },
+    { label: t('Healthy Fat', 'हेल्दी फैट'), value: nut.fatGrams, unit: 'g', max: 35, bar: 'bg-[#B07A3A]' },
+    { label: t('Fiber', 'फाइबर'), value: nut.fiberGrams, unit: 'g', max: 16, bar: 'bg-[#3B6D70]' },
   ];
 
   return (
@@ -954,12 +1116,12 @@ function SuggestedDishCard({
             isVeg ? 'bg-[#203626]/85 text-[#EBF3EA]' : 'bg-[#4E1E1A]/85 text-[#FBECE8]'
           }`}
         >
-          {dish.type}
+          {isHindi ? DISH_TYPE_HI[dish.type] || dish.type : dish.type}
         </span>
         {isImageLoading && (
           <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
             <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-            <span>Generating photo…</span>
+            <span>{t('Generating photo…', 'फ़ोटो बन रही है…')}</span>
           </span>
         )}
       </div>
@@ -995,7 +1157,10 @@ function SuggestedDishCard({
           }`}
         >
           <p className="mb-2.5 text-[11px] font-bold uppercase tracking-wider text-[#5A675D]">
-            Nutrition Per Serving ({dish.servings})
+            {t(
+              `Nutrition Per Serving (${dish.servings})`,
+              `प्रति प्लेट पोषण (${dish.servings})`
+            )}
           </p>
           <div className="space-y-2">
             {macroBars.map((m, i) => {
@@ -1045,7 +1210,7 @@ function SuggestedDishCard({
           <div className="mt-4">
             <p className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#5A675D]">
               <HeartPulse className="h-3.5 w-3.5 text-[#2F5238]" aria-hidden="true" />
-              <span>What Nutrition It Provides</span>
+              <span>{t('What Nutrition It Provides', 'इससे शरीर को क्या मिलता है')}</span>
             </p>
             <ul className="mt-2 space-y-1.5 text-[13px] leading-snug text-[#46534A]">
               {dish.healthBenefits.slice(0, 2).map((benefit, i) => (
@@ -1075,7 +1240,7 @@ function SuggestedDishCard({
             }`}
           >
             <ChefHat className="h-4 w-4" aria-hidden="true" />
-            <span>View Full Recipe &amp; Steps</span>
+            <span>{t('View Full Recipe & Steps', 'पूरी रेसिपी और विधि देखें')}</span>
           </button>
         </div>
       </div>
@@ -1086,10 +1251,19 @@ function SuggestedDishCard({
 interface RecipeReaderModalProps {
   dish: SuggestedDish;
   imageSrc: string;
+  isTranslating?: boolean;
+  resetKey: string;
   onClose: () => void;
 }
 
-function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) {
+function RecipeReaderModal({
+  dish,
+  imageSrc,
+  isTranslating = false,
+  resetKey,
+  onClose,
+}: RecipeReaderModalProps) {
+  const { isHindi, t } = useLanguage();
   const isVeg = dish.diet === 'veg';
   const [checkedItems, setCheckedItems] = useState<number[]>([]);
   const [copied, setCopied] = useState(false);
@@ -1097,7 +1271,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
   useEffect(() => {
     setCheckedItems([]);
     setCopied(false);
-  }, [dish.name]);
+  }, [resetKey]);
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -1119,21 +1293,37 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
   };
 
   const handleCopyRecipe = async () => {
-    const lines = [
-      `${dish.name} (${dish.diet === 'veg' ? 'Vegetarian' : 'Non-Vegetarian'} · ${dish.type})`,
-      dish.tagline,
-      `Prep: ${dish.prepTime} | Cook: ${dish.cookTime} | Total: ${dish.totalTime} | Servings: ${dish.servings}`,
-      '',
-      'Ingredients:',
-      ...dish.fullIngredients.map(
-        (ing) => `- ${ing.amount} ${ing.item}${ing.note ? ` (${ing.note})` : ''}`
-      ),
-      '',
-      'Steps:',
-      ...dish.steps.map((step, i) => `${i + 1}. ${step}`),
-      '',
-      `Nutrition per serving: ${dish.nutrition.calories} kcal, Protein ${dish.nutrition.proteinGrams}g, Carbs ${dish.nutrition.carbsGrams}g, Fat ${dish.nutrition.fatGrams}g, Fiber ${dish.nutrition.fiberGrams}g`,
-    ];
+    const lines = isHindi
+      ? [
+          `${dish.name} (${dish.diet === 'veg' ? 'शाकाहारी' : 'नॉन-वेज'} · ${DISH_TYPE_HI[dish.type] || dish.type})`,
+          dish.tagline,
+          `तैयारी: ${dish.prepTime} | पकाना: ${dish.cookTime} | कुल समय: ${dish.totalTime} | मात्रा: ${dish.servings}`,
+          '',
+          'सामग्री:',
+          ...dish.fullIngredients.map(
+            (ing) => `- ${ing.amount} ${ing.item}${ing.note ? ` (${ing.note})` : ''}`
+          ),
+          '',
+          'विधि:',
+          ...dish.steps.map((step, i) => `${i + 1}. ${step}`),
+          '',
+          `प्रति प्लेट पोषण: ${dish.nutrition.calories} kcal, प्रोटीन ${dish.nutrition.proteinGrams}g, कार्ब्स ${dish.nutrition.carbsGrams}g, फैट ${dish.nutrition.fatGrams}g, फाइबर ${dish.nutrition.fiberGrams}g`,
+        ]
+      : [
+          `${dish.name} (${dish.diet === 'veg' ? 'Vegetarian' : 'Non-Vegetarian'} · ${dish.type})`,
+          dish.tagline,
+          `Prep: ${dish.prepTime} | Cook: ${dish.cookTime} | Total: ${dish.totalTime} | Servings: ${dish.servings}`,
+          '',
+          'Ingredients:',
+          ...dish.fullIngredients.map(
+            (ing) => `- ${ing.amount} ${ing.item}${ing.note ? ` (${ing.note})` : ''}`
+          ),
+          '',
+          'Steps:',
+          ...dish.steps.map((step, i) => `${i + 1}. ${step}`),
+          '',
+          `Nutrition per serving: ${dish.nutrition.calories} kcal, Protein ${dish.nutrition.proteinGrams}g, Carbs ${dish.nutrition.carbsGrams}g, Fat ${dish.nutrition.fatGrams}g, Fiber ${dish.nutrition.fiberGrams}g`,
+        ];
     try {
       await navigator.clipboard.writeText(lines.join('\n'));
       setCopied(true);
@@ -1148,7 +1338,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
       ? dish.fullIngredients
       : [...dish.matchedIngredients, ...dish.extraIngredients].map((item) => ({
           item,
-          amount: 'as needed',
+          amount: isHindi ? 'आवश्यकतानुसार' : 'as needed',
           note: '',
         }));
 
@@ -1198,7 +1388,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
           <div className="absolute left-4 top-4 flex items-center gap-2">
             <DietBadge diet={dish.diet} size="sm" />
             <span className="rounded-full bg-black/55 px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-sm">
-              {dish.type}
+              {isHindi ? DISH_TYPE_HI[dish.type] || dish.type : dish.type}
             </span>
           </div>
 
@@ -1215,11 +1405,14 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
           <div className="flex flex-wrap items-center justify-between gap-3">
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
               {[
-                { label: 'Prep', val: dish.prepTime },
-                { label: 'Cook', val: dish.cookTime },
-                { label: 'Total', val: dish.totalTime },
-                { label: 'Servings', val: dish.servings },
-                { label: 'Level', val: dish.difficulty },
+                { label: t('Prep', 'तैयारी'), val: dish.prepTime },
+                { label: t('Cook', 'पकाना'), val: dish.cookTime },
+                { label: t('Total', 'कुल'), val: dish.totalTime },
+                { label: t('Servings', 'मात्रा'), val: dish.servings },
+                {
+                  label: t('Level', 'कठिनाई'),
+                  val: isHindi ? DIFFICULTY_HI[dish.difficulty] || dish.difficulty : dish.difficulty,
+                },
               ].map((stat) => (
                 <div
                   key={stat.label}
@@ -1233,23 +1426,31 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
               ))}
             </div>
 
-            <button
-              type="button"
-              onClick={handleCopyRecipe}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[#D4DFD1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B3930] hover:bg-[#F3F7F2]"
-            >
-              {copied ? (
-                <>
-                  <Check className="h-3.5 w-3.5 text-[#2E6B3E]" aria-hidden="true" />
-                  <span>Copied!</span>
-                </>
-              ) : (
-                <>
-                  <Copy className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Copy Recipe</span>
-                </>
+            <div className="flex flex-wrap items-center gap-2">
+              {isTranslating && (
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EDF5EC] px-3 py-1.5 text-xs font-semibold text-[#23492D]">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" aria-hidden="true" />
+                  <span>{t('Translating...', 'हिन्दी में अनुवाद हो रहा है...')}</span>
+                </span>
               )}
-            </button>
+              <button
+                type="button"
+                onClick={handleCopyRecipe}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[#D4DFD1] bg-white px-3.5 py-1.5 text-xs font-semibold text-[#2B3930] hover:bg-[#F3F7F2]"
+              >
+                {copied ? (
+                  <>
+                    <Check className="h-3.5 w-3.5 text-[#2E6B3E]" aria-hidden="true" />
+                    <span>{t('Copied!', 'कॉपी हो गया!')}</span>
+                  </>
+                ) : (
+                  <>
+                    <Copy className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('Copy Recipe', 'रेसिपी कॉपी करें')}</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
 
           {/* Two-column Ingredients + Steps */}
@@ -1265,10 +1466,13 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
                   isVeg ? 'text-[#26462F]' : 'text-[#7D2B25]'
                 }`}
               >
-                Ingredients
+                {t('Ingredients', 'सामग्री')}
               </h3>
               <p className="mt-0.5 text-[11px] text-[#606D64]">
-                Tap items to check them off while cooking.
+                {t(
+                  'Tap items to check them off while cooking.',
+                  'बनाते समय जो सामान मिल जाए उस पर टिक लगा दें।'
+                )}
               </p>
 
               <ul className="mt-3 space-y-2">
@@ -1315,7 +1519,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
                   isVeg ? 'text-[#26462F]' : 'text-[#7D2B25]'
                 }`}
               >
-                Step-by-Step Method
+                {t('Step-by-Step Method', 'बनाने की आसान विधि')}
               </h3>
 
               <ol className="mt-3 space-y-3.5">
@@ -1338,16 +1542,19 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
           {/* Complete Nutrition Summary & Body Health */}
           <div className="mt-6 rounded-2xl border border-[#DCE4DA] bg-[#FAFBF9] p-4">
             <h3 className="text-xs font-bold uppercase tracking-wider text-[#556358]">
-              Complete Nutrition Snapshot (Per Serving)
+              {t(
+                'Complete Nutrition Snapshot (Per Serving)',
+                'पूरा पोषण विवरण (प्रति प्लेट)'
+              )}
             </h3>
             <div className="mt-3 grid grid-cols-3 gap-2.5 sm:grid-cols-6">
               {[
-                { label: 'Calories', val: `${dish.nutrition.calories}`, unit: 'kcal' },
-                { label: 'Protein', val: `${dish.nutrition.proteinGrams}`, unit: 'g' },
-                { label: 'Carbs', val: `${dish.nutrition.carbsGrams}`, unit: 'g' },
-                { label: 'Fat', val: `${dish.nutrition.fatGrams}`, unit: 'g' },
-                { label: 'Fiber', val: `${dish.nutrition.fiberGrams}`, unit: 'g' },
-                { label: 'Sugar', val: `${dish.nutrition.sugarGrams}`, unit: 'g' },
+                { label: t('Calories', 'कैलोरी'), val: `${dish.nutrition.calories}`, unit: 'kcal' },
+                { label: t('Protein', 'प्रोटीन'), val: `${dish.nutrition.proteinGrams}`, unit: 'g' },
+                { label: t('Carbs', 'कार्ब्स'), val: `${dish.nutrition.carbsGrams}`, unit: 'g' },
+                { label: t('Fat', 'फैट'), val: `${dish.nutrition.fatGrams}`, unit: 'g' },
+                { label: t('Fiber', 'फाइबर'), val: `${dish.nutrition.fiberGrams}`, unit: 'g' },
+                { label: t('Sugar', 'चीनी'), val: `${dish.nutrition.sugarGrams}`, unit: 'g' },
               ].map((tile) => (
                 <div
                   key={tile.label}
@@ -1386,7 +1593,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
             {dish.servingSuggestion && (
               <div className="rounded-xl border border-[#DCE6DA] bg-[#F4F8F3] p-3.5">
                 <p className="text-[11px] font-bold uppercase tracking-wider text-[#2F5238]">
-                  Serving Tip
+                  {t('Serving Tip', 'परोसने का तरीका')}
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#3D4B41]">
                   {dish.servingSuggestion}
@@ -1397,7 +1604,7 @@ function RecipeReaderModal({ dish, imageSrc, onClose }: RecipeReaderModalProps) 
               <div className="rounded-xl border border-[#E6DFC8] bg-[#FCF9F0] p-3.5">
                 <p className="flex items-center gap-1 text-[11px] font-bold uppercase tracking-wider text-[#6E5623]">
                   <Repeat2 className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>Smart Ingredient Swap</span>
+                  <span>{t('Smart Ingredient Swap', 'आसान बदलाव विकल्प')}</span>
                 </p>
                 <p className="mt-1 text-xs leading-relaxed text-[#4E4226]">{dish.smartSwapTip}</p>
               </div>
