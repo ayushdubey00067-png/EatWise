@@ -42,9 +42,9 @@ export default function ProductCard({ product, index = 0 }: ProductCardProps) {
         />
       </Link>
 
-      <div className="flex flex-1 flex-col p-5">
-        <div className="flex items-center justify-between gap-2 text-xs font-medium text-[#5D6F63]">
-          <span className="truncate">{product.brand} · {product.category}</span>
+      <div className="flex flex-1 flex-col p-4 sm:p-5">
+        <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs font-medium text-[#5D6F63]">
+          <span className="min-w-0 truncate">{product.brand} · {product.category}</span>
           <span className="shrink-0 font-semibold text-[#14532D] tabular-nums">
             {product.bodySafety.ratingOutOf10.toFixed(1)}/10 · {product.nutrition.calories} kcal
           </span>

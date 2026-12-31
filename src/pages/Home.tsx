@@ -87,11 +87,11 @@ export default function Home() {
       <HeroSection />
 
       {/* Popular food products */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-          <div>
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          <div className="min-w-0">
             <p className="text-sm font-semibold text-[#15803D]">Popular right now</p>
-            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#142018]">
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#142018] sm:text-3xl">
               Everyday Packaged Products
             </h2>
           </div>
@@ -120,7 +120,7 @@ export default function Home() {
           className="pointer-events-none absolute -bottom-24 -left-24 h-72 w-72 rounded-full bg-[#FDE68A]/25 blur-3xl"
         />
 
-        <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10 lg:py-24">
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -197,7 +197,7 @@ export default function Home() {
           className="pointer-events-none absolute -bottom-24 right-0 h-64 w-64 rounded-full bg-[#FBBF24]/15 blur-3xl"
         />
 
-        <div className="relative mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10 lg:py-24">
+        <div className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10 lg:py-24">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             whileInView={{ opacity: 1, y: 0 }}
@@ -266,11 +266,11 @@ export default function Home() {
       </section>
 
       {/* Interactive Better Food Choices section */}
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-6 lg:px-10">
+      <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-10">
         <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
-          <div className="max-w-xl">
+          <div className="max-w-xl min-w-0">
             <p className="text-sm font-semibold text-[#15803D]">Better food choices</p>
-            <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-[#142018]">
+            <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-[#142018] sm:text-3xl">
               Compare Popular Snacks With Simple Swaps
             </h2>
             <p className="mt-2 text-sm leading-relaxed text-[#4A5A4F]">

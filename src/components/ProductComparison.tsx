@@ -22,8 +22,8 @@ export default function ProductComparison({ product, alternative }: ProductCompa
       >
         {/* Top split visual header */}
         <div className="grid grid-cols-1 divide-y divide-[#EDF2EB] border-b border-[#EDF2EB] md:grid-cols-2 md:divide-x md:divide-y-0">
-          <div className="flex items-center gap-4 p-5 sm:p-6">
-            <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F6F3]">
+          <div className="flex items-center gap-3 p-4 sm:gap-4 sm:p-6">
+            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F4F6F3] sm:h-20 sm:w-24">
               <ProductArtwork
                 image={product.image}
                 artworkKey={product.artworkKey}
@@ -40,8 +40,8 @@ export default function ProductComparison({ product, alternative }: ProductCompa
             </div>
           </div>
 
-          <div className="flex items-center gap-4 bg-[#F6FAF6] p-5 sm:p-6">
-            <div className="h-20 w-24 shrink-0 overflow-hidden rounded-xl bg-[#F4F6F3]">
+          <div className="flex items-center gap-3 bg-[#F6FAF6] p-4 sm:gap-4 sm:p-6">
+            <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-[#F4F6F3] sm:h-20 sm:w-24">
               <AlternativeArtwork
                 type={alternative.artworkType}
                 image={alternative.image}
@@ -59,7 +59,7 @@ export default function ProductComparison({ product, alternative }: ProductCompa
         </div>
 
         {/* Nutrient-by-nutrient comparison rows */}
-        <div className="divide-y divide-[#F0F4EE] px-5 py-2 sm:px-6">
+        <div className="divide-y divide-[#F0F4EE] px-4 py-2 sm:px-6">
           {NUTRIENT_META.map((meta) => {
             const origVal = product.nutrition[meta.key];
             const altVal = alternative.nutrition[meta.key];

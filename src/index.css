@@ -25,6 +25,10 @@
   html {
     scroll-behavior: smooth;
     overflow-x: clip;
+    width: 100%;
+    max-width: 100%;
+    -webkit-text-size-adjust: 100%;
+    touch-action: manipulation;
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
@@ -38,9 +42,11 @@
     }
   }
 
-  body {
+  body, #root {
     overflow-x: clip;
+    width: 100%;
     max-width: 100%;
+    position: relative;
   }
 
   h1, h2, h3, h4, .font-display {

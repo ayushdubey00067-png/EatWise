@@ -61,7 +61,7 @@ export default function HeroSection() {
           className="absolute inset-0 bg-gradient-to-r from-[#0C1D14]/92 via-[#0C1D14]/58 to-[#0C1D14]/10 lg:via-[#0C1D14]/40 lg:to-transparent"
         />
 
-        <div className="relative mx-auto flex min-h-[460px] max-w-7xl items-center px-5 pb-20 pt-16 sm:px-6 lg:min-h-[530px] lg:px-10 lg:pb-24 lg:pt-20">
+        <div className="relative mx-auto flex min-h-[420px] max-w-7xl items-center px-4 pb-18 pt-12 sm:min-h-[460px] sm:px-6 sm:pb-20 sm:pt-16 lg:min-h-[530px] lg:px-10 lg:pb-24 lg:pt-20">
           <motion.div
             initial={{ opacity: 0, y: 16 }}
             animate={{ opacity: 1, y: 0 }}
@@ -118,7 +118,7 @@ export default function HeroSection() {
       </div>
 
       {/* Elevated floating 4-card highlight bar overlapping the hero edge with zero truncation */}
-      <div className="relative z-10 mx-auto -mt-10 max-w-7xl px-5 sm:px-6 lg:px-10">
+      <div className="relative z-10 mx-auto -mt-10 max-w-7xl px-4 sm:px-6 lg:px-10">
         <motion.div
           initial={{ opacity: 0, y: 18 }}
           animate={{ opacity: 1, y: 0 }}
