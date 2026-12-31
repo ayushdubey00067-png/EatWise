@@ -24,12 +24,23 @@
 @layer base {
   html {
     scroll-behavior: smooth;
-    scrollbar-gutter: stable;
+    overflow-x: clip;
     font-family: var(--font-sans);
     background-color: var(--color-canvas);
     color: var(--color-ink);
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media (min-width: 768px) {
+    html {
+      scrollbar-gutter: stable;
+    }
+  }
+
+  body {
+    overflow-x: clip;
+    max-width: 100%;
   }
 
   h1, h2, h3, h4, .font-display {

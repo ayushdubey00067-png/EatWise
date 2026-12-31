@@ -71,8 +71,8 @@ export default function HeroSection() {
             <h1
               className="font-serif font-bold tracking-[-0.025em] text-white"
               style={{
-                fontSize: 'clamp(2.5rem, 5vw, 4.1rem)',
-                lineHeight: 1.06,
+                fontSize: 'clamp(2.05rem, 8.2vw, 4.1rem)',
+                lineHeight: 1.08,
                 textWrap: 'balance',
               }}
             >

@@ -36,7 +36,7 @@ export default function LanguageToggle({
     : 'text-[#3B4E40] hover:text-[#142018]';
 
   const paddingClass =
-    size === 'sm' ? 'px-2.5 py-1 text-[11px]' : 'px-3 py-1.5 text-xs';
+    size === 'sm' ? 'px-2 py-1 text-[11px] sm:px-2.5' : 'px-3 py-1.5 text-xs';
 
   return (
     <div
@@ -65,7 +65,14 @@ export default function LanguageToggle({
             language === 'en' ? activeClass : inactiveClass
           }`}
         >
-          {variant === 'navbar' ? 'EN (US)' : 'English (US)'}
+          {variant === 'navbar' ? (
+            <>
+              <span className="sm:hidden">EN</span>
+              <span className="hidden sm:inline">EN (US)</span>
+            </>
+          ) : (
+            'English (US)'
+          )}
         </button>
         <button
           type="button"

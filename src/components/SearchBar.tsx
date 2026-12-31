@@ -90,7 +90,7 @@ export default function SearchBar({
           focused
             ? 'border-[#15803D] shadow-[0_10px_30px_-14px_rgba(20,83,45,0.28)]'
             : 'border-[#D7E0D4] shadow-[0_6px_20px_-14px_rgba(20,32,24,0.18)]'
-        } ${isLarge ? 'p-1.5 pl-4' : 'p-1 pl-3.5'}`}
+        } ${isLarge ? 'p-1.5 pl-3 sm:pl-4' : 'p-1 pl-3.5'}`}
       >
         <Search className={`shrink-0 text-[#6B7C70] ${isLarge ? 'h-5 w-5' : 'h-4 w-4'}`} aria-hidden="true" />
         <input
@@ -117,7 +117,7 @@ export default function SearchBar({
         <button
           type="submit"
           className={`shrink-0 whitespace-nowrap rounded-lg bg-[#15803D] font-medium text-white transition-colors hover:bg-[#14532D] ${
-            isLarge ? 'px-5 py-2.5 text-sm' : 'px-3.5 py-2 text-xs'
+            isLarge ? 'px-3.5 py-2 text-xs sm:px-5 sm:py-2.5 sm:text-sm' : 'px-3.5 py-2 text-xs'
           }`}
         >
           Search

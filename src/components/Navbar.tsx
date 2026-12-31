@@ -33,20 +33,20 @@ export default function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-[#E5EBE2] bg-white shadow-[0_1px_12px_-6px_rgba(20,32,24,0.08)]">
-      <div className="flex h-[78px] w-full items-center justify-between gap-4 px-5 sm:px-8 lg:grid lg:grid-cols-[1fr_auto_1fr] lg:px-10">
+    <header className="sticky top-0 z-40 w-full border-b border-[#E5EBE2] bg-white shadow-[0_1px_12px_-6px_rgba(20,32,24,0.08)]">
+      <div className="flex h-16 w-full max-w-full items-center justify-between gap-2 px-3 sm:h-[78px] sm:gap-4 sm:px-6 xl:grid xl:grid-cols-[1fr_auto_1fr] xl:px-10">
         {/* Zone 1: Custom EatWise logo anchored cleanly to left corner */}
         <Link
           to="/"
-          className="justify-self-start transition-transform duration-150 hover:scale-[1.02]"
+          className="min-w-0 shrink justify-self-start transition-transform duration-150 hover:scale-[1.02]"
           aria-label="EatWise Home"
         >
-          <EatWiseLogo size="large" />
+          <EatWiseLogo size="large" compactOnMobile />
         </Link>
 
         {/* Zone 2: Evenly spaced, dead-centered navigation links */}
         <nav
-          className="hidden h-full items-center gap-3.5 xl:gap-5 lg:flex"
+          className="hidden h-full items-center gap-4 xl:flex 2xl:gap-6"
           aria-label="Primary navigation"
         >
           {NAV_LINKS.map((item) => {
@@ -73,7 +73,7 @@ export default function Navbar() {
         </nav>
 
         {/* Zone 3: Language toggle + Crisp rounded primary action button */}
-        <div className="flex shrink-0 items-center gap-2.5 justify-self-end">
+        <div className="flex shrink-0 items-center gap-1.5 justify-self-end sm:gap-2.5">
           <LanguageToggle variant="navbar" size="sm" />
 
           <Link
@@ -86,7 +86,7 @@ export default function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-[#142018] transition-colors hover:bg-[#EDF2EB] lg:hidden"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-[#142018] transition-colors hover:bg-[#EDF2EB] sm:h-10 sm:w-10 xl:hidden"
             aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={mobileOpen}
           >
@@ -102,7 +102,7 @@ export default function Navbar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8 }}
             transition={{ duration: 0.18 }}
-            className="border-t border-[#E5EBE2] bg-white px-5 py-4 lg:hidden"
+            className="border-t border-[#E5EBE2] bg-white px-4 py-4 sm:px-6 xl:hidden"
             aria-label="Mobile navigation"
           >
             <div className="flex flex-col gap-1">

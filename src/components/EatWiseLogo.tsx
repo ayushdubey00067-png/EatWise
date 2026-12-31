@@ -1,12 +1,14 @@
 interface EatWiseLogoProps {
   size?: 'default' | 'large';
   theme?: 'light' | 'dark';
+  compactOnMobile?: boolean;
   className?: string;
 }
 
 export default function EatWiseLogo({
   size = 'default',
   theme = 'light',
+  compactOnMobile = false,
   className = '',
 }: EatWiseLogoProps) {
   const isLarge = size === 'large';
@@ -15,7 +17,7 @@ export default function EatWiseLogo({
   return (
     <span
       className={`inline-flex shrink-0 items-center whitespace-nowrap ${
-        isLarge ? 'gap-2.5' : 'gap-2'
+        compactOnMobile ? 'gap-1.5 sm:gap-2.5' : isLarge ? 'gap-2.5' : 'gap-2'
       } ${className}`}
     >
       {/* Bespoke transparent-background vector smiling green apple + magnifying glass */}
@@ -25,7 +27,9 @@ export default function EatWiseLogo({
         viewBox="0 0 64 64"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
-        className="shrink-0"
+        className={`shrink-0 ${
+          compactOnMobile ? 'h-9 w-9 sm:h-12 sm:w-12' : ''
+        }`}
         aria-hidden="true"
       >
         <defs>
@@ -86,7 +90,11 @@ export default function EatWiseLogo({
       <span className="flex flex-col leading-none">
         <span
           className={`font-display font-bold tracking-[-0.035em] italic ${
-            isLarge ? 'text-[26px]' : 'text-[22px]'
+            compactOnMobile
+              ? 'text-[20px] sm:text-[26px]'
+              : isLarge
+                ? 'text-[26px]'
+                : 'text-[22px]'
           }`}
         >
           <span className={isDark ? 'text-white' : 'text-[#0F2418]'}>Eat</span>
@@ -94,7 +102,11 @@ export default function EatWiseLogo({
         </span>
         <span
           className={`mt-0.5 font-medium tracking-[-0.01em] ${
-            isLarge ? 'text-[10px]' : 'text-[9px]'
+            compactOnMobile
+              ? 'hidden text-[10px] sm:block'
+              : isLarge
+                ? 'text-[10px]'
+                : 'text-[9px]'
           } ${isDark ? 'text-[#B8D4C0]' : 'text-[#14532D]'}`}
         >
           Know Your Food, Choose Better.
@@ -102,7 +114,9 @@ export default function EatWiseLogo({
         {/* Subtle tapered green swoosh */}
         <svg
           viewBox="0 0 120 7"
-          className={`mt-0.5 ${isLarge ? 'w-28' : 'w-24'}`}
+          className={`mt-0.5 ${
+            compactOnMobile ? 'w-[72px] sm:w-28' : isLarge ? 'w-28' : 'w-24'
+          }`}
           aria-hidden="true"
         >
           <path
