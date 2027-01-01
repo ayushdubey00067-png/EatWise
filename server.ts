@@ -403,6 +403,7 @@ app.get('/api/health', (_req, res) => {
       (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) ||
         process.env.POLLINATIONS_API_KEY
     ),
+    pollinationsKeyConfigured: Boolean(process.env.POLLINATIONS_API_KEY?.trim()),
     cloudflareQuotaCoolingDown: Date.now() < cloudflareQuotaResetUntil,
   });
 });
@@ -1809,7 +1810,11 @@ async function generatePollinationsFoodImage(prompt: string): Promise<string | n
   const timeout = setTimeout(() => controller.abort(), 22000);
   try {
     const encoded = encodeURIComponent(prompt.slice(0, 480));
-    const url = `https://image.pollinations.ai/prompt/${encoded}?width=768&height=576&nologo=true&model=flux`;
+    // Use official authenticated gen.pollinations.ai endpoint when POLLINATIONS_API_KEY is set
+    // (supports nologo=true cleanly with no watermark and no 45s anonymous cooldown).
+    const url = apiKey
+      ? `https://gen.pollinations.ai/image/${encoded}?model=flux&width=768&height=576&nologo=true`
+      : `https://image.pollinations.ai/prompt/${encoded}?width=768&height=576&nologo=true&model=flux`;
     const headers: Record<string, string> = { 'User-Agent': 'EatWise/1.0' };
     if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
 
