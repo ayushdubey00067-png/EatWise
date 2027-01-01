@@ -1805,20 +1805,23 @@ function setCachedFoodImage(key: string, dataUrl: string): void {
 }
 
 async function generatePollinationsFoodImage(prompt: string): Promise<string | null> {
+  // Only use Pollinations when an official API key is configured (gen.pollinations.ai, no watermark).
+  // Never fall back to the anonymous watermarked tier.
   const apiKey = process.env.POLLINATIONS_API_KEY?.trim();
+  if (!apiKey) return null;
+
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), 22000);
   try {
     const encoded = encodeURIComponent(prompt.slice(0, 480));
-    // Use official authenticated gen.pollinations.ai endpoint when POLLINATIONS_API_KEY is set
-    // (supports nologo=true cleanly with no watermark and no 45s anonymous cooldown).
-    const url = apiKey
-      ? `https://gen.pollinations.ai/image/${encoded}?model=flux&width=768&height=576&nologo=true`
-      : `https://image.pollinations.ai/prompt/${encoded}?width=768&height=576&nologo=true&model=flux`;
-    const headers: Record<string, string> = { 'User-Agent': 'EatWise/1.0' };
-    if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
-
-    const response = await fetch(url, { headers, signal: controller.signal });
+    const url = `https://gen.pollinations.ai/image/${encoded}?model=flux&width=768&height=576&nologo=true`;
+    const response = await fetch(url, {
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'User-Agent': 'EatWise/1.0',
+      },
+      signal: controller.signal,
+    });
     if (!response.ok) {
       const errText = await response.text().catch(() => '');
       console.warn(`Pollinations fallback failed (${response.status}): ${errText.slice(0, 200)}`);
@@ -1872,11 +1875,13 @@ async function generateFoodImageWithFallback(
     }
   }
 
-  // Try free Pollinations fallback (instant single-image generation when Cloudflare quota is exhausted)
-  const polyUrl = await generatePollinationsFoodImage(fallbackPrompt || prompt);
-  if (polyUrl) {
-    setCachedFoodImage(cacheKey, polyUrl);
-    return { imageDataUrl: polyUrl, quotaExceeded: false, provider: 'pollinations' };
+  // Only run authenticated Pollinations fallback if user configured POLLINATIONS_API_KEY (watermark-free)
+  if (process.env.POLLINATIONS_API_KEY?.trim()) {
+    const polyUrl = await generatePollinationsFoodImage(fallbackPrompt || prompt);
+    if (polyUrl) {
+      setCachedFoodImage(cacheKey, polyUrl);
+      return { imageDataUrl: polyUrl, quotaExceeded: false, provider: 'pollinations' };
+    }
   }
 
   return { imageDataUrl: null, quotaExceeded, provider: null };
