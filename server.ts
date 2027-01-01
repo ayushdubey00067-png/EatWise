@@ -400,8 +400,10 @@ app.get('/api/health', (_req, res) => {
     status: 'ok',
     configured: Boolean(process.env.GEMINI_API_KEY),
     imageGenerationConfigured: Boolean(
-      process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN
+      (process.env.CLOUDFLARE_ACCOUNT_ID && process.env.CLOUDFLARE_API_TOKEN) ||
+        process.env.POLLINATIONS_API_KEY
     ),
+    cloudflareQuotaCoolingDown: Date.now() < cloudflareQuotaResetUntil,
   });
 });
 
@@ -1775,14 +1777,113 @@ app.post('/api/translate-label', async (req, res) => {
 });
 
 const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
+const GENERATED_IMAGE_CACHE = new Map<string, string>();
+const MAX_IMAGE_CACHE_ENTRIES = 120;
+let cloudflareQuotaResetUntil = 0;
+
+function getCachedFoodImage(key: string): string | null {
+  const norm = key.trim().toLowerCase();
+  if (!norm) return null;
+  const hit = GENERATED_IMAGE_CACHE.get(norm);
+  if (!hit) return null;
+  // Refresh LRU ordering
+  GENERATED_IMAGE_CACHE.delete(norm);
+  GENERATED_IMAGE_CACHE.set(norm, hit);
+  return hit;
+}
+
+function setCachedFoodImage(key: string, dataUrl: string): void {
+  const norm = key.trim().toLowerCase();
+  if (!norm || !dataUrl) return;
+  if (GENERATED_IMAGE_CACHE.has(norm)) GENERATED_IMAGE_CACHE.delete(norm);
+  GENERATED_IMAGE_CACHE.set(norm, dataUrl);
+  if (GENERATED_IMAGE_CACHE.size > MAX_IMAGE_CACHE_ENTRIES) {
+    const oldestKey = GENERATED_IMAGE_CACHE.keys().next().value;
+    if (oldestKey) GENERATED_IMAGE_CACHE.delete(oldestKey);
+  }
+}
+
+async function generatePollinationsFoodImage(prompt: string): Promise<string | null> {
+  const apiKey = process.env.POLLINATIONS_API_KEY?.trim();
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 22000);
+  try {
+    const encoded = encodeURIComponent(prompt.slice(0, 480));
+    const url = `https://image.pollinations.ai/prompt/${encoded}?width=768&height=576&nologo=true&model=flux`;
+    const headers: Record<string, string> = { 'User-Agent': 'EatWise/1.0' };
+    if (apiKey) headers.Authorization = `Bearer ${apiKey}`;
+
+    const response = await fetch(url, { headers, signal: controller.signal });
+    if (!response.ok) {
+      const errText = await response.text().catch(() => '');
+      console.warn(`Pollinations fallback failed (${response.status}): ${errText.slice(0, 200)}`);
+      return null;
+    }
+
+    const contentType = response.headers.get('content-type') || '';
+    if (!contentType.startsWith('image/')) return null;
+    const buf = Buffer.from(await response.arrayBuffer());
+    if (buf.length < 1500) return null;
+    const mime = contentType.split(';')[0].trim() || 'image/jpeg';
+    return `data:${mime};base64,${buf.toString('base64')}`;
+  } catch (err) {
+    console.warn('Pollinations fallback error:', err instanceof Error ? err.message : String(err));
+    return null;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
+interface GeneratedImageResult {
+  imageDataUrl: string | null;
+  quotaExceeded: boolean;
+  provider: 'cache' | 'cloudflare' | 'pollinations' | null;
+}
+
+async function generateFoodImageWithFallback(
+  cacheKey: string,
+  prompt: string,
+  fallbackPrompt?: string
+): Promise<GeneratedImageResult> {
+  const cached = getCachedFoodImage(cacheKey);
+  if (cached) {
+    return { imageDataUrl: cached, quotaExceeded: false, provider: 'cache' };
+  }
+
+  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
+  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
+  let quotaExceeded = false;
+
+  if (accountId && apiToken) {
+    if (Date.now() < cloudflareQuotaResetUntil) {
+      quotaExceeded = true;
+    } else {
+      const cfResult = await generateCloudflareFoodImage(prompt, fallbackPrompt);
+      if (cfResult.imageDataUrl) {
+        setCachedFoodImage(cacheKey, cfResult.imageDataUrl);
+        return { imageDataUrl: cfResult.imageDataUrl, quotaExceeded: false, provider: 'cloudflare' };
+      }
+      quotaExceeded = cfResult.quotaExceeded;
+    }
+  }
+
+  // Try free Pollinations fallback (instant single-image generation when Cloudflare quota is exhausted)
+  const polyUrl = await generatePollinationsFoodImage(fallbackPrompt || prompt);
+  if (polyUrl) {
+    setCachedFoodImage(cacheKey, polyUrl);
+    return { imageDataUrl: polyUrl, quotaExceeded: false, provider: 'pollinations' };
+  }
+
+  return { imageDataUrl: null, quotaExceeded, provider: null };
+}
 
 async function generateCloudflareFoodImage(
   prompt: string,
   fallbackPrompt?: string
-): Promise<string | null> {
+): Promise<{ imageDataUrl: string | null; quotaExceeded: boolean }> {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
-  if (!accountId || !apiToken) return null;
+  if (!accountId || !apiToken) return { imageDataUrl: null, quotaExceeded: false };
 
   const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_IMAGE_MODEL}`;
   const maxAttempts = 3;
@@ -1800,7 +1901,7 @@ async function generateCloudflareFoodImage(
         },
         body: JSON.stringify({
           prompt: activePrompt,
-          steps: 4,
+          steps: 3,
         }),
         signal: controller.signal,
       });
@@ -1810,15 +1911,23 @@ async function generateCloudflareFoodImage(
         console.warn(
           `Cloudflare image generation failed (attempt ${attempt}/${maxAttempts}, status ${response.status}): ${errText.slice(0, 240)}`
         );
+        const isDailyQuota =
+          response.status === 429 &&
+          /daily free allocation|10,000 neurons|code":\s*4006/i.test(errText);
+        if (isDailyQuota) {
+          // Pause Cloudflare calls for 15 min so subsequent cards jump straight to fallback
+          cloudflareQuotaResetUntil = Date.now() + 15 * 60 * 1000;
+          return { imageDataUrl: null, quotaExceeded: true };
+        }
         // Auth errors won't recover on retry
         if (response.status === 401 || response.status === 403) {
-          return null;
+          return { imageDataUrl: null, quotaExceeded: false };
         }
         if (attempt < maxAttempts) {
           await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
           continue;
         }
-        return null;
+        return { imageDataUrl: null, quotaExceeded: false };
       }
 
       const contentType = response.headers.get('content-type') || '';
@@ -1827,14 +1936,14 @@ async function generateCloudflareFoodImage(
         const b64 = data?.result?.image?.trim();
         if (b64 && b64.length > 100) {
           const mime = b64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg';
-          return `data:${mime};base64,${b64}`;
+          return { imageDataUrl: `data:${mime};base64,${b64}`, quotaExceeded: false };
         }
         console.warn(`Cloudflare image generation returned empty JSON image (attempt ${attempt}/${maxAttempts})`);
       } else {
         const buf = Buffer.from(await response.arrayBuffer());
         if (buf.length > 100) {
           const mime = contentType.split(';')[0].trim() || 'image/png';
-          return `data:${mime};base64,${buf.toString('base64')}`;
+          return { imageDataUrl: `data:${mime};base64,${buf.toString('base64')}`, quotaExceeded: false };
         }
         console.warn(`Cloudflare image generation returned empty binary image (attempt ${attempt}/${maxAttempts})`);
       }
@@ -1855,16 +1964,14 @@ async function generateCloudflareFoodImage(
     }
   }
 
-  return null;
+  return { imageDataUrl: null, quotaExceeded: false };
 }
 
 app.post('/api/generate-dish-image', async (req, res) => {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
-  if (!accountId || !apiToken) {
-    res.json({ imageDataUrl: null, configured: false });
-    return;
-  }
+  const hasAnyProvider = Boolean(
+    (process.env.CLOUDFLARE_ACCOUNT_ID?.trim() && process.env.CLOUDFLARE_API_TOKEN?.trim()) ||
+      process.env.POLLINATIONS_API_KEY?.trim()
+  );
 
   const body = req.body as
     | {
@@ -1902,17 +2009,20 @@ app.post('/api/generate-dish-image', async (req, res) => {
 
   const fallbackPrompt = `Editorial food photography of ${name}, homemade ${diet} ${type.toLowerCase()}, minimalist ceramic tableware, natural daylight, appetizing, no text, no watermark.`;
 
-  const imageDataUrl = await generateCloudflareFoodImage(prompt, fallbackPrompt);
-  res.json({ imageDataUrl, configured: true });
+  const result = await generateFoodImageWithFallback(`dish:${name}`, prompt, fallbackPrompt);
+  res.json({
+    imageDataUrl: result.imageDataUrl,
+    configured: hasAnyProvider,
+    quotaExceeded: result.quotaExceeded,
+    provider: result.provider,
+  });
 });
 
 app.post('/api/generate-alternative-image', async (req, res) => {
-  const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
-  const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
-  if (!accountId || !apiToken) {
-    res.json({ imageDataUrl: null, configured: false });
-    return;
-  }
+  const hasAnyProvider = Boolean(
+    (process.env.CLOUDFLARE_ACCOUNT_ID?.trim() && process.env.CLOUDFLARE_API_TOKEN?.trim()) ||
+      process.env.POLLINATIONS_API_KEY?.trim()
+  );
 
   const body = req.body as
     | {
@@ -1952,8 +2062,13 @@ app.post('/api/generate-alternative-image', async (req, res) => {
 
   const fallbackPrompt = `Studio food photography of ${name}, served cleanly in a minimalist matte ceramic bowl, plate, or clear glass on warm natural stone, bright sunlit daylight, appetizing realistic texture, no text, no watermark, no logos.`;
 
-  const imageDataUrl = await generateCloudflareFoodImage(prompt, fallbackPrompt);
-  res.json({ imageDataUrl, configured: true });
+  const result = await generateFoodImageWithFallback(`alt:${name}`, prompt, fallbackPrompt);
+  res.json({
+    imageDataUrl: result.imageDataUrl,
+    configured: hasAnyProvider,
+    quotaExceeded: result.quotaExceeded,
+    provider: result.provider,
+  });
 });
 
 const ALTERNATIVES_SCHEMA = {

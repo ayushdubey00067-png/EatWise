@@ -29,7 +29,6 @@ import {
   CUISINE_REGIONS,
   INGREDIENT_GROUPS,
   QUICK_STARTER_PRESETS,
-  resolveDishImages,
 } from '../data/suggesterIngredients';
 import { resolveAssetUrl } from '../utils/assetUrl';
 import {
@@ -363,12 +362,12 @@ export default function DishSuggester() {
       batchIdRef.current = nextBatchId;
       setBatchId(nextBatchId);
 
-      const resolvedImages = resolveDishImages(nextDishes);
       setDishes(nextDishes);
       setDishesLanguage(resolvedLang);
       setDishCache({ [resolvedLang]: { styleNote: nextNote, dishes: nextDishes } });
       setTranslateError('');
-      setDishImages(resolvedImages);
+      // Start empty so cards show a clean loading shimmer instead of flashing mismatched stock photos
+      setDishImages(nextDishes.map(() => ''));
       setDishImageLoading(nextDishes.map(() => true));
       setDishImageIsAi(nextDishes.map(() => false));
       setStyleNote(nextNote);
@@ -378,7 +377,7 @@ export default function DishSuggester() {
           : ''
       );
 
-      // Kick off staggered Cloudflare Workers AI food photo generation with retry
+      // Kick off staggered AI food photo generation with retry (Cloudflare primary + free Pollinations fallback)
       const fetchDishPhotoWithRetry = async (dish: (typeof nextDishes)[number]): Promise<string> => {
         const maxAttempts = 2;
         for (let attempt = 1; attempt <= maxAttempts; attempt++) {
@@ -400,11 +399,12 @@ export default function DishSuggester() {
               const imgData = (await r.json()) as {
                 imageDataUrl?: string | null;
                 configured?: boolean;
+                quotaExceeded?: boolean;
               };
               if (typeof imgData?.imageDataUrl === 'string' && imgData.imageDataUrl.trim()) {
                 return imgData.imageDataUrl;
               }
-              if (imgData?.configured === false) return '';
+              if (imgData?.configured === false || imgData?.quotaExceeded === true) return '';
             }
           } catch {
             // Retry transient network failure below
@@ -1327,7 +1327,7 @@ export default function DishSuggester() {
                     <SuggestedDishCard
                       key={`${batchId}-${idx}`}
                       dish={dish}
-                      imageSrc={dishImages[idx] || HERO_VEG_IMAGE}
+                      imageSrc={dishImages[idx] || ''}
                       isImageLoading={Boolean(dishImageLoading[idx])}
                       isAiImage={Boolean(dishImageIsAi[idx])}
                       index={idx}
@@ -1406,17 +1406,37 @@ function SuggestedDishCard({
       }`}
     >
       {/* Appetizing Food Image */}
-      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFEFE9]">
-        <motion.img
-          key={isAiImage ? 'ai-photo' : 'fallback-photo'}
-          src={imageSrc}
-          alt={dish.name}
-          referrerPolicy="no-referrer"
-          initial={{ opacity: isAiImage ? 0.35 : 1, scale: isAiImage ? 1.03 : 1.07 }}
-          animate={{ opacity: 1, scale: 1 }}
-          transition={{ duration: 0.65, delay: isAiImage ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }}
-          className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
-        />
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#EFF3EE]">
+        {imageSrc ? (
+          <motion.img
+            key={isAiImage ? 'ai-photo' : 'dish-photo'}
+            src={imageSrc}
+            alt={dish.name}
+            referrerPolicy="no-referrer"
+            initial={{ opacity: isAiImage ? 0.35 : 1, scale: isAiImage ? 1.03 : 1.07 }}
+            animate={{ opacity: 1, scale: 1 }}
+            transition={{ duration: 0.65, delay: isAiImage ? 0 : index * 0.1, ease: [0.22, 1, 0.36, 1] }}
+            className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-[1.06]"
+          />
+        ) : isImageLoading ? (
+          <div className="flex h-full w-full animate-pulse flex-col items-center justify-center gap-2 bg-gradient-to-br from-[#E7EFE5] via-[#EFF5EC] to-[#E2ECDF] text-[#2F5238]">
+            <Loader2 className="h-5 w-5 animate-spin" aria-hidden="true" />
+            <span className="text-xs font-medium">{t('Generating photo…', 'फ़ोटो बन रही है…')}</span>
+          </div>
+        ) : (
+          <div
+            className={`flex h-full w-full flex-col items-center justify-center gap-2 px-4 text-center ${
+              isVeg
+                ? 'bg-gradient-to-br from-[#ECF4EA] to-[#DDE9DB] text-[#2F5238]'
+                : 'bg-gradient-to-br from-[#F9ECE8] to-[#EFD9D3] text-[#8B322C]'
+            }`}
+          >
+            <UtensilsCrossed className="h-8 w-8 opacity-45" aria-hidden="true" />
+            <span className="max-w-[200px] text-xs font-semibold leading-snug opacity-80">
+              {dish.name}
+            </span>
+          </div>
+        )}
         <div className="absolute left-3.5 top-3.5">
           <DietBadge diet={dish.diet} size="sm" />
         </div>
@@ -1427,12 +1447,6 @@ function SuggestedDishCard({
         >
           {isHindi ? DISH_TYPE_HI[dish.type] || dish.type : dish.type}
         </span>
-        {isImageLoading && (
-          <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 rounded-full bg-black/60 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-            <Loader2 className="h-3 w-3 animate-spin" aria-hidden="true" />
-            <span>{t('Generating photo…', 'फ़ोटो बन रही है…')}</span>
-          </span>
-        )}
       </div>
 
       <div className="flex flex-1 flex-col p-5">
@@ -1722,12 +1736,24 @@ function RecipeReaderModal({
       >
         {/* Top Hero Image */}
         <div className="relative h-60 w-full overflow-hidden bg-[#1D2820] sm:h-72">
-          <img
-            src={imageSrc}
-            alt={dish.name}
-            referrerPolicy="no-referrer"
-            className="h-full w-full object-cover"
-          />
+          {imageSrc ? (
+            <img
+              src={imageSrc}
+              alt={dish.name}
+              referrerPolicy="no-referrer"
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div
+              className={`flex h-full w-full items-center justify-center ${
+                isVeg
+                  ? 'bg-gradient-to-br from-[#1F3A26] to-[#2F5238] text-[#D7E9D4]'
+                  : 'bg-gradient-to-br from-[#4D1E1A] to-[#7D2B25] text-[#F5DCD6]'
+              }`}
+            >
+              <UtensilsCrossed className="h-12 w-12 opacity-40" aria-hidden="true" />
+            </div>
+          )}
           <div
             aria-hidden="true"
             className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent"

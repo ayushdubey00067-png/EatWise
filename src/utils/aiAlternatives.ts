@@ -191,12 +191,13 @@ export async function generateAlternativeImage(
         const data = (await response.json()) as {
           imageDataUrl?: string | null;
           configured?: boolean;
+          quotaExceeded?: boolean;
         };
         if (typeof data.imageDataUrl === 'string' && data.imageDataUrl.trim()) {
           return data.imageDataUrl;
         }
-        // If backend explicitly says image generation is unconfigured, don't retry
-        if (data.configured === false) return null;
+        // Fail fast if backend is unconfigured or daily image quota is exhausted
+        if (data.configured === false || data.quotaExceeded === true) return null;
       }
     } catch {
       // Retry transient network failure below
