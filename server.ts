@@ -704,6 +704,34 @@ const SUGGEST_DISHES_SCHEMA = {
             type: 'string',
             description: 'One short practical ingredient swap idea if something is missing.',
           },
+          isHealthyMakeover: {
+            type: 'boolean',
+            description:
+              'Set to true when turning a classically unhealthy, refined-flour (maida), deep-fried, sugary, or ultra-processed dish (e.g., Veg Momos, Samosa, Burger, Pizza, Chowmein, Maggi, Fries, Chole Bhature, Cake) into a genuinely healthier homemade recipe.',
+          },
+          healthierSwaps: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                unhealthy: {
+                  type: 'string',
+                  description: 'Unhealthy ingredient or cooking method replaced (e.g., "Maida (refined flour)", "Deep-frying", "Mayonnaise dip").',
+                },
+                healthyAlternative: {
+                  type: 'string',
+                  description: 'Healthier everyday replacement actually used in this recipe (e.g., "Whole wheat atta & oats flour", "Steaming", "Hung curd garlic-mint dip").',
+                },
+                reason: {
+                  type: 'string',
+                  description: 'Short plain-language reason why this swap is healthier (e.g., "Higher fiber, easier digestion, steadier blood sugar").',
+                },
+              },
+              required: ['unhealthy', 'healthyAlternative', 'reason'],
+            },
+            description:
+              '2 to 4 concrete unhealthy-to-healthy ingredient or cooking method swaps made in this recipe. Always populate for unhealthy/junk dish makeovers (e.g., Veg Momos) and whenever swapping common refined/fried/sugary staples.',
+          },
           tailoredNote: {
             type: 'string',
             description:
@@ -894,7 +922,7 @@ async function createDishSuggestionInteraction(
 
   const languageLine =
     language === 'hi'
-      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
+      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, every healthierSwaps entry (unhealthy, healthyAlternative, reason), servingSuggestion, and smartSwapTip). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
       : 'Write all user-facing text in clear, warm, plain English.';
 
   const effectiveDietMode: 'both' | 'veg' | 'non-veg' | 'drink' =
@@ -917,6 +945,7 @@ async function createDishSuggestionInteraction(
     exclusionBlock,
     languageLine,
     'Make sure each dish uses a DIFFERENT visualKey from the allowed enum list so each card has a distinct visual. STRICT RULE: Vegetarian dishes must NEVER use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Non-vegetarian dishes should use chicken_tikka, chicken_soup, steamed_fish, egg_chaat, or nonveg_kitchen_spread. Drink recipes should use beet_juice, orange_juice, almond_milk, banana_shake, coconut_drink, lemon_cooler, or hibiscus_tea.',
+    'HEALTHY COOKING RULE (CRITICAL): Every suggested dish MUST be genuinely healthy—use whole grains/flours instead of maida/refined flour, minimal cold-pressed oil or steaming/grilling/sautéing/baking instead of deep-frying, natural sweetness (dates/fruit/jaggery in tiny amounts) instead of refined white sugar, and zero artificial sauces or mayo. Populate healthierSwaps with 1 to 3 smart healthy upgrades whenever this dish improves on a classic richer/refined version (leave empty only if the dish is already pure whole foods like steamed veggies or fresh juice).',
     'For EVERY dish, include a complete cookable recipe: exact measured fullIngredients (with amounts and short prep notes), prep/cook/total time, difficulty, 4-6 clear step-by-step instructions with heat and timing cues, and a short servingSuggestion.',
     'Give honest, realistic approximate nutrition numbers per serving (calories, proteinGrams, carbsGrams, fatGrams, fiberGrams, sugarGrams, keyMicronutrients) and 2-3 clear plain-language healthBenefits explaining what this nutrition does for the body.',
   ].join('\n');
@@ -968,16 +997,22 @@ async function createDirectDishRecipeInteraction(
 ) {
   const languageLine =
     language === 'hi'
-      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, servingSuggestion, smartSwapTip, tailoredNote, and watchOutNote). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
+      ? 'LANGUAGE REQUIREMENT (CRITICAL): Write ALL user-facing text in warm, simple, everyday Hindi using Devanagari script (including styleNote, dish name, cuisineStyle, tagline, prepTime, cookTime, totalTime, servings, matchedIngredients, extraIngredients, every fullIngredients item/amount/note, every step, nutrition.keyMicronutrients, every healthBenefits bullet, every healthierSwaps entry (unhealthy, healthyAlternative, reason), servingSuggestion, smartSwapTip, tailoredNote, and watchOutNote). Use plain home-kitchen Hindi words that parents and elders easily understand. KEEP ONLY the exact enum/code fields in English: diet ("veg" | "non-veg"), type ("Meal" | "Snack" | "Drink" | "Dessert"), difficulty ("Easy" | "Moderate"), and visualKey.'
       : 'Write all user-facing text in clear, warm, plain English.';
   const healthDirective = buildHealthTailoringDirective(healthProfile);
 
   const prompt = [
-    `Direct Dish Recipe & Nutrition Request.`,
-    `The user explicitly asked for the EXACT dish: "${dishName}".`,
+    `Direct Healthy Dish Recipe & Makeover Request.`,
+    `The user explicitly asked for the dish: "${dishName}".`,
     healthProfile
-      ? `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" thoughtfully adapted to fit the selected health conditions, allergies, and diet below (mention the adaptation clearly in the tagline and tailoredNote).`
-      : `Return EXACTLY 1 dish in the dishes array — specifically "${dishName}" (a healthy, authentic, home-cookable version of that exact dish). Do NOT substitute a different dish.`,
+      ? `Return EXACTLY 1 dish in the dishes array — specifically a HEALTHY version of "${dishName}" thoughtfully adapted to fit the selected health conditions, allergies, and diet below (mention the adaptation clearly in the tagline and tailoredNote).`
+      : `Return EXACTLY 1 dish in the dishes array — specifically a HEALTHY, authentic, home-cookable version of "${dishName}". Do NOT substitute a totally different dish.`,
+    `UNHEALTHY DISH MAKEOVER RULE (CRITICAL): If "${dishName}" is classically unhealthy, refined, deep-fried, fast food, or high-sugar (for example: Veg Momos, Samosa, Burger, Pizza, Chowmein/Hakka Noodles, Maggi/Instant Noodles, French Fries, White-sauce Pasta, Chole Bhature, Pav Bhaji, Pakora, Spring Rolls, Cake, Milkshake, etc.):`,
+    `  1. Set isHealthyMakeover to true.`,
+    `  2. Replace EVERY unhealthy ingredient and cooking method with a genuinely healthy everyday alternative (for example, for Veg Momos: replace maida/refined flour with whole wheat atta, oats flour, or suji wrapper; steam instead of frying; load with fresh cabbage, carrot, beans, spinach, paneer/tofu or soya granules for protein; replace mayo/store sauces with homemade tomato-roasted-garlic or hung curd mint chutney).`,
+    `  3. Do NOT put the swapped-out unhealthy ingredient (like maida, deep-fry oil, mayo, heavy cream, white sugar) in fullIngredients or steps — use ONLY the healthier ingredients!`,
+    `  4. Fill healthierSwaps with 3 to 4 crisp entries showing { unhealthy, healthyAlternative, reason } matching the exact swaps you used in the recipe.`,
+    `If "${dishName}" is already a generally healthy homemade dish (like Dal Khichdi or Palak Paneer), set isHealthyMakeover to false and include 0 to 2 optional light healthierSwaps (e.g., low-oil tadka, whole grain side).`,
     healthDirective,
     `Classify its diet accurately: "veg" if strictly vegetarian (including paneer, dal, vegetables, dairy, milk drinks, veg desserts), or "non-veg" if it contains meat, chicken, fish, seafood, or eggs.`,
     `Classify its type accurately: "Meal", "Snack", "Drink", or "Dessert".`,
@@ -985,14 +1020,14 @@ async function createDirectDishRecipeInteraction(
     `Provide a complete cookable recipe: exact measured fullIngredients (8-12 items with amounts and short prep notes), realistic prep/cook/total time, difficulty, servings, 5-7 clear step-by-step instructions with heat and timing cues, and a short servingSuggestion + smartSwapTip.`,
     `Put the main defining ingredients in matchedIngredients and minor pantry/spice items in extraIngredients.`,
     `Give honest, realistic approximate nutrition numbers per serving (calories, proteinGrams, carbsGrams, fatGrams, fiberGrams, sugarGrams, keyMicronutrients) and 3-4 clear plain-language healthBenefits explaining what this nutrition does for the body.`,
-    `Write a concise, helpful 1-sentence styleNote introducing this dish recipe.`,
+    `Write a concise, helpful 1-sentence styleNote introducing this healthier homemade version.`,
     languageLine,
   ].join('\n');
 
   const systemInstruction =
     language === 'hi'
-      ? 'You are EatWise\'s nutrition-aware Indian home chef. When a user names a specific dish (like Paneer Tikka, Dal Tadka, or Chicken Biryani), return the exact authentic, healthier home-style recipe and honest per-serving nutrition in warm, simple Hindi (Devanagari).'
-      : 'You are EatWise\'s nutrition-aware home chef. When a user names a specific dish (like Paneer Tikka, Dal Tadka, or Chicken Biryani), return the exact authentic, healthier home-style recipe and honest per-serving nutrition in clear, plain English.';
+      ? 'You are EatWise\'s nutrition-aware Indian home chef. When a user names any dish—especially unhealthy/street food like Veg Momos, Pizza, Burger, Samosa, or Noodles—return a genuinely delicious, healthier homemade makeover of that exact dish, replacing maida/deep-frying/refined sugar/mayo with healthy whole ingredients and explaining every swap clearly in warm, simple Hindi (Devanagari).'
+      : 'You are EatWise\'s nutrition-aware home chef. When a user names any dish—especially unhealthy/street food like Veg Momos, Pizza, Burger, Samosa, or Noodles—return a genuinely delicious, healthier homemade makeover of that exact dish, replacing maida/deep-frying/refined sugar/mayo with healthy whole ingredients and explaining every swap clearly in plain English.';
 
   let lastError: unknown;
   for (const model of LABEL_MODELS) {
@@ -1190,6 +1225,18 @@ app.post('/api/suggest-dishes', async (req, res) => {
         const cookTimeStr = String(d.cookTime ?? '15 min').trim().slice(0, 30);
         const totalTimeStr = String(d.totalTime ?? prepTimeStr).trim().slice(0, 24);
 
+        const healthierSwaps = Array.isArray(d.healthierSwaps)
+          ? d.healthierSwaps
+              .filter((row): row is Record<string, unknown> => Boolean(row && typeof row === 'object'))
+              .slice(0, 5)
+              .map((row) => ({
+                unhealthy: String(row.unhealthy ?? '').trim().slice(0, 72),
+                healthyAlternative: String(row.healthyAlternative ?? '').trim().slice(0, 96),
+                reason: String(row.reason ?? '').trim().slice(0, 160),
+              }))
+              .filter((row) => row.unhealthy.length > 0 && row.healthyAlternative.length > 0)
+          : [];
+
         return {
           name: String(d.name ?? 'Fresh Kitchen Dish').trim().slice(0, 90),
           diet,
@@ -1218,6 +1265,8 @@ app.post('/api/suggest-dishes', async (req, res) => {
           healthBenefits: sanitizeStringList(d.healthBenefits, 4, 220),
           servingSuggestion: String(d.servingSuggestion ?? '').trim().slice(0, 180),
           smartSwapTip: String(d.smartSwapTip ?? '').trim().slice(0, 200),
+          isHealthyMakeover: Boolean(d.isHealthyMakeover),
+          healthierSwaps: healthierSwaps.length > 0 ? healthierSwaps : undefined,
           tailoredNote:
             typeof d.tailoredNote === 'string' && d.tailoredNote.trim()
               ? d.tailoredNote.trim().slice(0, 240)
@@ -1284,6 +1333,18 @@ const TRANSLATE_DISHES_SCHEMA = {
           healthBenefits: { type: 'array', items: { type: 'string' } },
           servingSuggestion: { type: 'string' },
           smartSwapTip: { type: 'string' },
+          healthierSwaps: {
+            type: 'array',
+            items: {
+              type: 'object',
+              properties: {
+                unhealthy: { type: 'string' },
+                healthyAlternative: { type: 'string' },
+                reason: { type: 'string' },
+              },
+              required: ['unhealthy', 'healthyAlternative', 'reason'],
+            },
+          },
           tailoredNote: { type: 'string' },
           watchOutNote: { type: 'string' },
         },
@@ -1362,6 +1423,16 @@ app.post('/api/translate-dishes', async (req, res) => {
         healthBenefits: Array.isArray(d.healthBenefits) ? d.healthBenefits.map(String) : [],
         servingSuggestion: String(d.servingSuggestion ?? ''),
         smartSwapTip: String(d.smartSwapTip ?? ''),
+        healthierSwaps: Array.isArray(d.healthierSwaps)
+          ? d.healthierSwaps.map((row) => {
+              const r = (row && typeof row === 'object' ? row : {}) as Record<string, unknown>;
+              return {
+                unhealthy: String(r.unhealthy ?? ''),
+                healthyAlternative: String(r.healthyAlternative ?? ''),
+                reason: String(r.reason ?? ''),
+              };
+            })
+          : [],
         tailoredNote: String(d.tailoredNote ?? ''),
         watchOutNote: String(d.watchOutNote ?? ''),
       };
@@ -1445,6 +1516,17 @@ app.post('/api/translate-dishes', async (req, res) => {
                 : orig.healthBenefits,
             servingSuggestion: String(tr.servingSuggestion ?? orig.servingSuggestion ?? '').trim().slice(0, 220),
             smartSwapTip: String(tr.smartSwapTip ?? orig.smartSwapTip ?? '').trim().slice(0, 240),
+            healthierSwaps:
+              Array.isArray(tr.healthierSwaps) && tr.healthierSwaps.length > 0
+                ? tr.healthierSwaps
+                    .filter((row): row is Record<string, unknown> => Boolean(row && typeof row === 'object'))
+                    .map((row) => ({
+                      unhealthy: String(row.unhealthy ?? '').trim().slice(0, 90),
+                      healthyAlternative: String(row.healthyAlternative ?? '').trim().slice(0, 110),
+                      reason: String(row.reason ?? '').trim().slice(0, 180),
+                    }))
+                    .filter((row) => row.unhealthy.length > 0 && row.healthyAlternative.length > 0)
+                : orig.healthierSwaps,
             tailoredNote:
               typeof tr.tailoredNote === 'string' && tr.tailoredNote.trim()
                 ? tr.tailoredNote.trim().slice(0, 260)

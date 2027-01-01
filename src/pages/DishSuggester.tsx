@@ -68,13 +68,13 @@ const MODE_OPTIONS: Array<{ id: SuggesterDietMode; label: string; short: string 
 ];
 
 const QUICK_DISH_SEARCHES: Array<{ en: string; hi: string; diet: 'veg' | 'non-veg' | 'drink' }> = [
+  { en: 'Veg Momos', hi: 'वेज मोमोज़', diet: 'veg' },
+  { en: 'Samosa', hi: 'समोसा', diet: 'veg' },
+  { en: 'Veg Burger', hi: 'वेज बर्गर', diet: 'veg' },
+  { en: 'Hakka Noodles', hi: 'हक्का नूडल्स', diet: 'veg' },
   { en: 'Paneer Tikka', hi: 'पनीर टिक्का', diet: 'veg' },
-  { en: 'Palak Paneer', hi: 'पालक पनीर', diet: 'veg' },
   { en: 'Dal Khichdi', hi: 'दाल खिचड़ी', diet: 'veg' },
-  { en: 'Masala Oats', hi: 'मसाला ओट्स', diet: 'veg' },
-  { en: 'Rajma Chawal', hi: 'राजमा चावल', diet: 'veg' },
   { en: 'Grilled Chicken Tikka', hi: 'ग्रिल्ड चिकन टिक्का', diet: 'non-veg' },
-  { en: 'Egg Bhurji', hi: 'अंडा भुर्जी', diet: 'non-veg' },
   { en: 'Mango Lassi', hi: 'मैंगो लस्सी', diet: 'drink' },
 ];
 
@@ -748,8 +748,8 @@ export default function DishSuggester() {
                         if (errorMsg) setErrorMsg('');
                       }}
                       placeholder={t(
-                        'e.g. Paneer Tikka, Dal Khichdi, Chicken Curry, Masala Oats...',
-                        'जैसे: पनीर टिक्का, दाल खिचड़ी, चिकन करी, मसाला ओट्स...'
+                        'e.g. Veg Momos, Pizza, Samosa, Burger, Paneer Tikka...',
+                        'जैसे: वेज मोमोज़, पिज़्ज़ा, समोसा, बर्गर, पनीर टिक्का...'
                       )}
                       maxLength={80}
                       className="w-full rounded-2xl border border-[#BBD2B8] bg-white py-3.5 pl-11 pr-10 text-sm font-medium text-[#18291D] placeholder:text-[#78887D] shadow-sm focus:border-[#2F5238] focus:outline-none focus:ring-2 focus:ring-[#2F5238]/20"
@@ -1459,6 +1459,41 @@ function SuggestedDishCard({
         </h3>
         <p className="mt-1.5 text-sm leading-relaxed text-[#556159]">{dish.tagline}</p>
 
+        {/* Healthy Makeover Badge & Swaps Preview */}
+        {dish.healthierSwaps && dish.healthierSwaps.length > 0 && (
+          <div className="mt-3.5 rounded-xl border border-[#C6DEC2] bg-[#EFF7EE] p-3">
+            <div className="flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider text-[#1F5E34]">
+              <ShieldCheck className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              <span>
+                {dish.isHealthyMakeover
+                  ? t('Healthy Makeover Swaps', 'हेल्दी बदलाव')
+                  : t('Healthier Upgrades', 'बेहतर हेल्दी बदलाव')}
+              </span>
+            </div>
+            <ul className="mt-2 space-y-1.5 text-[11.5px] leading-snug text-[#27402E]">
+              {dish.healthierSwaps.slice(0, 2).map((swap, i) => (
+                <li key={i} className="flex flex-wrap items-center gap-1.5">
+                  <span className="rounded bg-[#FDECE7] px-1.5 py-0.5 font-medium text-[#8C3626] line-through decoration-[#8C3626]/60">
+                    {swap.unhealthy}
+                  </span>
+                  <span className="font-bold text-[#1F5E34]" aria-hidden="true">→</span>
+                  <span className="rounded bg-white px-1.5 py-0.5 font-semibold text-[#184B28] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
+                    {swap.healthyAlternative}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            {dish.healthierSwaps.length > 2 && (
+              <p className="mt-1.5 text-[10.5px] font-medium text-[#3B6B47]">
+                {t(
+                  `+${dish.healthierSwaps.length - 2} more healthier swap${dish.healthierSwaps.length - 2 > 1 ? 's' : ''} inside recipe`,
+                  `रेसिपी में +${dish.healthierSwaps.length - 2} और हेल्दी बदलाव देखें`
+                )}
+              </p>
+            )}
+          </div>
+        )}
+
         {/* Tailored Health Note (when a family member is selected) */}
         {(dish.tailoredNote || dish.watchOutNote) && (
           <TailoredHealthCallout
@@ -1781,6 +1816,41 @@ function RecipeReaderModal({
               watchOutNote={dish.watchOutNote}
               variant="modal"
             />
+          )}
+
+          {/* Full Healthy Makeover Swaps Breakdown */}
+          {dish.healthierSwaps && dish.healthierSwaps.length > 0 && (
+            <div className="mt-5 rounded-2xl border border-[#C3DCC0] bg-gradient-to-br from-[#F0F8EE] to-[#E7F3E5] p-4">
+              <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#1B5730]">
+                <ShieldCheck className="h-4 w-4 shrink-0" aria-hidden="true" />
+                <span>
+                  {dish.isHealthyMakeover
+                    ? t('Healthy Makeover — What We Replaced', 'हेल्दी बदलाव — क्या बदला गया')
+                    : t('Healthier Ingredient Upgrades', 'बेहतर हेल्दी बदलाव')}
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {dish.healthierSwaps.map((swap, i) => (
+                  <div
+                    key={i}
+                    className="rounded-xl border border-[#D4E6D1] bg-white/95 p-3 text-xs shadow-[0_2px_8px_-6px_rgba(24,52,32,0.2)]"
+                  >
+                    <div className="flex flex-wrap items-center gap-1.5">
+                      <span className="rounded bg-[#FDECE7] px-1.5 py-0.5 font-medium text-[#8C3626] line-through decoration-[#8C3626]/60">
+                        {swap.unhealthy}
+                      </span>
+                      <span className="font-bold text-[#1F5E34]" aria-hidden="true">→</span>
+                      <span className="rounded bg-[#E9F5E7] px-1.5 py-0.5 font-semibold text-[#184B28]">
+                        {swap.healthyAlternative}
+                      </span>
+                    </div>
+                    {swap.reason && (
+                      <p className="mt-1.5 leading-relaxed text-[#46594B]">{swap.reason}</p>
+                    )}
+                  </div>
+                ))}
+              </div>
+            </div>
           )}
 
           {/* Two-column Ingredients + Steps */}

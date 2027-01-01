@@ -78,6 +78,12 @@ export interface DishHealthContext {
   diet: 'none' | 'veg' | 'non-veg';
 }
 
+export interface HealthierSwap {
+  unhealthy: string;
+  healthyAlternative: string;
+  reason: string;
+}
+
 export interface SuggestedDish {
   name: string;
   diet: 'veg' | 'non-veg';
@@ -98,6 +104,8 @@ export interface SuggestedDish {
   healthBenefits: string[];
   servingSuggestion: string;
   smartSwapTip: string;
+  isHealthyMakeover?: boolean;
+  healthierSwaps?: HealthierSwap[];
   tailoredNote?: string;
   watchOutNote?: string;
 }
