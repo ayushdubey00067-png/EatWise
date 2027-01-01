@@ -1694,53 +1694,86 @@ app.post('/api/translate-label', async (req, res) => {
 
 const CLOUDFLARE_IMAGE_MODEL = '@cf/black-forest-labs/flux-1-schnell';
 
-async function generateCloudflareFoodImage(prompt: string): Promise<string | null> {
+async function generateCloudflareFoodImage(
+  prompt: string,
+  fallbackPrompt?: string
+): Promise<string | null> {
   const accountId = process.env.CLOUDFLARE_ACCOUNT_ID?.trim();
   const apiToken = process.env.CLOUDFLARE_API_TOKEN?.trim();
   if (!accountId || !apiToken) return null;
 
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 22000);
-  try {
-    const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_IMAGE_MODEL}`;
-    const response = await fetch(url, {
-      method: 'POST',
-      headers: {
-        Authorization: `Bearer ${apiToken}`,
-        'Content-Type': 'application/json',
-      },
-      body: JSON.stringify({
-        prompt,
-        steps: 4,
-      }),
-      signal: controller.signal,
-    });
+  const url = `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent(accountId)}/ai/run/${CLOUDFLARE_IMAGE_MODEL}`;
+  const maxAttempts = 3;
 
-    if (!response.ok) {
-      const errText = await response.text().catch(() => '');
-      console.warn(`Cloudflare image generation failed (${response.status}): ${errText.slice(0, 240)}`);
-      return null;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    const activePrompt = attempt === maxAttempts && fallbackPrompt ? fallbackPrompt : prompt;
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 25000);
+    try {
+      const response = await fetch(url, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${apiToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          prompt: activePrompt,
+          steps: 4,
+        }),
+        signal: controller.signal,
+      });
+
+      if (!response.ok) {
+        const errText = await response.text().catch(() => '');
+        console.warn(
+          `Cloudflare image generation failed (attempt ${attempt}/${maxAttempts}, status ${response.status}): ${errText.slice(0, 240)}`
+        );
+        // Auth errors won't recover on retry
+        if (response.status === 401 || response.status === 403) {
+          return null;
+        }
+        if (attempt < maxAttempts) {
+          await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
+          continue;
+        }
+        return null;
+      }
+
+      const contentType = response.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = (await response.json()) as { result?: { image?: string } };
+        const b64 = data?.result?.image?.trim();
+        if (b64 && b64.length > 100) {
+          const mime = b64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg';
+          return `data:${mime};base64,${b64}`;
+        }
+        console.warn(`Cloudflare image generation returned empty JSON image (attempt ${attempt}/${maxAttempts})`);
+      } else {
+        const buf = Buffer.from(await response.arrayBuffer());
+        if (buf.length > 100) {
+          const mime = contentType.split(';')[0].trim() || 'image/png';
+          return `data:${mime};base64,${buf.toString('base64')}`;
+        }
+        console.warn(`Cloudflare image generation returned empty binary image (attempt ${attempt}/${maxAttempts})`);
+      }
+
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
+      }
+    } catch (err) {
+      console.warn(
+        `Cloudflare image generation error (attempt ${attempt}/${maxAttempts}):`,
+        err instanceof Error ? err.message : String(err)
+      );
+      if (attempt < maxAttempts) {
+        await new Promise((resolve) => setTimeout(resolve, 650 * attempt));
+      }
+    } finally {
+      clearTimeout(timeout);
     }
-
-    const contentType = response.headers.get('content-type') || '';
-    if (contentType.includes('application/json')) {
-      const data = (await response.json()) as { result?: { image?: string } };
-      const b64 = data?.result?.image?.trim();
-      if (!b64) return null;
-      const mime = b64.startsWith('iVBOR') ? 'image/png' : 'image/jpeg';
-      return `data:${mime};base64,${b64}`;
-    }
-
-    const buf = Buffer.from(await response.arrayBuffer());
-    if (buf.length < 100) return null;
-    const mime = contentType.split(';')[0].trim() || 'image/png';
-    return `data:${mime};base64,${buf.toString('base64')}`;
-  } catch (err) {
-    console.warn('Cloudflare image generation error:', err instanceof Error ? err.message : String(err));
-    return null;
-  } finally {
-    clearTimeout(timeout);
   }
+
+  return null;
 }
 
 app.post('/api/generate-dish-image', async (req, res) => {
@@ -1785,7 +1818,9 @@ app.post('/api/generate-dish-image', async (req, res) => {
     .filter(Boolean)
     .join(' ');
 
-  const imageDataUrl = await generateCloudflareFoodImage(prompt);
+  const fallbackPrompt = `Editorial food photography of ${name}, homemade ${diet} ${type.toLowerCase()}, minimalist ceramic tableware, natural daylight, appetizing, no text, no watermark.`;
+
+  const imageDataUrl = await generateCloudflareFoodImage(prompt, fallbackPrompt);
   res.json({ imageDataUrl, configured: true });
 });
 
@@ -1833,7 +1868,9 @@ app.post('/api/generate-alternative-image', async (req, res) => {
     .filter(Boolean)
     .join(' ');
 
-  const imageDataUrl = await generateCloudflareFoodImage(prompt);
+  const fallbackPrompt = `Studio food photography of ${name}, served cleanly in a minimalist matte ceramic bowl, plate, or clear glass on warm natural stone, bright sunlit daylight, appetizing realistic texture, no text, no watermark, no logos.`;
+
+  const imageDataUrl = await generateCloudflareFoodImage(prompt, fallbackPrompt);
   res.json({ imageDataUrl, configured: true });
 });
 

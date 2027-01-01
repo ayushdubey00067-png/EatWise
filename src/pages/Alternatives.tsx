@@ -46,19 +46,22 @@ export default function Alternatives() {
       for (const item of pending) initialLoading[item.id] = true;
       setImageLoadingById(initialLoading);
 
-      pending.forEach((item) => {
-        void generateAlternativeImage(item)
-          .then((imageUrl) => {
-            if (requestSeqRef.current !== seq || !imageUrl) return;
-            updateCachedAiAlternativeImage(targetProductId, lang, item.id, imageUrl);
-            setAiAlternatives((prev) =>
-              prev.map((alt) => (alt.id === item.id ? { ...alt, image: imageUrl } : alt))
-            );
-          })
-          .finally(() => {
-            if (requestSeqRef.current !== seq) return;
-            setImageLoadingById((prev) => ({ ...prev, [item.id]: false }));
-          });
+      pending.forEach((item, idx) => {
+        window.setTimeout(() => {
+          if (requestSeqRef.current !== seq) return;
+          void generateAlternativeImage(item)
+            .then((imageUrl) => {
+              if (requestSeqRef.current !== seq || !imageUrl) return;
+              updateCachedAiAlternativeImage(targetProductId, lang, item.id, imageUrl);
+              setAiAlternatives((prev) =>
+                prev.map((alt) => (alt.id === item.id ? { ...alt, image: imageUrl } : alt))
+              );
+            })
+            .finally(() => {
+              if (requestSeqRef.current !== seq) return;
+              setImageLoadingById((prev) => ({ ...prev, [item.id]: false }));
+            });
+        }, idx * 250);
       });
     },
     []

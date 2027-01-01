@@ -173,24 +173,37 @@ export async function fetchAiAlternatives(
 export async function generateAlternativeImage(
   alternative: AlternativeItem
 ): Promise<string | null> {
-  try {
-    const response = await fetch(`${API_BASE}/api/generate-alternative-image`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        name: alternative.name,
-        category: alternative.category,
-        servingSize: alternative.servingSize,
-        shortDescription: alternative.shortDescription,
-        ingredients: alternative.recipe?.ingredients?.slice(0, 6) ?? [],
-      }),
-    });
-    if (!response.ok) return null;
-    const data = (await response.json()) as { imageDataUrl?: string | null };
-    return typeof data.imageDataUrl === 'string' && data.imageDataUrl.trim()
-      ? data.imageDataUrl
-      : null;
-  } catch {
-    return null;
+  const maxAttempts = 2;
+  for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+    try {
+      const response = await fetch(`${API_BASE}/api/generate-alternative-image`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          name: alternative.name,
+          category: alternative.category,
+          servingSize: alternative.servingSize,
+          shortDescription: alternative.shortDescription,
+          ingredients: alternative.recipe?.ingredients?.slice(0, 6) ?? [],
+        }),
+      });
+      if (response.ok) {
+        const data = (await response.json()) as {
+          imageDataUrl?: string | null;
+          configured?: boolean;
+        };
+        if (typeof data.imageDataUrl === 'string' && data.imageDataUrl.trim()) {
+          return data.imageDataUrl;
+        }
+        // If backend explicitly says image generation is unconfigured, don't retry
+        if (data.configured === false) return null;
+      }
+    } catch {
+      // Retry transient network failure below
+    }
+    if (attempt < maxAttempts) {
+      await new Promise((resolve) => setTimeout(resolve, 750 * attempt));
+    }
   }
+  return null;
 }

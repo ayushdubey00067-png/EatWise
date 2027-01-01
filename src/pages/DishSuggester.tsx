@@ -378,36 +378,58 @@ export default function DishSuggester() {
           : ''
       );
 
-      // Kick off parallel Cloudflare Workers AI food photo generation
+      // Kick off staggered Cloudflare Workers AI food photo generation with retry
+      const fetchDishPhotoWithRetry = async (dish: (typeof nextDishes)[number]): Promise<string> => {
+        const maxAttempts = 2;
+        for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+          if (batchIdRef.current !== nextBatchId) return '';
+          try {
+            const r = await fetch(`${API_BASE}/api/generate-dish-image`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                name: dish.name,
+                diet: dish.diet,
+                type: dish.type,
+                cuisineStyle: dish.cuisineStyle,
+                tagline: dish.tagline,
+                matchedIngredients: dish.matchedIngredients,
+              }),
+            });
+            if (r.ok) {
+              const imgData = (await r.json()) as {
+                imageDataUrl?: string | null;
+                configured?: boolean;
+              };
+              if (typeof imgData?.imageDataUrl === 'string' && imgData.imageDataUrl.trim()) {
+                return imgData.imageDataUrl;
+              }
+              if (imgData?.configured === false) return '';
+            }
+          } catch {
+            // Retry transient network failure below
+          }
+          if (attempt < maxAttempts) {
+            await new Promise((resolve) => window.setTimeout(resolve, 750 * attempt));
+          }
+        }
+        return '';
+      };
+
       nextDishes.forEach((dish, idx) => {
-        fetch(`${API_BASE}/api/generate-dish-image`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({
-            name: dish.name,
-            diet: dish.diet,
-            type: dish.type,
-            cuisineStyle: dish.cuisineStyle,
-            tagline: dish.tagline,
-            matchedIngredients: dish.matchedIngredients,
-          }),
-        })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((imgData: { imageDataUrl?: string | null } | null) => {
-            if (batchIdRef.current !== nextBatchId) return;
-            const url = typeof imgData?.imageDataUrl === 'string' ? imgData.imageDataUrl : '';
-            if (url) {
+        window.setTimeout(() => {
+          if (batchIdRef.current !== nextBatchId) return;
+          void fetchDishPhotoWithRetry(dish)
+            .then((url) => {
+              if (batchIdRef.current !== nextBatchId || !url) return;
               setDishImages((prev) => prev.map((item, i) => (i === idx ? url : item)));
               setDishImageIsAi((prev) => prev.map((item, i) => (i === idx ? true : item)));
-            }
-          })
-          .catch(() => {
-            // Keep fallback stock photo silently if image generation is unavailable
-          })
-          .finally(() => {
-            if (batchIdRef.current !== nextBatchId) return;
-            setDishImageLoading((prev) => prev.map((item, i) => (i === idx ? false : item)));
-          });
+            })
+            .finally(() => {
+              if (batchIdRef.current !== nextBatchId) return;
+              setDishImageLoading((prev) => prev.map((item, i) => (i === idx ? false : item)));
+            });
+        }, idx * 250);
       });
 
       if (!useByName) {

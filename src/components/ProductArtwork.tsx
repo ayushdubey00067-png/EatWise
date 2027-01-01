@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { AlternativeItem } from '../types/product';
 import { resolveAssetUrl } from '../utils/assetUrl';
 
@@ -228,6 +228,10 @@ export function AlternativeArtwork({
 }) {
   const [failed, setFailed] = useState(false);
 
+  useEffect(() => {
+    setFailed(false);
+  }, [image]);
+
   if (image && !failed) {
     return (
       <div className="relative h-full w-full overflow-hidden bg-[#F4F6F3]">
@@ -301,6 +305,10 @@ export function AlternativeArtwork({
 
 export default function ProductArtwork({ image, artworkKey, alt, className = '' }: ProductArtworkProps) {
   const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    setFailed(false);
+  }, [image]);
 
   if (image && !failed) {
     return (

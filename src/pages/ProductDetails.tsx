@@ -73,19 +73,22 @@ export default function ProductDetails() {
       for (const item of pending) initialLoading[item.id] = true;
       setAltImageLoadingById(initialLoading);
 
-      pending.forEach((item) => {
-        void generateAlternativeImage(item)
-          .then((imageUrl) => {
-            if (altReqSeqRef.current !== seq || !imageUrl) return;
-            updateCachedAiAlternativeImage(targetProductId, lang, item.id, imageUrl);
-            setAiAlternatives((prev) =>
-              prev.map((alt) => (alt.id === item.id ? { ...alt, image: imageUrl } : alt))
-            );
-          })
-          .finally(() => {
-            if (altReqSeqRef.current !== seq) return;
-            setAltImageLoadingById((prev) => ({ ...prev, [item.id]: false }));
-          });
+      pending.forEach((item, idx) => {
+        window.setTimeout(() => {
+          if (altReqSeqRef.current !== seq) return;
+          void generateAlternativeImage(item)
+            .then((imageUrl) => {
+              if (altReqSeqRef.current !== seq || !imageUrl) return;
+              updateCachedAiAlternativeImage(targetProductId, lang, item.id, imageUrl);
+              setAiAlternatives((prev) =>
+                prev.map((alt) => (alt.id === item.id ? { ...alt, image: imageUrl } : alt))
+              );
+            })
+            .finally(() => {
+              if (altReqSeqRef.current !== seq) return;
+              setAltImageLoadingById((prev) => ({ ...prev, [item.id]: false }));
+            });
+        }, idx * 250);
       });
     },
     []
