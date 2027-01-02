@@ -101,9 +101,9 @@ export default function EatWiseLogo({
           <span className={isDark ? 'text-[#4ADE80]' : 'text-[#16A34A]'}>Wise</span>
         </span>
         <span
-          className={`mt-0.5 font-medium tracking-[-0.01em] ${
+          className={`mt-0.5 font-medium tracking-[-0.015em] leading-tight ${
             compactOnMobile
-              ? 'hidden text-[10px] sm:block'
+              ? 'text-[8.5px] sm:text-[10px] sm:tracking-[-0.01em]'
               : isLarge
                 ? 'text-[10px]'
                 : 'text-[9px]'
@@ -115,7 +115,7 @@ export default function EatWiseLogo({
         <svg
           viewBox="0 0 120 7"
           className={`mt-0.5 ${
-            compactOnMobile ? 'w-[72px] sm:w-28' : isLarge ? 'w-28' : 'w-24'
+            compactOnMobile ? 'w-[104px] sm:w-28' : isLarge ? 'w-28' : 'w-24'
           }`}
           aria-hidden="true"
         >
