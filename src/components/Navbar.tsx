@@ -1,6 +1,6 @@
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { Link, NavLink, useLocation } from 'react-router-dom';
-import { Menu, X } from 'lucide-react';
+import { Menu, X, ChevronDown, Package, Leaf, Layers } from 'lucide-react';
 import { motion, AnimatePresence } from 'framer-motion';
 import EatWiseLogo from './EatWiseLogo';
 import LanguageToggle from './LanguageToggle';
@@ -8,7 +8,7 @@ import { useLanguage } from '../context/LanguageContext';
 
 const NAV_LINKS = [
   { to: '/', en: 'Home', hi: 'होम' },
-  { to: '/explore', en: 'Explore Products', hi: 'फूड देखें' },
+  { to: '/explore', en: 'Explore Products', hi: 'फूड देखें', hasDropdown: true },
   { to: '/explore?view=categories', en: 'Categories', hi: 'श्रेणियाँ' },
   { to: '/recipes', en: 'Recipes', hi: 'रेसिपी' },
   { to: '/scan', en: 'Label Reader', hi: 'लेबल पढ़ें' },
@@ -16,10 +16,65 @@ const NAV_LINKS = [
   { to: '/about', en: 'About', hi: 'जानकारी' },
 ];
 
+const EXPLORE_OPTIONS = [
+  {
+    to: '/explore?source=packaged',
+    en: 'Handmade & Packaged',
+    hi: 'पैकेट व हैंडमेड फूड',
+    descEn: 'Maggi, Sting, Amul Cheese & 18 shelf items',
+    descHi: 'मैगी, स्टिंग, अमूल चीज़ व 18 पैकेट आइटम',
+    icon: Package,
+    accent: 'bg-[#FEF3C7] text-[#92400E]',
+  },
+  {
+    to: '/explore?source=natural',
+    en: 'Natural Foods (Veg & Fruits)',
+    hi: 'प्राकृतिक फूड (सब्ज़ी व फल)',
+    descEn: 'Palak, Avocado, Dragon Fruit, Broccoli & more',
+    descHi: 'पालक, एवोकाडो, ड्रैगन फ्रूट, ब्रोकली व अन्य',
+    icon: Leaf,
+    accent: 'bg-[#DCFCE7] text-[#14532D]',
+  },
+  {
+    to: '/explore?source=natural#intake-comparison',
+    en: 'Everyday · Someday · Never',
+    hi: 'रोज़ लें · कभी-कभी · बचें',
+    descEn: 'Compare both tabs by health problem',
+    descHi: 'दोनों की स्वास्थ्य समस्या अनुसार तुलना',
+    icon: Layers,
+    accent: 'bg-[#E0F2FE] text-[#075985]',
+  },
+];
+
 export default function Navbar() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [exploreDropdownOpen, setExploreDropdownOpen] = useState(false);
+  const [mobileExploreOpen, setMobileExploreOpen] = useState(false);
+  const dropdownRef = useRef<HTMLDivElement | null>(null);
   const location = useLocation();
   const { t } = useLanguage();
+
+  useEffect(() => {
+    setExploreDropdownOpen(false);
+    setMobileOpen(false);
+  }, [location.pathname, location.search]);
+
+  useEffect(() => {
+    function handleOutsideClick(e: MouseEvent) {
+      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
+        setExploreDropdownOpen(false);
+      }
+    }
+    function handleEsc(e: KeyboardEvent) {
+      if (e.key === 'Escape') setExploreDropdownOpen(false);
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    document.addEventListener('keydown', handleEsc);
+    return () => {
+      document.removeEventListener('mousedown', handleOutsideClick);
+      document.removeEventListener('keydown', handleEsc);
+    };
+  }, []);
 
   const isActiveLink = (to: string) => {
     if (to === '/') return location.pathname === '/';
@@ -27,7 +82,11 @@ export default function Navbar() {
       return location.pathname === '/explore' && location.search.includes('view=categories');
     }
     if (to === '/explore') {
-      return location.pathname === '/explore' && !location.search.includes('view=categories');
+      return (
+        (location.pathname === '/explore' && !location.search.includes('view=categories')) ||
+        location.pathname.startsWith('/natural/') ||
+        location.pathname.startsWith('/product/')
+      );
     }
     return location.pathname.startsWith(to);
   };
@@ -51,6 +110,83 @@ export default function Navbar() {
         >
           {NAV_LINKS.map((item) => {
             const active = isActiveLink(item.to);
+            if (item.hasDropdown) {
+              return (
+                <div
+                  key={item.to}
+                  ref={dropdownRef}
+                  className="relative flex h-full items-center"
+                  onMouseEnter={() => setExploreDropdownOpen(true)}
+                  onMouseLeave={() => setExploreDropdownOpen(false)}
+                >
+                  <button
+                    type="button"
+                    onClick={() => setExploreDropdownOpen((prev) => !prev)}
+                    aria-expanded={exploreDropdownOpen}
+                    aria-haspopup="menu"
+                    className={`relative flex h-full shrink-0 items-center gap-1 whitespace-nowrap text-[14px] font-medium transition-colors duration-150 ${
+                      active ? 'font-semibold text-[#14532D]' : 'text-[#4A5A4F] hover:text-[#142018]'
+                    }`}
+                  >
+                    <span>{t(item.en, item.hi)}</span>
+                    <ChevronDown
+                      className={`h-3.5 w-3.5 transition-transform duration-200 ${
+                        exploreDropdownOpen ? 'rotate-180 text-[#15803D]' : ''
+                      }`}
+                      aria-hidden="true"
+                    />
+                    {active && (
+                      <motion.span
+                        layoutId="nav-underline"
+                        className="absolute bottom-0 left-0 right-0 h-[3px] rounded-t-full bg-[#15803D]"
+                        transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                      />
+                    )}
+                  </button>
+
+                  <AnimatePresence>
+                    {exploreDropdownOpen && (
+                      <motion.div
+                        initial={{ opacity: 0, y: 10, scale: 0.98 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: 8, scale: 0.98 }}
+                        transition={{ duration: 0.18, ease: [0.16, 1, 0.3, 1] }}
+                        role="menu"
+                        className="absolute left-0 top-[calc(100%-4px)] w-80 overflow-hidden rounded-2xl border border-[#DCE6D9] bg-white p-2 shadow-[0_24px_56px_-18px_rgba(15,36,24,0.28)]"
+                      >
+                        {EXPLORE_OPTIONS.map((opt) => {
+                          const Icon = opt.icon;
+                          return (
+                            <Link
+                              key={opt.to}
+                              to={opt.to}
+                              role="menuitem"
+                              onClick={() => setExploreDropdownOpen(false)}
+                              className="flex items-start gap-3 rounded-xl p-3 transition-colors hover:bg-[#F1F8F0]"
+                            >
+                              <span
+                                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl ${opt.accent}`}
+                              >
+                                <Icon className="h-4 w-4" aria-hidden="true" />
+                              </span>
+                              <div className="min-w-0">
+                                <p className="text-sm font-bold text-[#0F2418]">
+                                  {t(opt.en, opt.hi)}
+                                </p>
+                                <p className="mt-0.5 text-xs leading-snug text-[#5B6E61]">
+                                  {t(opt.descEn, opt.descHi)}
+                                </p>
+                              </div>
+                            </Link>
+                          );
+                        })}
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            }
+
             return (
               <NavLink
                 key={item.to}
@@ -108,6 +244,52 @@ export default function Navbar() {
             <div className="flex flex-col gap-1">
               {NAV_LINKS.map((item) => {
                 const active = isActiveLink(item.to);
+                if (item.hasDropdown) {
+                  return (
+                    <div key={item.to}>
+                      <button
+                        type="button"
+                        onClick={() => setMobileExploreOpen((prev) => !prev)}
+                        className={`flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-sm font-medium transition-colors ${
+                          active
+                            ? 'bg-[#E6F4EA] text-[#14532D]'
+                            : 'text-[#4A5A4F] hover:bg-[#F6F8F5] hover:text-[#142018]'
+                        }`}
+                      >
+                        <span>{t(item.en, item.hi)}</span>
+                        <ChevronDown
+                          className={`h-4 w-4 transition-transform ${
+                            mobileExploreOpen ? 'rotate-180' : ''
+                          }`}
+                        />
+                      </button>
+                      <AnimatePresence>
+                        {mobileExploreOpen && (
+                          <motion.div
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: 'auto' }}
+                            exit={{ opacity: 0, height: 0 }}
+                            className="overflow-hidden pl-3"
+                          >
+                            <div className="my-1 flex flex-col gap-1 border-l-2 border-[#BBF7D0] pl-3">
+                              {EXPLORE_OPTIONS.map((opt) => (
+                                <Link
+                                  key={opt.to}
+                                  to={opt.to}
+                                  onClick={() => setMobileOpen(false)}
+                                  className="rounded-lg px-2 py-2 text-xs font-semibold text-[#14532D] hover:bg-[#F0FDF4]"
+                                >
+                                  {t(opt.en, opt.hi)}
+                                </Link>
+                              ))}
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  );
+                }
+
                 return (
                   <Link
                     key={item.to}

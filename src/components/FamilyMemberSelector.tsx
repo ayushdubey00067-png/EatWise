@@ -123,7 +123,7 @@ export default function FamilyMemberSelector({
                 className="inline-flex items-center gap-1.5 whitespace-nowrap rounded-full border border-[#8EB893] bg-white/80 px-3.5 py-1.5 text-xs font-semibold text-[#14532D] shadow-sm backdrop-blur-sm transition-all hover:border-[#15803D] hover:bg-white"
               >
                 <Settings2 className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>{t('My Profile', 'मेरी प्रोफ़ाइल')}</span>
+                <span>{t('Health Circle', 'हेल्थ सर्कल')}</span>
               </Link>
             </div>
           </div>

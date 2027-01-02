@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, Lock, Settings2, Sparkles, UserPlus, Users } from 'lucide-react';
+import { Check, Lock, Settings2, Utensils, UserPlus, Users } from 'lucide-react';
 import { useLanguage } from '../context/LanguageContext';
 import type { FamilyMember } from '../types/familyProfiles';
 import { ALLERGY_OPTIONS, getExtraHealthIssueLabel } from '../utils/healthProfile';
@@ -121,7 +121,7 @@ export default function DishAudienceSelector({
           {isGeneral ? (
             <Check className="h-3.5 w-3.5" aria-hidden="true" />
           ) : (
-            <Sparkles className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
+            <Utensils className="h-3.5 w-3.5 opacity-70" aria-hidden="true" />
           )}
           <span>{t('General (Anyone)', 'सामान्य (सबके लिए)')}</span>
         </motion.button>

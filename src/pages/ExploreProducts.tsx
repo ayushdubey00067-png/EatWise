@@ -1,5 +1,5 @@
 import { useMemo, useState, useEffect, useRef } from 'react';
-import { Link, useSearchParams } from 'react-router-dom';
+import { Link, useSearchParams, useLocation } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
   ArrowRight,
@@ -9,16 +9,24 @@ import {
   Utensils,
   Flame,
   LayoutGrid,
-  Sparkles,
+  CalendarRange,
+  Sprout,
   Scale,
   RotateCcw,
   Cherry,
   Milk,
   HeartPulse,
+  Leaf,
+  Package,
+  Apple,
 } from 'lucide-react';
 import SearchBar from '../components/SearchBar';
 import CategoryFilter from '../components/CategoryFilter';
 import ProductGrid from '../components/ProductGrid';
+import NaturalFoodCard from '../components/NaturalFoodCard';
+import IntakeTierComparison from '../components/IntakeTierComparison';
+import { NATURAL_FOODS } from '../data/naturalFoods';
+import { useLanguage } from '../context/LanguageContext';
 import productsData from '../data/products.json';
 import type { Product } from '../types/product';
 import { resolveAssetUrl } from '../utils/assetUrl';
@@ -86,13 +94,17 @@ const CATEGORY_META: Record<
 
 export default function ExploreProducts() {
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
+  const { isHindi, t } = useLanguage();
   const initialSearch = searchParams.get('search') || '';
   const initialCategory = searchParams.get('category') || 'All';
   const showCategoriesView = searchParams.get('view') === 'categories';
+  const isNaturalView = !showCategoriesView && searchParams.get('source') === 'natural';
   const resultsRef = useRef<HTMLElement | null>(null);
 
   const [query, setQuery] = useState(initialSearch);
   const [activeCategory, setActiveCategory] = useState(initialCategory);
+  const [naturalFilter, setNaturalFilter] = useState<'All' | 'Vegetables' | 'Fruits'>('All');
   const [sortOrder, setSortOrder] = useState<'default' | 'asc' | 'desc'>('default');
 
   useEffect(() => {
@@ -101,6 +113,35 @@ export default function ExploreProducts() {
     setActiveCategory(paramCat || 'All');
     setQuery(paramSearch ?? '');
   }, [searchParams]);
+
+  useEffect(() => {
+    if (location.hash === '#intake-comparison') {
+      setTimeout(() => {
+        document.getElementById('intake-comparison')?.scrollIntoView({
+          behavior: 'smooth',
+          block: 'start',
+        });
+      }, 180);
+    }
+  }, [location.hash, isNaturalView]);
+
+  const filteredNaturalFoods = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    return NATURAL_FOODS.filter((food) => {
+      const matchesCat = naturalFilter === 'All' || food.category === naturalFilter;
+      if (!matchesCat) return false;
+      if (!q) return true;
+      return (
+        food.name.toLowerCase().includes(q) ||
+        food.nameHi.toLowerCase().includes(q) ||
+        food.category.toLowerCase().includes(q) ||
+        food.shortDescription.en.toLowerCase().includes(q) ||
+        food.shortDescription.hi.toLowerCase().includes(q) ||
+        food.keyNutrients.some((n) => n.name.en.toLowerCase().includes(q) || n.name.hi.toLowerCase().includes(q)) ||
+        food.helpsWith.some((h) => h.problem.en.toLowerCase().includes(q) || h.problem.hi.toLowerCase().includes(q))
+      );
+    });
+  }, [query, naturalFilter]);
 
   const categories = useMemo(() => {
     const set = new Set(allProducts.map((p) => p.category));
@@ -180,12 +221,18 @@ export default function ExploreProducts() {
     }
   };
 
-  const handleSwitchMode = (mode: 'explore' | 'categories') => {
+  const handleSwitchMode = (mode: 'packaged' | 'natural' | 'categories') => {
     const next = new URLSearchParams(searchParams);
     if (mode === 'categories') {
       next.set('view', 'categories');
+      next.delete('source');
+    } else if (mode === 'natural') {
+      next.delete('view');
+      next.delete('category');
+      next.set('source', 'natural');
     } else {
       next.delete('view');
+      next.set('source', 'packaged');
     }
     setSearchParams(next, { replace: true });
   };
@@ -193,13 +240,17 @@ export default function ExploreProducts() {
   const handleReset = () => {
     setQuery('');
     setActiveCategory('All');
+    setNaturalFilter('All');
     setSortOrder('default');
     const next = new URLSearchParams();
     if (showCategoriesView) next.set('view', 'categories');
+    if (isNaturalView) next.set('source', 'natural');
     setSearchParams(next, { replace: true });
   };
 
-  const hasActiveFilter = query.trim().length > 0 || activeCategory !== 'All';
+  const hasActiveFilter = isNaturalView
+    ? query.trim().length > 0 || naturalFilter !== 'All'
+    : query.trim().length > 0 || activeCategory !== 'All';
 
   return (
     <motion.div
@@ -213,7 +264,13 @@ export default function ExploreProducts() {
         {/* Crossfading Ken Burns animated background photograph */}
         <AnimatePresence initial={false}>
           <motion.div
-            key={showCategoriesView ? 'hero-categories' : 'hero-explore'}
+            key={
+              showCategoriesView
+                ? 'hero-categories'
+                : isNaturalView
+                  ? 'hero-natural'
+                  : 'hero-packaged'
+            }
             initial={{ opacity: 0, scale: 1.08 }}
             animate={{ opacity: 1, scale: 1.02 }}
             exit={{ opacity: 0, scale: 1 }}
@@ -224,12 +281,16 @@ export default function ExploreProducts() {
               src={resolveAssetUrl(
                 showCategoriesView
                   ? '/src/assets/images/hero_categories_aisles_v2_1798455871533.jpg'
-                  : '/src/assets/images/hero_explore_products_1798455832098.jpg'
+                  : isNaturalView
+                    ? '/src/assets/images/hero_natural_dark_1798874417381.jpg'
+                    : '/src/assets/images/hero_packaged_dark_1798874418035.jpg'
               )}
               alt={
                 showCategoriesView
                   ? 'Fresh noodles, hibiscus iced tea, dark chocolate, and seeded crackers on dark wood'
-                  : 'Roasted almonds, makhana, oats, sliced kiwi, and sparkling lime water on dark slate'
+                  : isNaturalView
+                    ? 'Fresh dragon fruit, avocado, broccoli, beetroot, apple, spinach, and berries on dark slate'
+                    : 'Instant noodles, chips, cookies, iced cola, cheese cubes, and coffee on dark slate'
               }
               referrerPolicy="no-referrer"
               animate={{
@@ -279,22 +340,28 @@ export default function ExploreProducts() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
-              {/* Clean animated view switcher */}
-              <div className="inline-flex items-center gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-md">
+              {/* Clean animated view switcher: Handmade/Packaged | Natural Foods | Categories */}
+              <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-md">
                 {(
                   [
-                    { key: 'explore', label: 'All Products' },
-                    { key: 'categories', label: 'Categories' },
+                    { key: 'packaged', label: t('Handmade & Packaged', 'पैकेट व हैंडमेड'), icon: Package },
+                    { key: 'natural', label: t('Natural (Veg & Fruits)', 'प्राकृतिक (सब्ज़ी व फल)'), icon: Leaf },
+                    { key: 'categories', label: t('Categories', 'श्रेणियाँ'), icon: LayoutGrid },
                   ] as const
                 ).map((tab) => {
+                  const Icon = tab.icon;
                   const active =
-                    tab.key === 'categories' ? showCategoriesView : !showCategoriesView;
+                    tab.key === 'categories'
+                      ? showCategoriesView
+                      : tab.key === 'natural'
+                        ? isNaturalView
+                        : !showCategoriesView && !isNaturalView;
                   return (
                     <button
                       key={tab.key}
                       type="button"
                       onClick={() => handleSwitchMode(tab.key)}
-                      className={`relative rounded-full px-4 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
                         active ? 'text-[#0F2418]' : 'text-[#DCECE1] hover:text-white'
                       }`}
                     >
@@ -305,7 +372,10 @@ export default function ExploreProducts() {
                           className="absolute inset-0 rounded-full bg-[#86EFAC]"
                         />
                       )}
-                      <span className="relative z-10">{tab.label}</span>
+                      <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
+                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                        {tab.label}
+                      </span>
                     </button>
                   );
                 })}
@@ -313,7 +383,7 @@ export default function ExploreProducts() {
 
               <AnimatePresence mode="wait">
                 <motion.div
-                  key={showCategoriesView ? 'copy-categories' : 'copy-explore'}
+                  key={showCategoriesView ? 'copy-categories' : isNaturalView ? 'copy-natural' : 'copy-explore'}
                   initial={{ opacity: 0, y: 10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -8 }}
@@ -325,21 +395,37 @@ export default function ExploreProducts() {
                   >
                     {showCategoriesView ? (
                       <>
-                        Browse by{' '}
-                        <span className="text-[#86EFAC]">Food Category</span>
+                        {t('Browse by', 'श्रेणी अनुसार')}{' '}
+                        <span className="text-[#86EFAC]">{t('Food Category', 'देखें')}</span>
+                      </>
+                    ) : isNaturalView ? (
+                      <>
+                        {t('Natural', 'प्राकृतिक')}{' '}
+                        <span className="text-[#86EFAC]">{t('Vegetables & Fruits', 'सब्ज़ियाँ व फल')}</span>
                       </>
                     ) : (
                       <>
-                        Explore{' '}
-                        <span className="text-[#86EFAC]">Packaged Products</span>
+                        {t('Handmade &', 'हैंडमेड व')}{' '}
+                        <span className="text-[#86EFAC]">{t('Packaged Products', 'पैकेट प्रोडक्ट्स')}</span>
                       </>
                     )}
                   </h1>
 
                   <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#E2EFE6] sm:text-base">
                     {showCategoriesView
-                      ? 'Pick an aisle below to inspect nutrition profiles, ingredient roles, and healthier homemade swaps.'
-                      : 'Search by brand, product name, or category to compare labels, body safety scores, and better everyday swaps.'}
+                      ? t(
+                          'Pick an aisle for nutrition & healthier swaps.',
+                          'पोषण व बेहतर विकल्प के लिए श्रेणी चुनें।'
+                        )
+                      : isNaturalView
+                        ? t(
+                            'Real nutrients, health fits & Everyday · Someday · Never picks.',
+                            'असली पोषण, स्वास्थ्य फ़ायदे और रोज़ · कभी-कभी · बचें गाइड।'
+                          )
+                        : t(
+                            'Compare labels, safety scores & smart intake picks.',
+                            'लेबल, सेफ्टी स्कोर और स्मार्ट सेवन गाइड देखें।'
+                          )}
                   </p>
                 </motion.div>
               </AnimatePresence>
@@ -355,28 +441,53 @@ export default function ExploreProducts() {
                     setQuery(val);
                     resultsRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                   }}
-                  placeholder="Search Maggi, Sting, Kissan Jam, Amul Cheese, Nescafé..."
+                  placeholder={
+                    isNaturalView
+                      ? t('Search Palak, Avocado, Dragon Fruit, Broccoli, Purple Cabbage...', 'पालक, एवोकाडो, ड्रैगन फ्रूट, ब्रोकली, बैंगनी पत्तागोभी खोजें...')
+                      : t('Search Maggi, Sting, Kissan Jam, Amul Cheese, Nescafé...', 'मैगी, स्टिंग, किसान जैम, अमूल चीज़, नेस्कैफे खोजें...')
+                  }
                 />
-                <p className="mt-3 text-xs text-[#C7DEC9]">
-                  Product not listed here?{' '}
-                  <Link
-                    to="/scan"
-                    className="inline-flex items-center gap-1 font-semibold text-[#86EFAC] underline decoration-[#86EFAC]/50 underline-offset-4 transition-colors hover:text-white"
+                <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-[#C7DEC9]">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      document.getElementById('intake-comparison')?.scrollIntoView({
+                        behavior: 'smooth',
+                        block: 'start',
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 font-semibold text-[#FCD34D] underline decoration-[#FCD34D]/50 underline-offset-4 transition-colors hover:text-white"
                   >
-                    <span>Scan its ingredients label photo</span>
-                    <ArrowRight className="h-3 w-3" aria-hidden="true" />
-                  </Link>
-                </p>
+                    <CalendarRange className="h-3.5 w-3.5" aria-hidden="true" />
+                    <span>{t('Jump to Everyday · Someday · Never', 'रोज़ लें · कभी-कभी · बचें तुलना देखें')}</span>
+                  </button>
+                  {!isNaturalView && (
+                    <Link
+                      to="/scan"
+                      className="inline-flex items-center gap-1 font-semibold text-[#86EFAC] underline decoration-[#86EFAC]/50 underline-offset-4 transition-colors hover:text-white"
+                    >
+                      <span>{t('Scan a label photo', 'लेबल फ़ोटो स्कैन करें')}</span>
+                      <ArrowRight className="h-3 w-3" aria-hidden="true" />
+                    </Link>
+                  )}
+                </div>
               </div>
             </motion.div>
 
             {/* Right-side compact glass stat cards */}
             <div className="grid grid-cols-3 gap-3 lg:col-span-5">
-              {[
-                { value: `${allProducts.length}`, label: 'Products' },
-                { value: `${categorySummaries.length}`, label: 'Categories' },
-                { value: `${allProducts.length * 3}`, label: 'Healthy Swaps' },
-              ].map((stat, idx) => (
+              {(isNaturalView
+                ? [
+                    { value: `${NATURAL_FOODS.length}`, label: t('Natural Foods', 'प्राकृतिक फूड') },
+                    { value: `${NATURAL_FOODS.filter((f) => f.category === 'Vegetables').length}`, label: t('Vegetables', 'सब्ज़ियाँ') },
+                    { value: `${NATURAL_FOODS.filter((f) => f.category === 'Fruits').length}`, label: t('Fruits', 'फल') },
+                  ]
+                : [
+                    { value: `${allProducts.length}`, label: t('Products', 'प्रोडक्ट्स') },
+                    { value: `${categorySummaries.length}`, label: t('Categories', 'श्रेणियाँ') },
+                    { value: `${allProducts.length * 3}`, label: t('Healthy Swaps', 'स्वस्थ विकल्प') },
+                  ]
+              ).map((stat, idx) => (
                 <motion.div
                   key={stat.label}
                   initial={{ opacity: 0, y: 16 }}
@@ -412,7 +523,7 @@ export default function ExploreProducts() {
               <div className="flex flex-wrap items-end justify-between gap-4">
                 <div>
                   <p className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#15803D]">
-                    <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                    <LayoutGrid className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Pick an aisle</span>
                   </p>
                   <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-[#0F2418] sm:text-3xl">
@@ -514,48 +625,162 @@ export default function ExploreProducts() {
         className="relative scroll-mt-20 bg-gradient-to-b from-[#EBF3E9] via-[#F2F7F0] to-[#E9F2E7] py-12 lg:py-16"
       >
         <div className="mx-auto max-w-7xl px-5 sm:px-6 lg:px-10">
-          {/* Interactive animated filter bar */}
-          <CategoryFilter
-            categories={categories}
-            activeCategory={activeCategory}
-            onSelectCategory={(cat) => handleSelectCategory(cat, false)}
-            sortOrder={sortOrder}
-            onChangeSort={setSortOrder}
-            totalCount={filteredProducts.length}
-            categoryCounts={categoryCounts}
-          />
-
-          {hasActiveFilter && (
-            <motion.div
-              initial={{ opacity: 0, y: -6 }}
-              animate={{ opacity: 1, y: 0 }}
-              className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#3F5145]"
-            >
-              <span>
-                Active filter:{' '}
-                <strong className="font-semibold text-[#0F2418]">
-                  {activeCategory !== 'All' ? activeCategory : 'All categories'}
-                  {query.trim() ? ` · “${query.trim()}”` : ''}
-                </strong>
-              </span>
-              <button
-                type="button"
-                onClick={handleReset}
-                className="inline-flex items-center gap-1 font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
+          <AnimatePresence mode="wait">
+            {isNaturalView ? (
+              <motion.div
+                key="natural-tab"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
               >
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Reset</span>
-              </button>
-            </motion.div>
-          )}
+                {/* Natural Foods filter chips */}
+                <div className="flex flex-wrap items-center justify-between gap-4">
+                  <div className="flex flex-wrap items-center gap-2">
+                    {(
+                      [
+                        { key: 'All', en: 'All Natural Foods', hi: 'सभी फल व सब्ज़ियाँ', icon: Sprout },
+                        { key: 'Vegetables', en: 'Vegetables', hi: 'सब्ज़ियाँ', icon: Leaf },
+                        { key: 'Fruits', en: 'Fruits', hi: 'फल', icon: Apple },
+                      ] as const
+                    ).map((chip) => {
+                      const Icon = chip.icon;
+                      const active = naturalFilter === chip.key;
+                      return (
+                        <motion.button
+                          key={chip.key}
+                          type="button"
+                          whileTap={{ scale: 0.96 }}
+                          onClick={() => setNaturalFilter(chip.key)}
+                          className={`inline-flex items-center gap-1.5 rounded-full border px-4 py-2 text-xs font-semibold transition-all sm:text-sm ${
+                            active
+                              ? 'border-[#14532D] bg-[#14532D] text-white shadow-sm'
+                              : 'border-[#C9DAC5] bg-white/85 text-[#2C4233] hover:border-[#15803D] hover:bg-white'
+                          }`}
+                        >
+                          <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                          <span>{isHindi ? chip.hi : chip.en}</span>
+                        </motion.button>
+                      );
+                    })}
+                  </div>
 
-          {/* Product Grid */}
-          <div className="mt-8">
-            <ProductGrid
-              products={filteredProducts}
-              onResetFilters={handleReset}
-            />
-          </div>
+                  <p className="text-sm font-medium text-[#3F5145]">
+                    {filteredNaturalFoods.length}{' '}
+                    {t(
+                      filteredNaturalFoods.length === 1 ? 'natural item' : 'natural items',
+                      'प्राकृतिक आइटम'
+                    )}
+                  </p>
+                </div>
+
+                {hasActiveFilter && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#3F5145]"
+                  >
+                    <span>
+                      {t('Active filter: ', 'सक्रिय फ़िल्टर: ')}
+                      <strong className="font-semibold text-[#0F2418]">
+                        {naturalFilter}
+                        {query.trim() ? ` · “${query.trim()}”` : ''}
+                      </strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center gap-1 font-semibold text-[#15803D] hover:text-[#0F2418]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>{t('Reset', 'रीसेट')}</span>
+                    </button>
+                  </motion.div>
+                )}
+
+                {filteredNaturalFoods.length === 0 ? (
+                  <div className="mt-8 rounded-3xl border border-[#D4E2D0] bg-white/80 p-12 text-center">
+                    <p className="text-sm font-medium text-[#3F5145]">
+                      {t(
+                        'No vegetables or fruits matched your search.',
+                        'आपकी खोज से मेल खाने वाली कोई सब्ज़ी या फल नहीं मिला।'
+                      )}
+                    </p>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="mt-4 rounded-full bg-[#15803D] px-5 py-2 text-sm font-semibold text-white hover:bg-[#14532D]"
+                    >
+                      {t('Reset filters', 'फ़िल्टर रीसेट करें')}
+                    </button>
+                  </div>
+                ) : (
+                  <div className="mt-8 grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                    {filteredNaturalFoods.map((food, idx) => (
+                      <NaturalFoodCard key={food.id} food={food} index={idx} />
+                    ))}
+                  </div>
+                )}
+
+                {/* Combined Everyday / Someday / Never Comparison inside Natural Tab */}
+                <IntakeTierComparison defaultSource="natural" sectionId="intake-comparison" />
+              </motion.div>
+            ) : (
+              <motion.div
+                key="packaged-tab"
+                initial={{ opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.26, ease: [0.16, 1, 0.3, 1] }}
+              >
+                {/* Interactive animated filter bar */}
+                <CategoryFilter
+                  categories={categories}
+                  activeCategory={activeCategory}
+                  onSelectCategory={(cat) => handleSelectCategory(cat, false)}
+                  sortOrder={sortOrder}
+                  onChangeSort={setSortOrder}
+                  totalCount={filteredProducts.length}
+                  categoryCounts={categoryCounts}
+                />
+
+                {hasActiveFilter && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    className="mt-4 flex flex-wrap items-center gap-3 text-sm text-[#3F5145]"
+                  >
+                    <span>
+                      Active filter:{' '}
+                      <strong className="font-semibold text-[#0F2418]">
+                        {activeCategory !== 'All' ? activeCategory : 'All categories'}
+                        {query.trim() ? ` · “${query.trim()}”` : ''}
+                      </strong>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleReset}
+                      className="inline-flex items-center gap-1 font-semibold text-[#15803D] transition-colors hover:text-[#0F2418]"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Reset</span>
+                    </button>
+                  </motion.div>
+                )}
+
+                {/* Product Grid */}
+                <div className="mt-8">
+                  <ProductGrid
+                    products={filteredProducts}
+                    onResetFilters={handleReset}
+                  />
+                </div>
+
+                {/* Combined Everyday / Someday / Never Comparison inside Packaged/Handmade Tab */}
+                <IntakeTierComparison defaultSource="packaged" sectionId="intake-comparison" />
+              </motion.div>
+            )}
+          </AnimatePresence>
 
           {/* Warm Emerald Comparison Callout */}
           <motion.div

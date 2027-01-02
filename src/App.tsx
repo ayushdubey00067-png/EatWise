@@ -14,6 +14,7 @@ import RecipeDetail from './pages/RecipeDetail';
 import DishSuggester from './pages/DishSuggester';
 import About from './pages/About';
 import MyProfile from './pages/MyProfile';
+import NaturalFoodDetails from './pages/NaturalFoodDetails';
 import { LanguageProvider } from './context/LanguageContext';
 
 function ScrollToTop() {
@@ -33,6 +34,7 @@ function AnimatedRoutes() {
         <Route path="/" element={<Home />} />
         <Route path="/explore" element={<ExploreProducts />} />
         <Route path="/product/:id" element={<ProductDetails />} />
+        <Route path="/natural/:id" element={<NaturalFoodDetails />} />
         <Route path="/alternatives" element={<Alternatives />} />
         <Route path="/alternatives/:productId" element={<Alternatives />} />
         <Route path="/compare/:productId/:alternativeId" element={<CompareAndRecipe />} />

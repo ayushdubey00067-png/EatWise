@@ -12,7 +12,6 @@ import {
   ShieldAlert,
   Shield,
   ShieldCheck,
-  Sparkles,
   ArrowRight,
   FlaskConical,
   FileText,
@@ -955,7 +954,7 @@ export default function LabelReader() {
                         </>
                       ) : (
                         <>
-                          <Sparkles className="h-4 w-4" aria-hidden="true" />
+                          <ScanText className="h-4 w-4" aria-hidden="true" />
                           <span>
                             {result
                               ? t('Re-scan Label', 'दोबारा स्कैन करें')
@@ -1158,7 +1157,7 @@ export default function LabelReader() {
                                       </>
                                     ) : (
                                       <>
-                                        <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+                                        <ScanText className="h-3.5 w-3.5" aria-hidden="true" />
                                         <span>{t('Scan & Compare', 'स्कैन और तुलना करें')}</span>
                                       </>
                                     )}
