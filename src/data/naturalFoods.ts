@@ -1484,5 +1484,1418 @@ export const NATURAL_FOODS: NaturalFood[] = [
       },
     },
   },
+  {
+    id: 'carrot',
+    name: 'Carrot (Gajar)',
+    nameHi: 'गाजर',
+    category: 'Vegetables',
+    image: '/src/assets/images/nat_carrot_1798875646758.jpg',
+    servingSize: { en: '1 medium carrot (100 g)', hi: '1 मध्यम गाजर (100 ग्राम)' },
+    shortDescription: {
+      en: 'Crisp root vegetable loaded with beta-carotene (vitamin A), fiber, potassium, and gentle natural sweetness.',
+      hi: 'बीटा-कैरोटीन (विटामिन A), फाइबर और हल्की मिठास से भरपूर कुरकुरी सब्ज़ी।',
+    },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1 medium raw or cooked)', hi: 'रोज़ (1 मध्यम कच्ची या पकी)' },
+    whyToTake: {
+      en: 'Protects vision, skin glow, and immune health with very few calories (41 kcal) and steady fiber.',
+      hi: 'कम कैलोरी (41 kcal) में आँखों, त्वचा और इम्युनिटी को मजबूत रखने में मदद करती है।',
+    },
+    cautionIfOverdone: {
+      en: 'Prefer whole carrots over big glasses of sweet juice — juice removes fiber and spikes blood sugar faster.',
+      hi: 'गाजर के मीठे जूस से ज़्यादा साबुत गाजर खाएँ — जूस से फाइबर हटता है और शुगर तेज़ बढ़ती है।',
+    },
+    quickNutrients: {
+      calories: 41,
+      carbs: 9.6,
+      sugar: 4.7,
+      fiber: 2.8,
+      protein: 0.9,
+      sodium: 69,
+      potassium: 320,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Vitamin A (Beta-carotene)', hi: 'विटामिन A (बीटा-कैरोटीन)' },
+        amount: '835 mcg',
+        dailyValue: '93%',
+        role: { en: 'Essential for night vision, retina health, and clear skin.', hi: 'आँखों की रोशनी और स्वस्थ त्वचा के लिए बेहद ज़रूरी।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Dietary Fiber', hi: 'डाइटरी फाइबर' },
+        amount: '2.8 g',
+        dailyValue: '10%',
+        role: { en: 'Keeps digestion smooth and slows sugar absorption.', hi: 'पाचन ठीक रखता है और शुगर धीरे बढ़ाता है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '320 mg',
+        dailyValue: '9%',
+        role: { en: 'Supports steady blood pressure and muscle function.', hi: 'ब्लड प्रेशर संतुलन में सहायक।' },
+      },
+      {
+        name: { en: 'Vitamin K1', hi: 'विटामिन K1' },
+        amount: '13 mcg',
+        dailyValue: '11%',
+        role: { en: 'Supports bone wellness.', hi: 'हड्डियों की सेहत के लिए उपयोगी।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Eye Health & Vision', hi: 'आँखों की रोशनी' },
+        explanation: {
+          en: 'Rich beta-carotene converts to vitamin A, helping protect eyes from dryness and night strain.',
+          hi: 'बीटा-कैरोटीन शरीर में विटामिन A बनकर आँखों को सुरक्षित रखता है।' },
+      },
+      {
+        problem: { en: 'Skin Glow & Weight Management', hi: 'त्वचा व वज़न नियंत्रण' },
+        explanation: {
+          en: 'Crunchy fiber at only 41 kcal curbs snack cravings cleanly.',
+          hi: 'सिर्फ़ 41 कैलोरी में पेट भरता है और त्वचा को चमक देता है।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Kids, screen-heavy adults, and anyone focusing on eye & skin care', hi: 'बच्चे, स्क्रीन पर काम करने वाले व आँखों की देखभाल चाहने वाले' },
+      { en: 'People managing cholesterol, uric acid, or weight loss', hi: 'कोलेस्ट्रॉल, यूरिक एसिड या वज़न नियंत्रण वाले लोग' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'People with diabetes — eat whole salad/sabzi, avoid large sweet juice glasses', hi: 'डायबिटीज वाले मीठे गाजर जूस से बचें, साबुत खाएँ' },
+      { en: 'Advanced CKD needing strict potassium tracking', hi: 'गंभीर किडनी रोग में मात्रा सीमित रखें' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'someday',
+        howOften: { en: '3–4× / week (whole salad, not juice)', hi: 'हफ्ते में 3–4 बार (साबुत सलाद)' },
+        reason: { en: 'Whole carrots have gentle GI thanks to fiber; cooked/juiced forms raise sugar faster.', hi: 'साबुत गाजर ठीक है, लेकिन जूस शुगर तेज़ी से बढ़ाता है।' },
+        riskIfTaken: { en: 'Avoid sweet gajar halwa or large juice glasses.', hi: 'गाजर का हलवा व ज़्यादा जूस न लें।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (raw or lightly cooked)', hi: 'रोज़ (कच्ची या हल्की पकी)' },
+        reason: { en: 'Good potassium (320 mg) and low sodium.', hi: 'अच्छा पोटैशियम और कम सोडियम।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Soluble fiber and beta-carotene support healthy lipids.', hi: 'फाइबर व एंटीऑक्सीडेंट्स कोलेस्ट्रॉल संतुलित रखते हैं।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic root vegetable rich in vitamin A.', hi: 'थायरॉइड के लिए पूरी तरह अनुकूल।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: '4–5× / week (whole crunchy)', hi: 'हफ्ते में 4–5 बार (साबुत)' },
+        reason: { en: 'Raw carrot fiber supports estrogen balance and skin health.', hi: 'फाइबर हार्मोन और त्वचा संतुलन में सहायक।' },
+        riskIfTaken: { en: 'Pair with hummus or curd rather than juice.', hi: 'जूस की जगह सलाद के रूप में लें।' },
+      },
+      kidney: {
+        tier: 'someday',
+        howOften: { en: '2–3× / week (small boiled portion)', hi: 'हफ्ते में 2–3 बार (थोड़ी उबली)' },
+        reason: { en: 'Moderate potassium — boiling cuts levels down.', hi: 'मध्यम पोटैशियम — उबालने से कम होता है।' },
+        riskIfTaken: { en: 'Avoid concentrated carrot juice in CKD.', hi: 'किडनी रोग में गाजर का जूस न पिएँ।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (steamed or mild crunch)', hi: 'रोज़ (उबली या हल्की कच्ची)' },
+        reason: { en: 'Alkaline and gentle on reflux.', hi: 'पेट के लिए हल्की और आरामदायक।' },
+        riskIfTaken: { en: 'Steaming helps if raw feels hard to digest.', hi: 'कच्ची भारी लगे तो हल्का उबालें।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Very low purine vegetable.', hi: 'बहुत कम प्यूरिन वाली सब्ज़ी।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily with greens/dal', hi: 'रोज़ दाल/सब्ज़ी संग' },
+        reason: { en: 'Vitamin A helps the body mobilize stored iron.', hi: 'विटामिन A आयरन के बेहतर उपयोग में मदद करता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily crunchy snack', hi: 'रोज़ स्नैक के रूप में' },
+        reason: { en: 'Only 41 kcal per 100 g with satisfying bite.', hi: 'सिर्फ़ 41 कैलोरी व अच्छा फाइबर।' },
+        riskIfTaken: { en: 'Skip sugary halwa.', hi: 'मीठे हलवे से बचें।' },
+      },
+    },
+  },
+  {
+    id: 'bottle-gourd-lauki',
+    name: 'Bottle Gourd (Lauki)',
+    nameHi: 'लौकी',
+    category: 'Vegetables',
+    image: '/src/assets/images/nat_lauki_1798875646671.jpg',
+    servingSize: { en: '1 cooked bowl (100 g)', hi: '1 कटोरी पकी हुई (100 ग्राम)' },
+    shortDescription: {
+      en: 'Ultra-light, 92% water cooling vegetable gentle on digestion, heart, blood pressure, and kidneys.',
+      hi: '92% पानी वाली हल्की व ठंडी सब्ज़ी — पाचन, दिल, BP और किडनी के लिए बेहद सुपाच्य।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1 cooked bowl)', hi: 'रोज़ (1 कटोरी पकी हुई)' },
+    whyToTake: {
+      en: 'Only 14 kcal and 2 mg sodium per 100 g — hydrates cleanly, eases acidity, and fits almost every health plan.',
+      hi: 'सिर्फ़ 14 कैलोरी व 2 mg सोडियम — एसिडिटी शांत करती है और हर डाइट में फिट होती है।' },
+    cautionIfOverdone: {
+      en: 'Always taste a small piece before cooking or juicing — NEVER consume bitter-tasting lauki (can be toxic).',
+      hi: 'पकाने या जूस से पहले छोटा टुकड़ा चख लें — कड़वी लौकी बिल्कुल न खाएँ/पिएँ (नुकसानदेह हो सकती है)।',
+    },
+    quickNutrients: {
+      calories: 14,
+      carbs: 3.4,
+      sugar: 2.0,
+      fiber: 0.5,
+      protein: 0.6,
+      sodium: 2,
+      potassium: 150,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Hydrating Water Content', hi: 'पानी की मात्रा' },
+        amount: '92%',
+        dailyValue: 'Cooling',
+        role: { en: 'Supports summer hydration, lighter digestion, and urinary comfort.', hi: 'शरीर को ठंडा रखता है और पाचन हल्का करता है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Ultra-Low Sodium', hi: 'बेहद कम सोडियम' },
+        amount: '2 mg',
+        dailyValue: '<1%',
+        role: { en: 'Ideal for high BP and low-salt recovery meals.', hi: 'हाई BP व कम नमक डाइट के लिए बेहतरीन।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Low Potassium', hi: 'कम पोटैशियम' },
+        amount: '150 mg',
+        dailyValue: '4%',
+        role: { en: 'One of the gentlest everyday vegetables for kidney-conscious plates.', hi: 'किडनी के अनुकूल हल्की सब्ज़ी।' },
+      },
+      {
+        name: { en: 'Vitamin C & Minerals', hi: 'विटामिन C व मिनरल' },
+        amount: '10 mg',
+        dailyValue: '11%',
+        role: { en: 'Light micronutrient support without heavy calories.', hi: 'बिना कैलोरी बढ़ाए हल्का पोषण।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Acidity & Sensitive Digestion', hi: 'एसिडिटी व कमज़ोर पाचन' },
+        explanation: {
+          en: 'Alkaline, water-rich, and soft when cooked — calms heartburn and heavy stomachs.',
+          hi: 'ठंडी और हल्की होने से सीने की जलन व पेट के भारीपन में आराम देती है।' },
+      },
+      {
+        problem: { en: 'High BP, Kidney & Weight Management', hi: 'हाई BP, किडनी व वज़न नियंत्रण' },
+        explanation: {
+          en: 'Virtually zero fat, 2 mg sodium, low potassium, and only 14 kcal per 100 g.',
+          hi: 'सिर्फ़ 14 कैलोरी, कम सोडियम व कम पोटैशियम — बेहद सुरक्षित।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Virtually everyone — especially acidity, high BP, diabetes, kidney & elders', hi: 'एसिडिटी, हाई BP, डायबिटीज, किडनी और बुज़ुर्ग सभी के लिए बढ़िया' },
+      { en: 'Anyone seeking light comforting dinners and weight-loss meals', hi: 'रात के हल्के खाने और वज़न घटाने वालों के लिए' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Never drink or eat bitter-tasting lauki (discard immediately)', hi: 'कड़वी लौकी या उसका जूस कभी न लें — तुरंत फेंक दें' },
+      { en: 'Low blood pressure — keep raw juice minimal', hi: 'बहुत लो BP में ज़्यादा कच्चा जूस न पिएँ' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (cooked sabzi/soup)', hi: 'रोज़ (सब्ज़ी या सूप)' },
+        reason: { en: 'Only 14 kcal and 3.4 g carbs — won’t spike blood sugar.', hi: 'बहुत कम कैलोरी व कार्ब्स — शुगर स्थिर रहती है।' },
+        riskIfTaken: { en: 'Taste first to ensure zero bitterness.', hi: 'हमेशा पहले चखकर देखें कि कड़वी न हो।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (light salt)', hi: 'रोज़ (कम नमक)' },
+        reason: { en: 'Just 2 mg sodium and hydrating potassium.', hi: 'सिर्फ़ 2 mg सोडियम — BP के लिए शानदार।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Zero saturated fat and light digestive support.', hi: 'शून्य फैट व हल्का पाचन।' },
+        riskIfTaken: { en: 'Skip heavy ghee tadka.', hi: 'ज़्यादा घी/तेल न डालें।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (cooked)', hi: 'रोज़ (पकाकर)' },
+        reason: { en: 'Non-goitrogenic, easy-to-digest vegetable.', hi: 'थायरॉइड के लिए पूरी तरह अनुकूल।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Light hydration and zero insulin spike.', hi: 'इंसुलिन पर बिल्कुल भार नहीं।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (plain cooked, no raw juice)', hi: 'रोज़ (सादी पकी, कच्चा जूस नहीं)' },
+        reason: { en: 'Low potassium (150 mg/100 g) and very low sodium.', hi: 'कम पोटैशियम व कम सोडियम — किडनी के लिए अच्छी।' },
+        riskIfTaken: { en: 'Never use raw juice; check fluid limits in advanced CKD.', hi: 'कच्चे जूस से बचें और तरल सीमा मानें।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (light jeera cooking)', hi: 'रोज़ (हल्के जीरा तड़के में)' },
+        reason: { en: 'One of the most soothing anti-acidity Indian vegetables.', hi: 'एसिडिटी शांत करने वाली बेहतरीन सब्ज़ी।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Very low purine and hydrating.', hi: 'कम प्यूरिन व पानी से भरपूर।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily alongside dal/greens', hi: 'रोज़ दाल/सब्ज़ी संग' },
+        reason: { en: 'Easy digestion base for iron-rich dal meals.', hi: 'आयरन वाली दाल के साथ अच्छा मेल।' },
+        riskIfTaken: { en: 'Low in iron on its own — pair with dal.', hi: 'अकेले आयरन कम है, दाल साथ खाएँ।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily generous bowl', hi: 'रोज़ भरपूर कटोरी' },
+        reason: { en: 'Only 14 kcal per 100 g — unbeatable volume-to-calorie ratio.', hi: 'सिर्फ़ 14 कैलोरी प्रति 100g — वज़न घटाने में टॉप।' },
+        riskIfTaken: { en: 'Avoid fried koftas.', hi: 'तले कोफ्ते से बचें।' },
+      },
+    },
+  },
+  {
+    id: 'sweet-potato',
+    name: 'Sweet Potato (Shakarkandi)',
+    nameHi: 'शकरकंद',
+    category: 'Vegetables',
+    image: '/src/assets/images/nat_sweet_potato_1798875647499.jpg',
+    servingSize: { en: '1 small boiled (100 g)', hi: '1 छोटी उबली हुई (100 ग्राम)' },
+    shortDescription: {
+      en: 'Naturally sweet slow-digesting root packed with beta-carotene, fiber, vitamin B6, and potassium.',
+      hi: 'बीटा-कैरोटीन, फाइबर, विटामिन B6 और पोटैशियम से भरपूर धीरे ऊर्जा देने वाली जड़ सब्ज़ी।' },
+    defaultTier: 'someday',
+    defaultHowOften: { en: '2–3× / week (boiled or roasted)', hi: 'हफ्ते में 2–3 बार (उबली या भुनी)' },
+    whyToTake: {
+      en: 'Better fiber and vitamin A than white potatoes, delivering steady workout energy and gut health.',
+      hi: 'सादे आलू से ज़्यादा फाइबर व विटामिन A — स्थिर ऊर्जा और बेहतर पाचन के लिए अच्छा।' },
+    cautionIfOverdone: {
+      en: 'Higher carbs (20 g/100 g) and potassium (337 mg) — keep portions small in diabetes and avoid in high-potassium CKD.',
+      hi: 'कार्ब्स (20g) व पोटैशियम (337mg) ज़्यादा होता है — डायबिटीज में छोटी मात्रा लें और गंभीर किडनी रोग में बचें।',
+    },
+    quickNutrients: {
+      calories: 86,
+      carbs: 20.1,
+      sugar: 4.2,
+      fiber: 3.0,
+      protein: 1.6,
+      sodium: 55,
+      potassium: 337,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Vitamin A (Beta-carotene)', hi: 'विटामिन A' },
+        amount: '709 mcg',
+        dailyValue: '79%',
+        role: { en: 'Supports strong eyesight, immunity, and skin integrity.', hi: 'आँखों, इम्युनिटी और त्वचा के लिए बेहतरीन।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Fiber & Slow Carbs', hi: 'फाइबर व धीरे कार्ब्स' },
+        amount: '3.0 g',
+        dailyValue: '11%',
+        role: { en: 'Boiled shakarkandi digests slower than fried chips or white bread.', hi: 'उबली शकरकंद चिप्स या ब्रेड से बेहतर ऊर्जा देती है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '337 mg',
+        dailyValue: '10%',
+        role: { en: 'Helps balance fluids and post-workout recovery.', hi: 'थकान कम करने व BP संतुलन में मदद।' },
+      },
+      {
+        name: { en: 'Vitamin B6', hi: 'विटामिन B6' },
+        amount: '0.21 mg',
+        dailyValue: '12%',
+        role: { en: 'Aids energy metabolism and brain health.', hi: 'ऊर्जा और मेटाबॉलिज़्म के लिए उपयोगी।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Clean Energy & Gut Health', hi: 'ऊर्जा और पाचन' },
+        explanation: {
+          en: 'Boiled or roasted shakarkandi gives sustained carbs with 3 g fiber — a smart swap for packaged snacks.',
+          hi: 'उबली/भुनी शकरकंद पैकेट स्नैक्स की जगह साफ़ और टिकाऊ ऊर्जा देती है।' },
+      },
+      {
+        problem: { en: 'Immunity & Vision', hi: 'इम्युनिटी व आँखें' },
+        explanation: {
+          en: 'Orange-flesh varieties are rich in beta-carotene and antioxidants.',
+          hi: 'बीटा-कैरोटीन और एंटीऑक्सीडेंट्स शरीर की रोग प्रतिरोधक क्षमता बढ़ाते हैं।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Active people, growing kids, and snack lovers swapping out chips', hi: 'व्यायाम करने वाले, बच्चे और चिप्स का विकल्प खोजने वाले' },
+      { en: 'People needing clean whole-food carbs with fiber', hi: 'फाइबर युक्त साफ़ कार्ब्स चाहने वाले लोग' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Chronic kidney disease (high potassium & oxalates)', hi: 'किडनी रोग व हाई पोटैशियम वाले लोग' },
+      { en: 'Diabetes (stick to small boiled piece, skip roasted fries/sugar syrup)', hi: 'डायबिटीज वाले थोड़ी उबली मात्रा ही लें' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'someday',
+        howOften: { en: '1–2× / week (small boiled piece)', hi: 'हफ्ते में 1–2 बार (छोटा उबला टुकड़ा)' },
+        reason: { en: 'Lower GI when boiled (not baked/fried), still carb-rich (20 g).', hi: 'उबालने पर बेहतर लेकिन कार्ब्स ज़्यादा होते हैं।' },
+        riskIfTaken: { en: 'Large servings spike post-meal blood sugar.', hi: 'ज़्यादा खाने से ब्लड शुगर बढ़ सकती है।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: '3–4× / week (light salt)', hi: 'हफ्ते में 3–4 बार (कम नमक)' },
+        reason: { en: 'Rich potassium helps counter sodium intake.', hi: 'अच्छा पोटैशियम BP संतुलन में सहायक।' },
+        riskIfTaken: { en: 'Watch heavy chaat masala.', hi: 'ज़्यादा चाट मसाला न डालें।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: '3–4× / week (boiled)', hi: 'हफ्ते में 3–4 बार (उबली)' },
+        reason: { en: 'Zero saturated fat and good soluble fiber.', hi: 'शून्य फैट व अच्छा फाइबर।' },
+        riskIfTaken: { en: 'Avoid butter or deep frying.', hi: 'मक्खन या डीप फ्राई से बचें।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: '2–4× / week', hi: 'हफ्ते में 2–4 बार' },
+        reason: { en: 'Non-goitrogenic, comforting carb option.', hi: 'थायरॉइड के लिए अनुकूल।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'someday',
+        howOften: { en: '2–3× / week (paired with protein)', hi: 'हफ्ते में 2–3 बार (प्रोटीन संग)' },
+        reason: { en: 'Smart carb swap vs refined maida when portioned carefully.', hi: 'मैदे से बेहतर लेकिन मात्रा सीमित रखें।' },
+        riskIfTaken: { en: 'Avoid large solo carb plates.', hi: 'अकेले ज़्यादा मात्रा न खाएँ।' },
+      },
+      kidney: {
+        tier: 'never',
+        howOften: { en: 'Avoid in high-potassium CKD (0×)', hi: 'किडनी रोग में बचें (0 बार)' },
+        reason: { en: 'High potassium (337 mg) and moderate oxalates.', hi: 'अधिक पोटैशियम व ऑक्सालेट किडनी पर दबाव डालते हैं।' },
+        riskIfTaken: { en: 'Raises blood potassium risk and stone tendency in CKD.', hi: 'पोटैशियम व स्टोन बढ़ने का जोखिम।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: '2–3× / week (boiled, mild spice)', hi: 'हफ्ते में 2–3 बार (उबली)' },
+        reason: { en: 'Soft boiled sweet potato is gentle and soothing.', hi: 'हल्की उबली शकरकंद पेट के लिए आरामदायक है।' },
+        riskIfTaken: { en: 'Skip heavy lemon-chilli street chaat if reflux flares.', hi: 'तेज़ मिर्च-खटाई वाली चाट न खाएँ।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: '3–4× / week', hi: 'हफ्ते में 3–4 बार' },
+        reason: { en: 'Low purine whole food.', hi: 'कम प्यूरिन वाला आहार।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: '2–3× / week', hi: 'हफ्ते में 2–3 बार' },
+        reason: { en: 'Vitamin A and B6 assist healthy blood utilization.', hi: 'विटामिन A व B6 ऊर्जा व खून में सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'someday',
+        howOften: { en: '2× / week (replaces roti/rice)', hi: 'हफ्ते में 2 बार (रोटी/चावल की जगह)' },
+        reason: { en: 'Filling fiber, though denser than leafy veggies (86 kcal/100 g).', hi: 'पेट भरती है लेकिन कैलोरी मध्यम है।' },
+        riskIfTaken: { en: 'Don’t eat on top of a full carb meal.', hi: 'पूरे खाने के ऊपर अलग से ज़्यादा न खाएँ।' },
+      },
+    },
+  },
+  {
+    id: 'zucchini',
+    name: 'Zucchini (Courgette)',
+    nameHi: 'ज़ुकीनी',
+    category: 'Vegetables',
+    image: '/src/assets/images/nat_zucchini_1798875647098.jpg',
+    servingSize: { en: '1 cup sautéed (100 g)', hi: '1 कप हल्की भुनी ज़ुकीनी (100 ग्राम)' },
+    shortDescription: {
+      en: 'Tender exotic green squash with only 17 kcal, low carbs, vitamin C, and gentle gut-friendly fiber.',
+      hi: 'सिर्फ़ 17 कैलोरी, कम कार्ब्स, विटामिन C और हल्के फाइबर वाली नरम एक्सोटिक सब्ज़ी।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1–2 cups cooked/grilled)', hi: 'रोज़ (1–2 कप हल्की पकी)' },
+    whyToTake: {
+      en: 'Ideal low-carb pasta/noodle swap for weight loss, diabetes, heart care, and soothing digestion.',
+      hi: 'वज़न, डायबिटीज, दिल और पाचन के लिए नूडल्स/पास्ता का सबसे हल्का और ताज़ा विकल्प।' },
+    cautionIfOverdone: {
+      en: 'Generally very safe; discard immediately if a piece ever tastes unusually bitter.',
+      hi: 'बेहद सुरक्षित सब्ज़ी है — अगर कोई टुकड़ा अजीब कड़वा लगे तो तुरंत हटा दें।',
+    },
+    quickNutrients: {
+      calories: 17,
+      carbs: 3.1,
+      sugar: 2.5,
+      fiber: 1.0,
+      protein: 1.2,
+      sodium: 8,
+      potassium: 261,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Ultra-Low Calories', hi: 'बहुत कम कैलोरी' },
+        amount: '17 kcal',
+        dailyValue: '<1%',
+        role: { en: 'Adds volume and crunch to bowls and stir-fries effortlessly.', hi: 'बिना कैलोरी बढ़ाए प्लेट भरती है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin C', hi: 'विटामिन C' },
+        amount: '18 mg',
+        dailyValue: '20%',
+        role: { en: 'Supports immunity and skin hydration.', hi: 'इम्युनिटी व त्वचा की नमी में मदद।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '261 mg',
+        dailyValue: '7%',
+        role: { en: 'Supports smooth blood pressure balance.', hi: 'BP संतुलन के लिए सहायक।' },
+      },
+      {
+        name: { en: 'Lutein & Zeaxanthin', hi: 'ल्यूटिन व ज़ियाज़ैंथिन' },
+        amount: 'In peel',
+        dailyValue: 'Antioxidant',
+        role: { en: 'Protects eye health when cooked with the dark green skin.', hi: 'छिलके समेत खाने से आँखों की रक्षा।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Weight Loss & Blood Sugar', hi: 'वज़न नियंत्रण व ब्लड शुगर' },
+        explanation: {
+          en: 'Low carbs (3.1 g) make zucchini noodles or sautéed bowls a great swap for refined noodles.',
+          hi: 'कम कार्ब्स व कैलोरी होने से मैगी/पास्ता का बढ़िया हेल्दी विकल्प बनती है।' },
+      },
+      {
+        problem: { en: 'Acidity & Gentle Gut Health', hi: 'एसिडिटी व हल्का पाचन' },
+        explanation: {
+          en: '95% water and low acid — super comfortable for sensitive stomachs.',
+          hi: '95% पानी और कम अम्लता — पेट के लिए बेहद हल्की।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'People on diabetes, weight-loss, high BP, PCOS, or low-carb meals', hi: 'शुगर, वज़न, BP, PCOS व लो-कार्ब डाइट वाले लोग' },
+      { en: 'Anyone with a sensitive stomach wanting quick 5-minute veggies', hi: 'हल्का व जल्दी पकने वाला खाना चाहने वाले' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Discard any unusually bitter-tasting zucchini', hi: 'असामान्य रूप से कड़वी ज़ुकीनी न खाएँ' },
+      { en: 'Advanced CKD — measure portion due to mild potassium', hi: 'गंभीर किडनी रोग में मात्रा सीमित रखें' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1–2 cups)', hi: 'रोज़ (1–2 कप)' },
+        reason: { en: 'Only 3.1 g carbs and 17 kcal per 100 g.', hi: 'बहुत कम कार्ब्स व कैलोरी।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (light salt)', hi: 'रोज़ (कम नमक)' },
+        reason: { en: 'Just 8 mg sodium with balanced potassium.', hi: 'सिर्फ़ 8 mg सोडियम।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Zero saturated fat and hydrating fiber.', hi: 'शून्य फैट व हल्का फाइबर।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic exotic squash.', hi: 'थायरॉइड के लिए पूरी तरह सुरक्षित।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low glycemic load and light anti-inflammatory nutrients.', hi: 'इंसुलिन स्थिर रखने में बढ़िया।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'someday',
+        howOften: { en: '3–4× / week (small cooked cup)', hi: 'हफ्ते में 3–4 बार (छोटा कप)' },
+        reason: { en: 'Moderate potassium (261 mg), lower than spinach or potato.', hi: 'मध्यम पोटैशियम — आलू/पालक से बेहतर।' },
+        riskIfTaken: { en: 'Track total daily potassium in advanced CKD.', hi: 'गंभीर किडनी रोग में कुल पोटैशियम देखें।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (soft sautéed)', hi: 'रोज़ (नरम पकी हुई)' },
+        reason: { en: 'Water-rich and low-acid, easy on reflux.', hi: 'एसिडिटी में बेहद आरामदायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Very low purine and hydrating.', hi: 'कम प्यूरिन व पानी से भरपूर।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily with dal/paneer', hi: 'रोज़ दाल/पनीर संग' },
+        reason: { en: 'Vitamin C aids meal iron absorption.', hi: 'विटामिन C आयरन सोखने में मदद करता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily generous servings', hi: 'रोज़ भरपूर मात्रा' },
+        reason: { en: 'Only 17 kcal per 100 g — effortless volume.', hi: 'सिर्फ़ 17 कैलोरी — शानदार वज़न-अनुकूल सब्ज़ी।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+    },
+  },
+  {
+    id: 'bell-pepper',
+    name: 'Bell Pepper (Capsicum)',
+    nameHi: 'शिमला मिर्च',
+    category: 'Vegetables',
+    image: '/src/assets/images/nat_bell_pepper_1798875646474.jpg',
+    servingSize: { en: '1 cup sliced (100 g)', hi: '1 कप कटी हुई (100 ग्राम)' },
+    shortDescription: {
+      en: 'Colorful sweet crunch packed with over 140% daily vitamin C, antioxidants, and almost zero sodium.',
+      hi: '140% से अधिक विटामिन C, एंटीऑक्सीडेंट्स और लगभग शून्य सोडियम से भरपूर रंगीन शिमला मिर्च।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (raw crunch or stir-fried)', hi: 'रोज़ (सलाद या हल्की भुनी)' },
+    whyToTake: {
+      en: 'One of the richest vitamin C foods on earth (more than oranges) — boosts iron uptake, skin collagen, and immunity for only 26 kcal.',
+      hi: 'संतरे से भी ज़्यादा विटामिन C — सिर्फ़ 26 कैलोरी में इम्युनिटी, त्वचा और आयरन अवशोषण बढ़ाती है।' },
+    cautionIfOverdone: {
+      en: 'Generally very healthy; people with active reflux or nightshade sensitivity may tolerate cooked peppers better than raw.',
+      hi: 'तेज़ एसिडिटी में कच्ची शिमला मिर्च से जलन हो सकती है — हल्का पकाकर खाएँ।',
+    },
+    quickNutrients: {
+      calories: 26,
+      carbs: 6.0,
+      sugar: 4.2,
+      fiber: 2.1,
+      protein: 1.0,
+      sodium: 4,
+      potassium: 211,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Vitamin C (Red/Yellow)', hi: 'विटामिन C' },
+        amount: '128 mg',
+        dailyValue: '142%',
+        role: { en: 'Supercharges immunity, collagen, and plant-iron absorption.', hi: 'इम्युनिटी, त्वचा और आयरन अवशोषण में अद्भुत।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Beta-carotene & Lutein', hi: 'बीटा-कैरोटीन व ल्यूटिन' },
+        amount: 'High (Red)',
+        dailyValue: 'Antioxidant',
+        role: { en: 'Protects eyes and reduces cellular oxidative stress.', hi: 'आँखों और कोशिकाओं की सुरक्षा।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin B6', hi: 'विटामिन B6' },
+        amount: '0.29 mg',
+        dailyValue: '17%',
+        role: { en: 'Supports metabolism and red blood cell production.', hi: 'मेटाबॉलिज़्म और खून निर्माण में मदद।' },
+      },
+      {
+        name: { en: 'Low Sodium', hi: 'बेहद कम सोडियम' },
+        amount: '4 mg',
+        dailyValue: '<1%',
+        role: { en: 'Crisp heart- and BP-friendly everyday flavor.', hi: 'हाई BP के लिए बेहद हल्की।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Low Iron / Anemia & Immunity', hi: 'खून की कमी व इम्युनिटी' },
+        explanation: {
+          en: '142% daily vitamin C unlocks iron from dal, chana, and palak effortlessly.',
+          hi: 'भरपूर विटामिन C दाल, चना व पालक से आयरन सोखने की क्षमता बढ़ाता है।' },
+      },
+      {
+        problem: { en: 'Weight Control & Skin Glow', hi: 'वज़न व त्वचा की चमक' },
+        explanation: {
+          en: 'Only 26 kcal with natural sweetness and antioxidant carotenoids.',
+          hi: 'सिर्फ़ 26 कैलोरी और त्वचा के लिए प्राकृतिक एंटीऑक्सीडेंट्स।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'People focusing on anemia, immunity, diabetes, high BP, or weight loss', hi: 'एनीमिया, इम्युनिटी, शुगर, BP या वज़न घटाने वाले' },
+      { en: 'Anyone wanting colorful crunch in sandwiches, wraps, and stir-fries', hi: 'सैंडविच/रैप/सब्ज़ी में रंग व स्वाद चाहने वाले' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Active acid reflux/heartburn — cook softly rather than eating raw late at night', hi: 'तेज़ एसिडिटी में कच्ची न खाएँ, हल्का पकाएँ' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 cup)', hi: 'रोज़ (1 कप)' },
+        reason: { en: 'Low glycemic impact, only 26 kcal, and rich vitamin C.', hi: 'कम कैलोरी, कम शुगर व विटामिन C से भरपूर।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Just 4 mg sodium with good potassium.', hi: 'सिर्फ़ 4 mg सोडियम।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Zero saturated fat, fiber, and antioxidants.', hi: 'शून्य फैट व एंटीऑक्सीडेंट्स।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic colorful vegetable.', hi: 'थायरॉइड के लिए अनुकूल।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Vitamin C helps support skin, mood, and inflammation balance.', hi: 'त्वचा व सूजन संतुलन में सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (small ½ cup measured)', hi: 'रोज़ (आधा कप सीमित)' },
+        reason: { en: 'Lower potassium (211 mg) than potato, tomato paste, or spinach.', hi: 'कई सब्ज़ियों से कम पोटैशियम।' },
+        riskIfTaken: { en: 'Measure portion in strict CKD plans.', hi: 'गंभीर किडनी रोग में मात्रा नापकर लें।' },
+      },
+      acidity: {
+        tier: 'someday',
+        howOften: { en: '2–3× / week (well cooked, red/yellow)', hi: 'हफ्ते में 2–3 बार (पकी हुई लाल/पीली)' },
+        reason: { en: 'Raw green capsicum can trigger burping or mild reflux.', hi: 'कच्ची हरी शिमला मिर्च से गैस या जलन हो सकती है।' },
+        riskIfTaken: { en: 'Avoid raw peppers late at night during flare-ups.', hi: 'रात में कच्ची न खाएँ।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low purine plus high vitamin C aids uric acid excretion.', hi: 'कम प्यूरिन व हाई विटामिन C।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily paired with dal/palak', hi: 'रोज़ दाल/पालक के साथ' },
+        reason: { en: 'Massive vitamin C boost multiplies iron absorption.', hi: 'आयरन अवशोषण को कई गुना बढ़ाता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily generous servings', hi: 'रोज़ भरपूर मात्रा' },
+        reason: { en: 'Only 26 kcal per 100 g with bright sweet crunch.', hi: 'सिर्फ़ 26 कैलोरी में मीठा व कुरकुरा स्वाद।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+    },
+  },
+  {
+    id: 'pomegranate',
+    name: 'Pomegranate (Anar)',
+    nameHi: 'अनार',
+    category: 'Fruits',
+    image: '/src/assets/images/nat_pomegranate_1798875670170.jpg',
+    servingSize: { en: '½ cup whole arils (100 g)', hi: '½ कप अनार के दाने (100 ग्राम)' },
+    shortDescription: {
+      en: 'Ruby antioxidant fruit rich in polyphenols, fiber, vitamin C, and gentle blood-flow support.',
+      hi: 'पॉलीफेनॉल्स, फाइबर, विटामिन C और रक्त संचार के लिए बेहतरीन लाल अनार के दाने।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (½ cup whole seeds)', hi: 'रोज़ (½ कप साबुत दाने)' },
+    whyToTake: {
+      en: 'Supports heart vessels, blood circulation, digestion, and stamina — far better chewed whole than strained juice.',
+      hi: 'दिल की नसों, रक्त प्रवाह और पाचन में सहायक — जूस से बेहतर दाने चबाकर खाएँ।' },
+    cautionIfOverdone: {
+      en: 'Whole seeds are fiber-rich; packaged or strained juice spikes sugar rapidly (13.7 g/100 g).',
+      hi: 'जूस की जगह साबुत दाने खाएँ — जूस में फाइबर नहीं रहता और शुगर तेज़ बढ़ती है।',
+    },
+    quickNutrients: {
+      calories: 83,
+      carbs: 18.7,
+      sugar: 13.7,
+      fiber: 4.0,
+      protein: 1.7,
+      sodium: 3,
+      potassium: 236,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Punicalagins (Antioxidants)', hi: 'एंटीऑक्सीडेंट्स (प्यूनिकैलाजिन)' },
+        amount: 'Very high',
+        dailyValue: 'Heart-rich',
+        role: { en: 'Protects blood vessels and calms everyday inflammation.', hi: 'दिल की नसों की सुरक्षा और सूजन कम करने में मदद।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Seed Fiber', hi: 'बीजों का फाइबर' },
+        amount: '4.0 g',
+        dailyValue: '14%',
+        role: { en: 'Slows sugar absorption and nourishes gut health.', hi: 'शुगर धीरे बढ़ाता है और पाचन सुधारता है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin C & Folate', hi: 'विटामिन C व फोलेट' },
+        amount: '10 mg',
+        dailyValue: '11%',
+        role: { en: 'Supports hemoglobin recovery and immunity.', hi: 'खून और इम्युनिटी बढ़ाने में सहायक।' },
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '236 mg',
+        dailyValue: '7%',
+        role: { en: 'Supports steady blood pressure with just 3 mg sodium.', hi: 'कम सोडियम के साथ BP संतुलन।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Anemia Recovery & Energy', hi: 'खून की कमी व ताक़त' },
+        explanation: {
+          en: 'Combines vitamin C, folate, and antioxidants supporting red blood cell health alongside iron-rich foods.',
+          hi: 'विटामिन C, फोलेट और एंटीऑक्सीडेंट्स आयरन वाले भोजन के साथ खून बढ़ाने में सहायक हैं।' },
+      },
+      {
+        problem: { en: 'Heart Health & High BP', hi: 'दिल की सेहत व हाई BP' },
+        explanation: {
+          en: 'Strong polyphenols help keep arteries flexible and support healthier cholesterol balance.',
+          hi: 'एंटीऑक्सीडेंट्स नसों को लचीला और कोलेस्ट्रॉल संतुलित रखते हैं।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Adults & kids seeking heart, stamina, and hemoglobin support', hi: 'दिल, ताक़त और खून की सेहत चाहने वाले सभी लोग' },
+      { en: 'People with high BP, cholesterol, or mild fatigue', hi: 'हाई BP, कोलेस्ट्रॉल या थकान वाले लोग' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Diabetes — limit to ½ cup whole seeds, avoid sweet bottled juice', hi: 'डायबिटीज वाले आधा कप साबुत दाने लें, जूस नहीं' },
+      { en: 'Blood pressure / statin meds — keep juice modest if on strict prescriptions', hi: 'BP/दिल की दवा के साथ ज़्यादा गाढ़ा जूस न पिएँ' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'someday',
+        howOften: { en: '3–4× / week (½ cup whole seeds)', hi: 'हफ्ते में 3–4 बार (½ कप दाने)' },
+        reason: { en: 'Seed fiber buffers natural sugar (13.7 g); juice spikes glucose sharply.', hi: 'साबुत दाने ठीक हैं, जूस शुगर तेज़ी से बढ़ाता है।' },
+        riskIfTaken: { en: 'Avoid strained or packed anar juice.', hi: 'पैकेट या छना हुआ जूस न पिएँ।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup seeds)', hi: 'रोज़ (½ कप दाने)' },
+        reason: { en: 'Polyphenols + 3 mg sodium support healthier vessels.', hi: 'सिर्फ़ 3 mg सोडियम व दिल-अनुकूल एंटीऑक्सीडेंट्स।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup seeds)', hi: 'रोज़ (½ कप दाने)' },
+        reason: { en: 'Powerful antioxidants help shield LDL from oxidation.', hi: 'LDL को नुकसान से बचाने में मदद।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic antioxidant fruit.', hi: 'थायरॉइड के लिए अनुकूल।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: '4–5× / week (½ cup whole)', hi: 'हफ्ते में 4–5 बार (½ कप दाने)' },
+        reason: { en: 'Rich polyphenols calm inflammation while seeds supply fiber.', hi: 'सूजन कम करने व फाइबर के लिए बढ़िया।' },
+        riskIfTaken: { en: 'Don’t turn into sweet juice.', hi: 'मीठा जूस न बनाएँ।' },
+      },
+      kidney: {
+        tier: 'someday',
+        howOften: { en: '2–3× / week (small ½ cup seeds)', hi: 'हफ्ते में 2–3 बार (थोड़े दाने)' },
+        reason: { en: 'Moderate potassium (236 mg) — lower than banana or avocado.', hi: 'मध्यम पोटैशियम — सीमित मात्रा ठीक।' },
+        riskIfTaken: { en: 'Avoid concentrated juice glasses in CKD.', hi: 'किडनी रोग में ज़्यादा जूस न लें।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (sweet ripe arils after meal)', hi: 'रोज़ (खाने के बाद मीठे दाने)' },
+        reason: { en: 'Sweet ripe pomegranate is cooling; avoid sour seeds on empty stomach.', hi: 'मीठा अनार ठंडा है; खाली पेट खट्टे दाने न खाएँ।' },
+        riskIfTaken: { en: 'Sour varieties may bother active reflux.', hi: 'खट्टा अनार हल्की जलन दे सकता है।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: '4–5× / week (whole seeds)', hi: 'हफ्ते में 4–5 बार (दाने)' },
+        reason: { en: 'Low purine and anti-inflammatory.', hi: 'कम प्यूरिन व सूजन कम करने वाला।' },
+        riskIfTaken: { en: 'Skip sugary fruit juice.', hi: 'मीठे जूस से बचें।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup whole seeds)', hi: 'रोज़ (½ कप दाने)' },
+        reason: { en: 'Boosts vitality, folate, and iron absorption alongside dal/greens.', hi: 'ऊर्जा, फोलेट व आयरन अवशोषण में मदद।' },
+        riskIfTaken: { en: 'Pair with actual iron sources too.', hi: 'दाल/हरी सब्ज़ी भी साथ में लें।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily ½ cup snack', hi: 'रोज़ ½ कप स्नैक' },
+        reason: { en: '4 g fiber slows eating and keeps sugar steady (~83 kcal).', hi: '4g फाइबर व सिर्फ़ 83 कैलोरी।' },
+        riskIfTaken: { en: 'Skip juices.', hi: 'जूस न लें।' },
+      },
+    },
+  },
+  {
+    id: 'papaya',
+    name: 'Papaya (Papita)',
+    nameHi: 'पपीता',
+    category: 'Fruits',
+    image: '/src/assets/images/nat_papaya_1798875669899.jpg',
+    servingSize: { en: '1 cup cubed ripe (150 g)', hi: '1 कप पका कटा हुआ (150 ग्राम)' },
+    shortDescription: {
+      en: 'Soft tropical digestive fruit loaded with papain enzyme, vitamin C, vitamin A, and gentle fiber.',
+      hi: 'पपेन एंज़ाइम, विटामिन C, विटामिन A और हल्के फाइबर से भरपूर पाचन-अनुकूल फल।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1 cup ripe papaya)', hi: 'रोज़ (1 कप पका पपीता)' },
+    whyToTake: {
+      en: 'Naturally eases constipation, bloating, and acidity while giving 67% daily vitamin C for just 43 kcal.',
+      hi: 'सिर्फ़ 43 कैलोरी में कब्ज़, गैस व एसिडिटी से राहत और भरपूर विटामिन C देता है।' },
+    cautionIfOverdone: {
+      en: 'Pregnant women should strictly avoid raw/unripe papaya and seeds. Keep portions measured in diabetes.',
+      hi: 'गर्भवती महिलाएँ कच्चा पपीता और उसके बीज बिल्कुल न खाएँ। डायबिटीज में 1 कप ही लें।',
+    },
+    quickNutrients: {
+      calories: 43,
+      carbs: 10.8,
+      sugar: 7.8,
+      fiber: 1.7,
+      protein: 0.5,
+      sodium: 8,
+      potassium: 182,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Papain Enzyme', hi: 'पपेन एंज़ाइम' },
+        amount: 'Natural',
+        dailyValue: 'Digestive',
+        role: { en: 'Helps break down proteins smoothly and relieves bloating.', hi: 'प्रोटीन पचाने और पेट हल्का करने में मदद।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin C', hi: 'विटामिन C' },
+        amount: '61 mg',
+        dailyValue: '68%',
+        role: { en: 'Strengthens immunity, skin healing, and iron uptake.', hi: 'इम्युनिटी, त्वचा और आयरन अवशोषण में सहायक।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Beta-carotene & Lycopene', hi: 'बीटा-कैरोटीन व लाइकोपीन' },
+        amount: '47 mcg RAE',
+        dailyValue: 'Antioxidant',
+        role: { en: 'Supports eye wellness and glowing skin.', hi: 'आँखों और त्वचा की सुरक्षा।' },
+      },
+      {
+        name: { en: 'Low Potassium', hi: 'कम पोटैशियम' },
+        amount: '182 mg',
+        dailyValue: '5%',
+        role: { en: 'Lighter electrolyte fruit than banana or mango.', hi: 'केले/आम से हल्का पोटैशियम स्तर।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Constipation, Gas & Acidity', hi: 'कब्ज़, गैस व एसिडिटी' },
+        explanation: {
+          en: 'Soft fiber + papain enzyme gently soothe the digestive tract every morning.',
+          hi: 'नरम फाइबर व पपेन एंज़ाइम सुबह पेट साफ़ रखने व जलन शांत करने में बेहद कारगर है।' },
+      },
+      {
+        problem: { en: 'Weight Management & Skin Glow', hi: 'वज़न नियंत्रण व त्वचा' },
+        explanation: {
+          en: 'Only 43 kcal per 100 g with rich vitamin C and carotenoids.',
+          hi: 'सिर्फ़ 43 कैलोरी में मीठा व त्वचा के लिए पोषक विकल्प।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'People with constipation, acidity, bloating, diabetes, or weight goals', hi: 'कब्ज़, एसिडिटी, गैस, डायबिटीज या वज़न नियंत्रण वाले लोग' },
+      { en: 'Elders & kids needing soft, vitamin-rich fruit', hi: 'बुज़ुर्ग व बच्चों के लिए नरम पोषक फल' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Pregnancy — avoid raw/unripe papaya and papaya seeds completely', hi: 'गर्भावस्था में कच्चा पपीता व बीज बिल्कुल न लें' },
+      { en: 'Latex allergy sensitivity', hi: 'लेटेक्स एलर्जी वाले लोग' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 small cup ripe)', hi: 'रोज़ (1 छोटा कप पका)' },
+        reason: { en: 'Low calories (43 kcal) and modest sugar (7.8 g).', hi: 'कम कैलोरी व मध्यम शुगर।' },
+        riskIfTaken: { en: 'Stick to 1 cup, not half a giant fruit.', hi: 'एक बार में 1 कप ही लें।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low sodium (8 mg) and heart antioxidants.', hi: 'कम सोडियम व दिल के लिए अच्छा।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Fiber, vitamin C, and lycopene support healthier arteries.', hi: 'फाइबर व एंटीऑक्सीडेंट्स कोलेस्ट्रॉल संतुलन में सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic, soothing fruit.', hi: 'थायरॉइड के लिए पूरी तरह सुरक्षित।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 cup)', hi: 'रोज़ (1 कप)' },
+        reason: { en: 'Supports skin clarity, gut balance, and low-calorie fullness.', hi: 'त्वचा व पाचन के लिए बढ़िया।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'someday',
+        howOften: { en: '3–4× / week (small cup)', hi: 'हफ्ते में 3–4 बार (छोटा कप)' },
+        reason: { en: 'Lower potassium (182 mg) than banana or orange.', hi: 'केले से कम पोटैशियम — सीमित मात्रा ठीक।' },
+        riskIfTaken: { en: 'Track portion if on strict low-potassium CKD limits.', hi: 'गंभीर किडनी रोग में मात्रा पूछें।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (ripe fruit in morning)', hi: 'रोज़ (सुबह पका पपीता)' },
+        reason: { en: 'Non-citrus, alkaline, and actively soothing for reflux.', hi: 'एसिडिटी शांत करने में बेहद सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low purine and rich vitamin C.', hi: 'कम प्यूरिन व भरपूर विटामिन C।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily alongside iron foods', hi: 'रोज़ आयरन वाले खाने संग' },
+        reason: { en: '68% vitamin C boosts plant-iron absorption smoothly.', hi: 'विटामिन C आयरन सोखने में मदद करता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily morning bowl', hi: 'रोज़ सुबह का बाउल' },
+        reason: { en: 'Only 43 kcal per 100 g — sweet, soft, and light.', hi: 'सिर्फ़ 43 कैलोरी — वज़न घटाने में बेहतरीन।' },
+        riskIfTaken: { en: 'Skip sugar toppings.', hi: 'चीनी न मिलाएँ।' },
+      },
+    },
+  },
+  {
+    id: 'guava',
+    name: 'Guava (Amrood)',
+    nameHi: 'अमरूद',
+    category: 'Fruits',
+    image: '/src/assets/images/nat_guava_1798875670971.jpg',
+    servingSize: { en: '1 medium guava (100 g)', hi: '1 मध्यम अमरूद (100 ग्राम)' },
+    shortDescription: {
+      en: 'Everyday Indian superfruit with 250%+ daily vitamin C, huge 5.4 g fiber, and very low glycemic impact.',
+      hi: '250%+ विटामिन C, 5.4g भरपूर फाइबर और बहुत कम शुगर स्पाइक वाला रोज़मर्रा का सुपरफ्रूट।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1 medium guava with peel)', hi: 'रोज़ (1 मध्यम अमरूद छिलके संग)' },
+    whyToTake: {
+      en: 'Four times the vitamin C of oranges plus 5.4 g fiber — top everyday choice for diabetes, immunity, cholesterol, and constipation.',
+      hi: 'संतरे से चार गुना विटामिन C और 5.4g फाइबर — डायबिटीज, इम्युनिटी, कोलेस्ट्रॉल और कब्ज़ के लिए बेस्ट।' },
+    cautionIfOverdone: {
+      en: 'Very hard seeds can irritate active IBS or sensitive gums; avoid eating very unripe guava on an empty stomach.',
+      hi: 'कठोर बीज गैस या दाँतों को परेशान कर सकते हैं; खाली पेट कच्चा अमरूद न खाएँ।',
+    },
+    quickNutrients: {
+      calories: 68,
+      carbs: 14.3,
+      sugar: 8.9,
+      fiber: 5.4,
+      protein: 2.6,
+      sodium: 2,
+      potassium: 417,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Vitamin C', hi: 'विटामिन C' },
+        amount: '228 mg',
+        dailyValue: '254%',
+        role: { en: 'Massive immunity, skin collagen, and iron-absorption booster.', hi: 'इम्युनिटी, त्वचा व आयरन अवशोषण में अद्वितीय।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Dietary Fiber', hi: 'डाइटरी फाइबर' },
+        amount: '5.4 g',
+        dailyValue: '19%',
+        role: { en: 'Keeps blood sugar steady and supports daily gut regularity.', hi: 'शुगर स्थिर रखता है और कब्ज़ दूर करता है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '417 mg',
+        dailyValue: '12%',
+        role: { en: 'Supports healthy blood pressure with just 2 mg sodium.', hi: 'कम सोडियम के साथ BP संतुलन।' },
+      },
+      {
+        name: { en: 'Plant Protein', hi: 'प्लांट प्रोटीन' },
+        amount: '2.6 g',
+        dailyValue: 'High for fruit',
+        role: { en: 'Unusually high protein for a everyday fruit.', hi: 'फलों में ज़्यादा प्रोटीन स्रोत।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Diabetes & Blood Sugar Control', hi: 'डायबिटीज व शुगर संतुलन' },
+        explanation: {
+          en: 'Low glycemic index (~12–24) and 5.4 g fiber keep post-meal glucose steady even better than most fruits.',
+          hi: 'कम ग्लाइसेमिक इंडेक्स और 5.4g फाइबर शुगर नहीं बढ़ने देते।' },
+      },
+      {
+        problem: { en: 'Immunity, Cholesterol & Constipation', hi: 'इम्युनिटी, कोलेस्ट्रॉल व कब्ज़' },
+        explanation: {
+          en: '254% vitamin C + soluble pectin fiber defend immunity and help support healthier LDL.',
+          hi: 'भरपूर विटामिन C और फाइबर इम्युनिटी व कोलेस्ट्रॉल दोनों सँभालते हैं।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'People managing diabetes, PCOS, high BP, cholesterol, anemia, or weight loss', hi: 'शुगर, PCOS, BP, कोलेस्ट्रॉल, एनीमिया व वज़न नियंत्रण वाले' },
+      { en: 'Adults & kids seeking an affordable daily immunity fruit', hi: 'रोज़ इम्युनिटी बढ़ाने वाला सस्ता व बेहतरीन फल' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Advanced CKD needing strict low-potassium limits (417 mg/100 g)', hi: 'गंभीर किडनी रोग वाले (पोटैशियम ज़्यादा है)' },
+      { en: 'Avoid unripe/sour guava during active acidity or sensitive IBS', hi: 'तेज़ एसिडिटी या गैस में कच्चा अमरूद न खाएँ' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 medium, with peel)', hi: 'रोज़ (1 मध्यम, छिलके सहित)' },
+        reason: { en: 'Very low GI and huge 5.4 g fiber make it a top diabetes fruit.', hi: 'डायबिटीज के लिए सबसे बेहतरीन फलों में से एक।' },
+        riskIfTaken: { en: 'Skip heavy chaat salt.', hi: 'ऊपर ज़्यादा नमक न डालें।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (plain, no extra salt)', hi: 'रोज़ (बिना अतिरिक्त नमक)' },
+        reason: { en: 'Only 2 mg sodium and high potassium (417 mg).', hi: 'सिर्फ़ 2 mg सोडियम व अच्छा पोटैशियम।' },
+        riskIfTaken: { en: 'Avoid salty masala dusting.', hi: 'नमक वाला मसाला न छिड़कें।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Soluble fiber & lycopene (pink guava) support healthy lipids.', hi: 'फाइबर व लाइकोपीन LDL कम करने में सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic immunity superfruit.', hi: 'थायरॉइड के लिए पूरी तरह सुरक्षित।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 medium)', hi: 'रोज़ (1 मध्यम)' },
+        reason: { en: 'High fiber + vitamin C steadies insulin and supports skin.', hi: 'इंसुलिन संतुलन व त्वचा के लिए शानदार।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'never',
+        howOften: { en: 'Avoid high intake in CKD (0× or doctor-guided)', hi: 'हाई पोटैशियम किडनी रोग में बचें' },
+        reason: { en: 'High potassium (417 mg/100 g) exceeds safe limits in advanced CKD.', hi: 'अधिक पोटैशियम किडनी पर भार डाल सकता है।' },
+        riskIfTaken: { en: 'May raise blood potassium levels in compromised kidneys.', hi: 'खून में पोटैशियम बढ़ने का खतरा।' },
+      },
+      acidity: {
+        tier: 'someday',
+        howOften: { en: '3–4× / week (soft ripe, after meal)', hi: 'हफ्ते में 3–4 बार (पका हुआ खाने के बाद)' },
+        reason: { en: 'Soft ripe pink guava is comfortable; hard unripe guava causes discomfort.', hi: 'पका अमरूद ठीक है; कच्चा पेट में भारी लगता है।' },
+        riskIfTaken: { en: 'Skip black salt/chilli masala.', hi: 'ज़्यादा मसाला न लगाएँ।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low purine and huge vitamin C helps uric acid clearance.', hi: 'कम प्यूरिन व हाई विटामिन C।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily alongside iron meals', hi: 'रोज़ आयरन वाले भोजन के साथ' },
+        reason: { en: '254% vitamin C supercharges plant-iron absorption.', hi: 'आयरन अवशोषण को ज़बरदस्त बढ़ाता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily afternoon snack', hi: 'रोज़ शाम का स्नैक' },
+        reason: { en: '68 kcal, 5.4 g fiber, 2.6 g protein — keeps hunger away.', hi: 'हाई फाइबर व कम कैलोरी — भूख शांत रखता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+    },
+  },
+  {
+    id: 'kiwi',
+    name: 'Kiwi',
+    nameHi: 'कीवी',
+    category: 'Fruits',
+    image: '/src/assets/images/nat_kiwi_1798875670819.jpg',
+    servingSize: { en: '1–2 ripe kiwis (100 g)', hi: '1–2 पकी कीवी (100 ग्राम)' },
+    shortDescription: {
+      en: 'Tangy emerald exotic fruit rich in vitamin C, actinidin digestive enzyme, fiber, and sleep-support antioxidants.',
+      hi: 'विटामिन C, एक्टिनिडिन पाचन एंज़ाइम, फाइबर और अच्छी नींद में सहायक एक्सोटिक कीवी।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (1 medium ripe kiwi)', hi: 'रोज़ (1 मध्यम पकी कीवी)' },
+    whyToTake: {
+      en: 'Over 100% daily vitamin C, relieves constipation gently, aids protein digestion, and supports platelet & skin wellness.',
+      hi: '100% से अधिक विटामिन C, कब्ज़ में राहत और प्रोटीन पचाने में बेहद मददगार।' },
+    cautionIfOverdone: {
+      en: 'Mildly tangy/acidic (watch in severe reflux), moderate potassium (312 mg), and possible kiwi/latex allergy.',
+      hi: 'हल्का खट्टापन (तेज़ एसिडिटी में सीमित रखें), मध्यम पोटैशियम और कुछ लोगों को एलर्जी हो सकती है।',
+    },
+    quickNutrients: {
+      calories: 61,
+      carbs: 14.7,
+      sugar: 9.0,
+      fiber: 3.0,
+      protein: 1.1,
+      sodium: 3,
+      potassium: 312,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Vitamin C', hi: 'विटामिन C' },
+        amount: '93 mg',
+        dailyValue: '103%',
+        role: { en: 'Powers immunity, skin glow, and strong iron absorption.', hi: 'इम्युनिटी, त्वचा और आयरन अवशोषण के लिए उत्तम।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Actinidin Enzyme & Fiber', hi: 'एक्टिनिडिन एंज़ाइम व फाइबर' },
+        amount: '3.0 g',
+        dailyValue: '11%',
+        role: { en: 'Softens digestion and eases constipation naturally.', hi: 'पाचन हल्का और कब्ज़ में राहत देता है।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin K', hi: 'विटामिन K' },
+        amount: '40 mcg',
+        dailyValue: '33%',
+        role: { en: 'Supports bone strength and clotting balance.', hi: 'हड्डियों की सेहत में सहायक।' },
+      },
+      {
+        name: { en: 'Potassium', hi: 'पोटैशियम' },
+        amount: '312 mg',
+        dailyValue: '9%',
+        role: { en: 'Balances electrolytes with just 3 mg sodium.', hi: 'BP संतुलन में मददगार।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Constipation & Heavy Digestion', hi: 'कब्ज़ व भारी पाचन' },
+        explanation: {
+          en: '1–2 kiwis a day clinically support smoother bowel regularity and lighter post-meal digestion.',
+          hi: 'रोज़ 1–2 कीवी पेट साफ़ रखने व खाने को आसानी से पचाने में सहायक है।' },
+      },
+      {
+        problem: { en: 'Immunity & Iron Support', hi: 'इम्युनिटी व खून की ताक़त' },
+        explanation: {
+          en: 'Over 100% daily vitamin C protects immune resilience and unlocks iron from vegetarian meals.',
+          hi: '103% विटामिन C शरीर की ताक़त व आयरन अवशोषण बढ़ाता है।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Adults & kids seeking immunity, gut regularity, or sleep support', hi: 'इम्युनिटी, पाचन और अच्छी नींद चाहने वाले लोग' },
+      { en: 'People managing diabetes, high BP, cholesterol, or anemia', hi: 'शुगर, BP, कोलेस्ट्रॉल या एनीमिया वाले लोग' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Active severe acidity/mouth ulcers (tangy juice can sting)', hi: 'तेज़ एसिडिटी या मुँह के छालों में बचें' },
+      { en: 'Kidney disease (CKD) — moderate potassium & oxalates', hi: 'किडनी रोग में मात्रा सीमित रखें' },
+      { en: 'Kiwi or latex-fruit allergy', hi: 'कीवी या लेटेक्स एलर्जी वाले लोग' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 medium ripe kiwi)', hi: 'रोज़ (1 मध्यम पकी कीवी)' },
+        reason: { en: 'Low-to-moderate GI (~50) with 3 g fiber and low calories.', hi: 'अच्छा फाइबर व कम कैलोरी।' },
+        riskIfTaken: { en: 'Pair with nuts or yogurt rather than juice.', hi: 'जूस नहीं, साबुत फल खाएँ।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1–2 kiwis)', hi: 'रोज़ (1–2 कीवी)' },
+        reason: { en: '312 mg potassium, only 3 mg sodium, and vascular antioxidants.', hi: 'कम सोडियम व अच्छा पोटैशियम।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Soluble fiber and polyphenols support healthier lipids.', hi: 'कोलेस्ट्रॉल संतुलन में सहायक।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic fruit rich in vitamin C.', hi: 'थायरॉइड के लिए सुरक्षित।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (1 kiwi)', hi: 'रोज़ (1 कीवी)' },
+        reason: { en: 'Supports skin, gut regularity, and gentle glycemic load.', hi: 'त्वचा व पाचन के लिए बढ़िया।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'someday',
+        howOften: { en: '1–2× / week (half kiwi)', hi: 'हफ्ते में 1–2 बार (आधी कीवी)' },
+        reason: { en: 'Moderate potassium (312 mg) and oxalates.', hi: 'मध्यम पोटैशियम व ऑक्सालेट।' },
+        riskIfTaken: { en: 'Watch portion in strict CKD diets.', hi: 'गंभीर किडनी रोग में मात्रा नापकर लें।' },
+      },
+      acidity: {
+        tier: 'someday',
+        howOften: { en: '2–3× / week (sweet ripe, after meal)', hi: 'हफ्ते में 2–3 बार (खाने के बाद पकी)' },
+        reason: { en: 'Unripe sour kiwi can trigger mild throat/stomach sting.', hi: 'खट्टी कीवी से जलन हो सकती है।' },
+        riskIfTaken: { en: 'Avoid on an empty stomach during reflux.', hi: 'खाली पेट न खाएँ।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low purine and high vitamin C support.', hi: 'कम प्यूरिन व हाई विटामिन C।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily with iron meals', hi: 'रोज़ आयरन वाले भोजन के साथ' },
+        reason: { en: 'Vitamin C significantly improves non-heme iron uptake.', hi: 'विटामिन C आयरन अवशोषण तेज़ करता है।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily snack', hi: 'रोज़ स्नैक के रूप में' },
+        reason: { en: 'Only 61 kcal per 100 g with bright sweet-tart satisfaction.', hi: 'सिर्फ़ 61 कैलोरी व अच्छा फाइबर।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+    },
+  },
+  {
+    id: 'blueberries',
+    name: 'Blueberries',
+    nameHi: 'ब्लूबेरी',
+    category: 'Fruits',
+    image: '/src/assets/images/nat_blueberries_1798875672293.jpg',
+    servingSize: { en: '½–¾ cup fresh berries (100 g)', hi: '½–¾ कप ताज़ी ब्लूबेरी (100 ग्राम)' },
+    shortDescription: {
+      en: 'Celebrated exotic superfruit bursting with brain- and heart-protective anthocyanins, low calories, and fiber.',
+      hi: 'दिमाग और दिल की सुरक्षा करने वाले एंथोसायनिन एंटीऑक्सीडेंट्स व फाइबर से भरपूर एक्सोटिक ब्लूबेरी।' },
+    defaultTier: 'everyday',
+    defaultHowOften: { en: 'Daily (½ cup fresh or unsweetened frozen)', hi: 'रोज़ (½ कप ताज़ी या बिना चीनी की)' },
+    whyToTake: {
+      en: 'Lowest-potassium exotic berry packed with anthocyanins supporting memory, insulin sensitivity, and heart vessels for 57 kcal.',
+      hi: 'कम पोटैशियम, कम कैलोरी (57 kcal) में याद्दाश्त, इंसुलिन और दिल की नसों के लिए शानदार।' },
+    cautionIfOverdone: {
+      en: 'Choose fresh or unsweetened frozen berries — dried sweetened blueberries carry heavy added sugar.',
+      hi: 'ताज़ी या बिना चीनी वाली ब्लूबेरी लें — ड्राइड ब्लूबेरी में बहुत ज़्यादा चीनी मिली होती है।',
+    },
+    quickNutrients: {
+      calories: 57,
+      carbs: 14.5,
+      sugar: 10.0,
+      fiber: 2.4,
+      protein: 0.7,
+      sodium: 1,
+      potassium: 77,
+    },
+    keyNutrients: [
+      {
+        name: { en: 'Anthocyanins', hi: 'एंथोसायनिन' },
+        amount: 'Very rich',
+        dailyValue: 'Brain & Heart',
+        role: { en: 'Protects memory, blood vessel elasticity, and lowers oxidative stress.', hi: 'याद्दाश्त, दिल की नसों व कोशिकाओं की सुरक्षा।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Ultra-Low Potassium', hi: 'बहुत कम पोटैशियम' },
+        amount: '77 mg',
+        dailyValue: '2%',
+        role: { en: 'One of the safest kidney-friendly fruits available.', hi: 'किडनी के लिए सबसे सुरक्षित फलों में से एक।' },
+        highlight: true,
+      },
+      {
+        name: { en: 'Vitamin K & C', hi: 'विटामिन K व C' },
+        amount: '19 mcg K',
+        dailyValue: '16%',
+        role: { en: 'Supports bones, skin, and immune defense.', hi: 'हड्डियों, त्वचा व इम्युनिटी में मदद।' },
+      },
+      {
+        name: { en: 'Fiber', hi: 'फाइबर' },
+        amount: '2.4 g',
+        dailyValue: '9%',
+        role: { en: 'Gentle gut support with steady low-GI curve.', hi: 'पाचन व शुगर स्थिर रखने में सहायक।' },
+      },
+    ],
+    helpsWith: [
+      {
+        problem: { en: 'Memory, Focus & Heart Wellness', hi: 'दिमाग, ध्यान व दिल की सेहत' },
+        explanation: {
+          en: 'Rich anthocyanins help protect blood flow to both brain and heart over the long term.',
+          hi: 'एंथोसायनिन दिमाग और दिल के रक्त संचार को लंबे समय तक बेहतर रखने में सहायक हैं।' },
+      },
+      {
+        problem: { en: 'Kidney-Friendly & Diabetes-Friendly Fruit', hi: 'किडनी व डायबिटीज अनुकूल' },
+        explanation: {
+          en: 'Only 77 mg potassium and 1 mg sodium per 100 g, with low glycemic impact.',
+          hi: 'सिर्फ़ 77 mg पोटैशियम और 1 mg सोडियम — लगभग सभी के लिए सुरक्षित।' },
+      },
+    ],
+    whoShouldTake: [
+      { en: 'Virtually everyone — kidney, heart, diabetes, PCOS, elders & students', hi: 'किडनी, दिल, शुगर, PCOS, बुज़ुर्ग और छात्रों सभी के लिए बेहतरीन' },
+      { en: 'Anyone topping curd, oats, or chia bowls naturally', hi: 'दही या ओट्स को बिना चीनी मीठा बनाने के लिए' },
+    ],
+    whoShouldBeCareful: [
+      { en: 'Avoid sugar-coated dried blueberries and syrups', hi: 'चीनी मिली सूखी ब्लूबेरी/सिरप से बचें' },
+      { en: 'People on warfarin (steady moderate vitamin K)', hi: 'खून पतला करने की दवा में मात्रा नियमित रखें' },
+    ],
+    conditionGuide: {
+      diabetes: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup fresh)', hi: 'रोज़ (½ कप ताज़ी)' },
+        reason: { en: 'Anthocyanins support insulin sensitivity with modest calories.', hi: 'इंसुलिन संतुलन और कम कैलोरी के लिए शानदार।' },
+        riskIfTaken: { en: 'Skip sweetened dried berries.', hi: 'मीठी ड्राइड बेरी न खाएँ।' },
+      },
+      highBp: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½–1 cup)', hi: 'रोज़ (½–1 कप)' },
+        reason: { en: 'Just 1 mg sodium plus vascular-supporting polyphenols.', hi: 'सिर्फ़ 1 mg सोडियम व दिल-अनुकूल तत्व।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      cholesterol: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Helps reduce LDL oxidation and supports healthy blood vessels.', hi: 'LDL सुरक्षा व कोलेस्ट्रॉल संतुलन।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      thyroid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Non-goitrogenic antioxidant berry.', hi: 'थायरॉइड के लिए पूरी तरह सुरक्षित।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      pcos: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup)', hi: 'रोज़ (½ कप)' },
+        reason: { en: 'Lowers everyday inflammation and satisfies sweet cravings cleanly.', hi: 'सूजन कम करे और मीठे की क्रेविंग शांत करे।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      kidney: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (½ cup fresh)', hi: 'रोज़ (½ कप ताज़ी)' },
+        reason: { en: 'Ultra-low potassium (77 mg) and 1 mg sodium — ideal CKD fruit.', hi: 'बहुत कम पोटैशियम — किडनी के लिए टॉप फल।' },
+        riskIfTaken: { en: 'Low risk; confirm portions in strict fluid limits.', hi: 'कम जोखिम।' },
+      },
+      acidity: {
+        tier: 'everyday',
+        howOften: { en: 'Daily (with curd/oats)', hi: 'रोज़ (दही/ओट्स के साथ)' },
+        reason: { en: 'Gentle ripe berry, especially soothing over plain curd or oats.', hi: 'दही/ओट्स संग पेट के लिए बेहद हल्की।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      uricAcid: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Low purine and anti-inflammatory anthocyanins.', hi: 'कम प्यूरिन व सूजन कम करने वाली।' },
+        riskIfTaken: { en: 'Low risk.', hi: 'कम जोखिम।' },
+      },
+      anemia: {
+        tier: 'everyday',
+        howOften: { en: 'Daily', hi: 'रोज़' },
+        reason: { en: 'Vitamin C & polyphenols support healthy absorption.', hi: 'हल्का विटामिन C व एंटीऑक्सीडेंट्स।' },
+        riskIfTaken: { en: 'Pair with iron-rich foods too.', hi: 'दाल/हरी सब्ज़ी भी साथ लें।' },
+      },
+      weightLoss: {
+        tier: 'everyday',
+        howOften: { en: 'Daily ½–1 cup snack', hi: 'रोज़ ½–1 कप स्नैक' },
+        reason: { en: 'Only 57 kcal per 100 g with rich sweet-antioxidant payoff.', hi: 'सिर्फ़ 57 कैलोरी — वज़न घटाने में बेहतरीन।' },
+        riskIfTaken: { en: 'Skip berry jams & syrups.', hi: 'जैम या सिरप न लें।' },
+      },
+    },
+  },
 ];
+
 

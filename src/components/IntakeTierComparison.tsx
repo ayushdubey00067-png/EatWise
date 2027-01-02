@@ -290,15 +290,21 @@ export default function IntakeTierComparison({
           </div>
 
           {/* Scope switcher (Combined / Natural / Packaged) */}
-          <div className="inline-flex flex-wrap items-center gap-1 rounded-2xl border border-white/15 bg-black/30 p-1 backdrop-blur-md">
+          <div className="grid w-full grid-cols-3 items-stretch gap-1 rounded-2xl border border-white/15 bg-black/35 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:items-center sm:bg-black/30">
             {scopeOptions.map((opt) => {
               const active = scope === opt.key;
+              const shortLabel =
+                opt.key === 'combined'
+                  ? t('Both', 'दोनों')
+                  : opt.key === 'natural'
+                    ? t('Natural', 'प्राकृतिक')
+                    : t('Packaged', 'पैकेट');
               return (
                 <button
                   key={opt.key}
                   type="button"
                   onClick={() => setScope(opt.key)}
-                  className={`relative rounded-xl px-3.5 py-2 text-xs font-semibold transition-colors ${
+                  className={`relative flex items-center justify-center rounded-xl px-2 py-2.5 text-[11.5px] font-semibold transition-colors sm:px-3.5 sm:py-2 sm:text-xs ${
                     active ? 'text-[#0F2418]' : 'text-[#DCECE1] hover:text-white'
                   }`}
                 >
@@ -309,11 +315,12 @@ export default function IntakeTierComparison({
                       className="absolute inset-0 rounded-xl bg-[#86EFAC]"
                     />
                   )}
-                  <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
-                    {opt.key === 'combined' && <Layers className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {opt.key === 'natural' && <Leaf className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {opt.key === 'packaged' && <Package className="h-3.5 w-3.5" aria-hidden="true" />}
-                    {t(opt.en, opt.hi)}
+                  <span className="relative z-10 inline-flex flex-col items-center justify-center gap-1 whitespace-nowrap sm:flex-row sm:gap-1.5">
+                    {opt.key === 'combined' && <Layers className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {opt.key === 'natural' && <Leaf className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    {opt.key === 'packaged' && <Package className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
+                    <span className="leading-none sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{t(opt.en, opt.hi)}</span>
                   </span>
                 </button>
               );

@@ -340,13 +340,28 @@ export default function ExploreProducts() {
               transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
               className="lg:col-span-7"
             >
-              {/* Clean animated view switcher: Handmade/Packaged | Natural Foods | Categories */}
-              <div className="inline-flex flex-wrap items-center gap-1 rounded-full border border-white/20 bg-black/35 p-1 backdrop-blur-md">
+              {/* Clean animated view switcher: sleek 3-column segmented bar on mobile, floating pill on desktop */}
+              <div className="grid w-full grid-cols-3 items-stretch gap-1 rounded-2xl border border-white/20 bg-black/40 p-1 backdrop-blur-md sm:inline-flex sm:w-auto sm:items-center sm:rounded-full sm:bg-black/35">
                 {(
                   [
-                    { key: 'packaged', label: t('Handmade & Packaged', 'पैकेट व हैंडमेड'), icon: Package },
-                    { key: 'natural', label: t('Natural (Veg & Fruits)', 'प्राकृतिक (सब्ज़ी व फल)'), icon: Leaf },
-                    { key: 'categories', label: t('Categories', 'श्रेणियाँ'), icon: LayoutGrid },
+                    {
+                      key: 'packaged',
+                      label: t('Handmade & Packaged', 'पैकेट व हैंडमेड'),
+                      shortLabel: t('Packaged', 'पैकेट'),
+                      icon: Package,
+                    },
+                    {
+                      key: 'natural',
+                      label: t('Natural (Veg & Fruits)', 'प्राकृतिक (सब्ज़ी व फल)'),
+                      shortLabel: t('Natural', 'प्राकृतिक'),
+                      icon: Leaf,
+                    },
+                    {
+                      key: 'categories',
+                      label: t('Categories', 'श्रेणियाँ'),
+                      shortLabel: t('Categories', 'श्रेणियाँ'),
+                      icon: LayoutGrid,
+                    },
                   ] as const
                 ).map((tab) => {
                   const Icon = tab.icon;
@@ -361,7 +376,7 @@ export default function ExploreProducts() {
                       key={tab.key}
                       type="button"
                       onClick={() => handleSwitchMode(tab.key)}
-                      className={`relative rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`relative flex items-center justify-center rounded-xl px-2 py-2.5 text-[11.5px] font-semibold transition-colors sm:rounded-full sm:px-3.5 sm:py-1.5 sm:text-xs ${
                         active ? 'text-[#0F2418]' : 'text-[#DCECE1] hover:text-white'
                       }`}
                     >
@@ -369,12 +384,13 @@ export default function ExploreProducts() {
                         <motion.span
                           layoutId="exploreModePill"
                           transition={{ type: 'spring', stiffness: 420, damping: 32 }}
-                          className="absolute inset-0 rounded-full bg-[#86EFAC]"
+                          className="absolute inset-0 rounded-xl bg-[#86EFAC] shadow-[0_6px_16px_-8px_rgba(134,239,172,0.7)] sm:rounded-full"
                         />
                       )}
-                      <span className="relative z-10 inline-flex items-center gap-1.5 whitespace-nowrap">
-                        <Icon className="h-3.5 w-3.5" aria-hidden="true" />
-                        {tab.label}
+                      <span className="relative z-10 inline-flex flex-col items-center justify-center gap-1 whitespace-nowrap sm:flex-row sm:gap-1.5">
+                        <Icon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                        <span className="sm:hidden leading-none">{tab.shortLabel}</span>
+                        <span className="hidden sm:inline">{tab.label}</span>
                       </span>
                     </button>
                   );
